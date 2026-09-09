@@ -89,23 +89,23 @@ const products = [
 ];
 
 const brandHeroImage = "/images/otd-ai-surfers-hero.png";
-const productLadderImage = "/images/ai-surfer-product-ladder.png";
-const leadCatcherImage = "/images/ai-surfer-lead-catcher.png";
-const bigKahunaImage = "/images/big-kahuna-ai-visibility.png";
+const productLadderImage = "/images/product-ladder-sparkle-animated.mp4";
+const leadCatcherImage = "/images/sales-rider-sparkle-animated.mp4";
+const bigKahunaImage = "/images/big-kahuna-strategy-sparkle-animated.mp4";
 const fallbackImage = "/ai-surfer-logo.jpg";
 
 function VisualFrame({ src, alt, label }: { src: string; alt: string; label: string }) {
   return (
     <figure className="visual-frame">
       <div className="visual-label">{label}</div>
-      <img
+      <video
         src={src}
-        alt={alt}
-        loading="lazy"
-        onError={(event) => {
-          event.currentTarget.onerror = null;
-          event.currentTarget.src = fallbackImage;
-        }}
+        aria-label={alt}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="metadata"
       />
     </figure>
   );
