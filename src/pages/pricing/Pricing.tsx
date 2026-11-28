@@ -1,7 +1,6 @@
 import ProductVisualCatalog from "../../components/ProductVisualCatalog";
 import WaveHandlerVisual from "../../components/WaveHandlerVisual";
 import { useEffect } from "react";
-import { Link } from "react-router-dom";
 import { PRICING_OFFERS, productDetailsPath } from "../products/publicOffers";
 
 const STRATEGY_EMAIL = "mailto:oceantidedropservice@gmail.com?subject=AI%20Surfer%20Strategy%20Call";
@@ -46,13 +45,13 @@ export default function Pricing() {
               <h2 className="text-2xl font-black">{offer.title}</h2>
               <div className="mt-3 text-4xl font-black text-cyan-300">{offer.price}</div>
               <p className="mt-4 leading-7 text-slate-300">{offer.text}</p>
-              <Link
-                to={productDetailsPath(offer.slug)}
+              <a
+                href={productDetailsPath(offer.slug)}
                 onClick={() => trackFunnelEvent({ event: "offer_click", offer: offer.title, price: offer.priceValue })}
                 className="mt-7 inline-flex rounded-full bg-cyan-300 px-6 py-3 font-black text-slate-950"
               >
                 View {offer.title} details
-              </Link>
+              </a>
             </article>
           ))}
         </div>
@@ -74,6 +73,7 @@ export default function Pricing() {
           >
             Start the free AI Wave Check →
           </a>
+          <p className="mt-4"><a href="/services" className="font-semibold text-cyan-300">View services and optional support →</a></p>
           <p className="mt-5 text-sm text-slate-400">
             Prefer email? <a href={STRATEGY_EMAIL} className="font-semibold text-cyan-300">Contact Ocean Tide Drop AI SURFER</a>.
           </p>
