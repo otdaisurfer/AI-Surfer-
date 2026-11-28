@@ -1,11 +1,9 @@
 import ProductVisualCatalog from "../../components/ProductVisualCatalog";
 import WaveHandlerVisual from "../../components/WaveHandlerVisual";
 import { useEffect } from "react";
-import { MEMBERSHIP } from "../members/serviceOffers";
+import { Link } from "react-router-dom";
+import { PRICING_OFFERS, productDetailsPath } from "../products/publicOffers";
 
-const AEO_GEO_AUDIT_URL = "https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a";
-const WAVE_STARTER_URL = "https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b";
-const STRATEGY_CALL_URL = "https://calendly.com/oceantidedrop/ai-surfer-business-ai-consultation";
 const STRATEGY_EMAIL = "mailto:oceantidedropservice@gmail.com?subject=AI%20Surfer%20Strategy%20Call";
 
 type FunnelEvent = {
@@ -23,65 +21,11 @@ function trackFunnelEvent(detail: FunnelEvent) {
   dataLayer?.push(detail);
 }
 
-const offers = [
-  {
-    title: "AEO + GEO Wave Audit",
-    price: "$97",
-    priceValue: 97,
-    text: "See how your business appears across AI answers, generative search, and traditional search—and get the clearest visibility fixes to make first.",
-    cta: "Get My AEO + GEO Audit",
-    href: AEO_GEO_AUDIT_URL,
-    kind: "checkout" as const,
-    featured: true,
-  },
-  {
-    title: "Wave Starter",
-    price: "$497",
-    priceValue: 497,
-    text: "A focused implementation sprint to turn your clearest AI opportunity into a working business system.",
-    cta: "Buy Wave Starter",
-    href: WAVE_STARTER_URL,
-    kind: "checkout" as const,
-  },
-  // NOTE: Wave Builder ($1,997) and Tsunami Growth ($3,997) have no buy path yet —
-  // no Stripe payment links exist for them. Do not point these at a checkout URL
-  // until the links are created in Stripe, and do not activate them until the SC
-  // retail license + sales-tax setup is done (SC tax gate). Strategy call for now.
-  {
-    title: "Wave Builder",
-    price: "$1,997",
-    priceValue: 1997,
-    text: "A larger build for businesses ready to connect AI visibility, lead flow, follow-up, and automation into one practical growth system.",
-    cta: "Request a Strategy Call",
-    href: STRATEGY_CALL_URL,
-    kind: "strategy" as const,
-  },
-  {
-    title: "Tsunami Growth",
-    price: "$3,997",
-    priceValue: 3997,
-    text: "Strategy plus deeper implementation for businesses that need multiple AI systems working together across the customer journey.",
-    cta: "Talk With AI Surfer",
-    href: STRATEGY_CALL_URL,
-    kind: "strategy" as const,
-  },
-];
-
 export default function Pricing() {
   useEffect(() => {
     trackFunnelEvent({ event: "pricing_view" });
   }, []);
 
-  const handleOfferClick = (offer: (typeof offers)[number]) => {
-    trackFunnelEvent({ event: "offer_click", offer: offer.title, price: offer.priceValue });
-
-    if (offer.kind === "checkout") {
-      trackFunnelEvent({ event: "checkout_start", offer: offer.title, price: offer.priceValue });
-      return;
-    }
-
-    trackFunnelEvent({ event: "strategy_call_click", offer: offer.title, price: offer.priceValue });
-  };
 
   return (
     <main className="min-h-screen bg-slate-950 px-5 py-16 text-white">
@@ -97,20 +41,18 @@ export default function Pricing() {
       <WaveHandlerVisual />
 
         <div id="packages" className="mt-12 scroll-mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-          {offers.map((offer) => (
+          {PRICING_OFFERS.map((offer) => (
             <article key={offer.title} className={`rounded-3xl border p-7 ${offer.featured ? "border-cyan-300 bg-cyan-300/10" : "border-white/10 bg-white/[0.04]"}`}>
               <h2 className="text-2xl font-black">{offer.title}</h2>
               <div className="mt-3 text-4xl font-black text-cyan-300">{offer.price}</div>
               <p className="mt-4 leading-7 text-slate-300">{offer.text}</p>
-              <a
-                href={offer.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => handleOfferClick(offer)}
+              <Link
+                to={productDetailsPath(offer.slug)}
+                onClick={() => trackFunnelEvent({ event: "offer_click", offer: offer.title, price: offer.priceValue })}
                 className="mt-7 inline-flex rounded-full bg-cyan-300 px-6 py-3 font-black text-slate-950"
               >
-                {offer.cta}
-              </a>
+                View {offer.title} details
+              </Link>
             </article>
           ))}
         </div>
@@ -121,13 +63,6 @@ export default function Pricing() {
           <ProductVisualCatalog />
         </section>
 
-        <section className="mt-10 rounded-3xl border border-pink-200/40 bg-white/[0.04] p-7">
-          <h2 className="text-2xl font-black">AI SURFER Membership — ${MEMBERSHIP.price}/month</h2>
-          <p className="mt-3 leading-7 text-slate-300">Bronze membership includes Builder Access to the member workspaces assigned to that tier. Done-for-you services and optional monthly support are purchased separately.</p>
-          <a href={MEMBERSHIP.checkoutUrl} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex rounded-full bg-cyan-300 px-6 py-3 font-black text-slate-950">Join AI SURFER — $17/month</a>
-          <p className="mt-4 text-sm text-slate-300">Use your member account email at checkout. Renews monthly until cancelled.</p>
-          <a href="/services" className="mt-4 inline-flex font-bold text-pink-200">View all services & optional support →</a>
-        </section>
 
         <div className="mx-auto mt-12 max-w-3xl rounded-3xl border border-white/10 bg-white/[0.04] p-7 text-slate-300">
           <h2 className="text-2xl font-black text-white">Not sure which wave fits?</h2>
