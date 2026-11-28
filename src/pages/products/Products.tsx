@@ -1,8 +1,7 @@
 import { Link } from "react-router-dom";
 import { useEffect } from "react";
 import WaveHandlerVisual from "../../components/WaveHandlerVisual";
-import { SERVICE_OFFERS } from "../members/serviceOffers";
-import { productDetailsPath } from "./publicOffers";
+import { getPublicOffer, productDetailsPath } from "./publicOffers";
 
 type FunnelEvent = {
   event: "products_view" | "offer_click" | "checkout_start" | "wave_check_start";
@@ -33,28 +32,28 @@ const GROUP_RANGES: Record<string, string> = {
   "Audits & Reports": "$97–$297",
   "Build & Grow": "$497–$997",
   "Systems & Scale": "$1,497–$1,997",
+  "Consult-first Packages": "$1,997–$3,997",
+  "Tools": "Ask about availability",
 };
 
-const PAID_SLUGS_BY_GROUP: Record<string, string[]> = {
+const SLUGS_BY_GROUP: Record<string, string[]> = {
   "Audits & Reports": ["aeo-wave-audit", "ai-lead-leak-finder", "ai-opportunity-report"],
-  "Build & Grow": ["wave-scout", "aeo-blueprint", "content-creator", "big-kahuna"],
+  "Build & Grow": ["wave-starter", "wave-scout", "aeo-blueprint", "automation-blueprint", "content-creator", "big-kahuna"],
   "Systems & Scale": ["sales-rider", "customer-care-cove", "automation-architect"],
+  "Consult-first Packages": ["wave-builder", "tsunami-growth"],
+  "Tools": ["prompt-architect"],
 };
 
-function formatPrice(price: number): string {
-  return `$${price.toLocaleString("en-US")}`;
-}
-
-function paidProductCard(slug: string): ProductCard | null {
-  const offer = SERVICE_OFFERS.find((item) => item.slug === slug);
+function offerCard(slug: string): ProductCard | null {
+  const offer = getPublicOffer(slug);
   if (!offer) return null;
   return {
-    name: offer.name,
-    price: offer.price,
-    priceLabel: formatPrice(offer.price),
-    description: offer.description,
+    name: offer.title,
+    price: offer.priceValue,
+    priceLabel: offer.price,
+    description: offer.text,
     href: productDetailsPath(slug),
-    cta: `View ${offer.name} details`,
+    cta: `View ${offer.title} details`,
   };
 }
 
@@ -79,9 +78,9 @@ const FREE_PRODUCTS: ProductCard[] = [
 
 const GROUPS: { title: string; products: ProductCard[] }[] = [
   { title: "Free Entry", products: FREE_PRODUCTS },
-  ...Object.entries(PAID_SLUGS_BY_GROUP).map(([title, slugs]) => ({
+  ...Object.entries(SLUGS_BY_GROUP).map(([title, slugs]) => ({
     title,
-    products: slugs.map(paidProductCard).filter((card): card is ProductCard => card !== null),
+    products: slugs.map(offerCard).filter((card): card is ProductCard => card !== null),
   })),
 ];
 
@@ -92,7 +91,6 @@ export default function Products() {
 
   const handleProductClick = (product: ProductCard) => {
     trackFunnelEvent({ event: "offer_click", offer: product.name, price: product.price });
-
   };
 
   return (
