@@ -58,7 +58,7 @@ export default function Pricing() {
 
         <section className="mt-12">
           <h2 className="text-3xl font-black">Explore every AI SURFER product</h2>
-          <p className="mt-3 text-slate-300">Your Wave Handler and AI Fin show each product in action. Choose a product to explore its next step.</p>
+          <p className="mt-3 text-slate-300">Choose a product to see what’s included and how to get started.</p>
           <ProductVisualCatalog />
         </section>
 

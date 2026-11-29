@@ -4,9 +4,11 @@ import AiFinChat from "../../features/ai-fin/AiFinChat";
 import ProductVisual from "../../components/ProductVisual";
 import NotFound from "../not-found/NotFound";
 import { getPublicOffer } from "./publicOffers";
+import { getProductExplainer } from "./productExplainers";
 
 function OfferDetails({ offer }: { offer: NonNullable<ReturnType<typeof getPublicOffer>> }) {
   const { slug, title, price, priceValue, text, includes, timing, kind, href, cta } = offer;
+  const explainer = getProductExplainer(slug);
   useEffect(() => {
     const oldTitle = document.title;
     document.title = `${title} | Ocean Tide Drop AI SURFER`;
@@ -51,6 +53,16 @@ function OfferDetails({ offer }: { offer: NonNullable<ReturnType<typeof getPubli
           <h2 className="mt-7 text-xl font-bold">How long it takes</h2>
           <p className="mt-2 leading-7 text-slate-200">{timing}</p>
         </section>
+        {explainer && (
+          <section aria-labelledby="offer-explainer" className="rounded-3xl border border-cyan-300/30 bg-cyan-300/5 p-6">
+            <h2 id="offer-explainer" className="text-2xl font-black">Wave Handler and AI Fin explain {title}</h2>
+            <p className="mt-2 text-sm text-slate-300">A quick read about this specific offer.</p>
+            <dl className="mt-4 space-y-4 text-slate-200">
+              <div><dt className="font-bold text-pink-200">Wave Handler</dt><dd>{explainer[0]}</dd></div>
+              <div><dt className="font-bold text-cyan-200">AI Fin</dt><dd>{explainer[1]}</dd></div>
+            </dl>
+          </section>
+        )}
         <section aria-labelledby="offer-overview-video" className="rounded-3xl border border-white/15 p-6">
           <h2 id="offer-overview-video" className="text-2xl font-black">How the AI SURFER offers fit together</h2>
           <p className="mt-2 text-slate-200">This is the general offer-ladder walkthrough, not a product-specific demo.</p>

@@ -79,8 +79,8 @@ export default function SitesLanding() {
       `}</style>
       <div className="announcement">
         <span>🌊 Start here</span>
-        <strong>Free AI Wave Check + Lead Leak Finder</strong>
-        <a href="#lead-leak-finder">Find where leads are slipping away →</a>
+        <strong>Find your first practical AI opportunity</strong>
+        <a href="/wave-check">Start the Free AI Wave Check →</a>
       </div>
 
       <a className="landing-logo-link" href="#top" aria-label="Ocean Tide Drop AI SURFER home">
@@ -379,7 +379,10 @@ export default function SitesLanding() {
           <source src="/videos/offer-ladder.mp4" type="video/mp4" />
           <track kind="captions" src="/videos/offer-ladder.vtt" srcLang="en" label="English" />
         </video>
-        <a className="button button-primary" href="/wave-check">Take the Free AI Wave Check</a>
+        <div className="hero-actions">
+          <a className="button button-primary" href="/wave-check">Take the Free AI Wave Check</a>
+          <a className="button button-secondary" href="/products/aeo-wave-audit">See the $97 Wave Audit</a>
+        </div>
       </section>
 
       <section className="implementation-path" aria-labelledby="implementation-path-title">

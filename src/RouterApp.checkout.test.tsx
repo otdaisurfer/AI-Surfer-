@@ -19,6 +19,35 @@ function buyLink(page: HTMLElement, href: string) {
 }
 
 describe("guest service purchase path", () => {
+  it("makes the free assessment primary on the landing page and links straight to the Audit details", () => {
+    const page = renderGuest("/");
+    expect(page.querySelector('.announcement a[href="/wave-check"]')).not.toBeNull();
+    expect(page.querySelector('.offer-ladder a[href="/products/aeo-wave-audit"]')).not.toBeNull();
+  });
+
+  it("explains the Audit with a product-specific dialogue rather than promising its video", () => {
+    const page = renderGuest("/products/aeo-wave-audit");
+    const pitch = page.querySelector('section[aria-labelledby="offer-explainer"]');
+    expect(pitch?.textContent).toContain("Wave Handler");
+    expect(pitch?.textContent).toContain("AI Fin");
+    expect(pitch?.textContent).toContain("customer-question map");
+    expect(pitch?.textContent).toContain("delivery estimate");
+  });
+
+  it.each(["free-ai-wave-check","business-starter-kit","aeo-wave-audit","ai-lead-leak-finder","ai-opportunity-report","aeo-blueprint","automation-blueprint","wave-starter","wave-scout","content-creator","sales-rider","customer-care-cove","automation-architect","big-kahuna","wave-builder","tsunami-growth","prompt-architect"])("renders a written explainer and Ask AI Fin for %s", (offerSlug) => {
+    const page = renderGuest(`/products/${offerSlug}`);
+    const parts = page.querySelectorAll('section[aria-labelledby="offer-explainer"] dd');
+    expect(parts).toHaveLength(2);
+    for (const part of parts) expect(part.textContent?.trim()).toBeTruthy();
+    expect(page.querySelector('input[aria-label="Message AI Fin"]')).not.toBeNull();
+  });
+
+  it("does not promise unconfirmed delivery ranges on the Contact path", () => {
+    const page = renderGuest("/contact");
+    expect(page.textContent).toContain("Ask us for an estimate before buying or booking.");
+    expect(page.textContent).not.toMatch(/2-4 days|2 to 6 weeks/);
+  });
+
   it("keeps Services details and optional support accessible without promoting membership", () => {
     const page = renderGuest("/services");
     expect(page.textContent).toContain("Services & Payments");
