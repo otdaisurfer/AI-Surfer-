@@ -174,8 +174,8 @@ export default function Contact() {
             
             <div className="space-y-6">
               <div className="bg-white/5 border border-white/10 p-6 rounded-xl">
-                <h4 className="text-cyan-400 font-bold mb-2">How long does a typical project iteration take?</h4>
-                <p className="text-sm text-white/70">Initial diagnostics and strategy take 2-4 days. Full deployment cycles depend on the wave, but typically range from 2 to 6 weeks for core infrastructure.</p>
+                <h4 className="text-cyan-400 font-bold mb-2">How long will my project take?</h4>
+                <p className="text-sm text-white/70">Timing depends on the service, its scope and what we need from you to get started. Ask us for an estimate before buying or booking.</p>
               </div>
 
               <div className="bg-white/5 border border-white/10 p-6 rounded-xl">

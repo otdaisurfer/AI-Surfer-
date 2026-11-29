@@ -11,6 +11,7 @@ const OWNER_TIMEOUT_MS = 15 * 60 * 1000;
 interface AiFinChatProps {
   mode: AccessMode;
   embedded?: boolean;
+  offerName?: string;
 }
 
 interface LeadFormState {
@@ -43,7 +44,7 @@ function formatProductId(value: string | null | undefined) {
     .join(' ');
 }
 
-export default function AiFinChat({ mode, embedded = false }: AiFinChatProps) {
+export default function AiFinChat({ mode, embedded = false, offerName }: AiFinChatProps) {
   const isOwner = mode === 'owner';
   const { session, signOut } = useAuth();
   const { messages, loading, error, lastResponse, send, retry, abort, reset } = useAiFin(mode);
@@ -62,10 +63,10 @@ export default function AiFinChat({ mode, embedded = false }: AiFinChatProps) {
   }, [messages, loading, error]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || (!isOwner && embedded)) return;
     const id = window.setTimeout(() => composerRef.current?.focus(), 80);
     return () => window.clearTimeout(id);
-  }, [open]);
+  }, [open, isOwner, embedded]);
 
   useEffect(() => {
     if (!isOwner || !session || locked) return;
@@ -109,8 +110,10 @@ export default function AiFinChat({ mode, embedded = false }: AiFinChatProps) {
     () =>
       isOwner
         ? "Owner Mode is on. Ask me about products, pricing, leads, proposals, or what we should sell next."
-        : "Hi, I’m AI Fin 🐬. Tell me what kind of business you run and the biggest thing you want AI to help you solve.",
-    [isOwner],
+        : offerName
+          ? `Hi, I’m AI Fin 🐬. What would you like to know about ${offerName}?`
+          : "Hi, I’m AI Fin 🐬. Tell me what kind of business you run and the biggest thing you want AI to help you solve.",
+    [isOwner, offerName],
   );
 
   async function handleSend(event: FormEvent) {
@@ -118,7 +121,7 @@ export default function AiFinChat({ mode, embedded = false }: AiFinChatProps) {
     const text = input.trim();
     if (!text) return;
     setInput('');
-    await send(text, { accessToken });
+    await send(offerName && !isOwner ? `I’m viewing ${offerName}. My question: ${text}` : text, { accessToken });
   }
 
   async function submitLead(event: FormEvent) {
