@@ -8,6 +8,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:workers": "npm run build && node scripts/prepare-workers-assets.mjs && npx --yes wrangler@4.112.0 pages functions build --outdir build/aisurferotd-functions --compatibility-date 2026-05-20 --compatibility-flags nodejs_compat",
+    "deploy:workers": "npx --yes wrangler@4.112.0 deploy --config wrangler.site.jsonc",
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "vitest",
