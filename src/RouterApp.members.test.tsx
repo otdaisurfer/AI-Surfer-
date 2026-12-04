@@ -42,7 +42,7 @@ describe("members route", () => {
     }));
     try {
       const html = renderToStaticMarkup(<MemoryRouter initialEntries={["/members"]}><RouterApp /></MemoryRouter>);
-      expect(html).toContain("https://otdaisurfer.surf/members#owner-readiness");
+      expect(html).toContain("https://aisurferotd.pages.dev/members#owner-readiness");
       expect(html).toContain("does not include the private production check");
       expect(html).not.toContain("Run final readiness check");
     } finally {

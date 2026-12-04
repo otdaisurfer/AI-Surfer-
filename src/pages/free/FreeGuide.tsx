@@ -19,7 +19,7 @@ export default function FreeGuide() {
       </p>
 
       <a
-        href="https://otdaisurfer.surf/free-guide"
+        href="https://aisurferotd.pages.dev/free-guide"
         target="_blank"
         rel="noopener noreferrer"
         className="inline-block bg-blue-600 hover:bg-blue-700 transition text-white px-6 py-3 rounded-lg shadow-md"

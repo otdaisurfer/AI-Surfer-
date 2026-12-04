@@ -185,7 +185,7 @@ export default function MembersDashboard() {
               Open Google Search Performance
             </a>
             {isWebsiteCopy ? (
-              <a href="https://otdaisurfer.surf/members#owner-readiness" target="_blank" rel="noopener noreferrer" style={{ ...styles.cta, color: "#082f49", textDecoration: "none" }}>
+              <a href="https://aisurferotd.pages.dev/members#owner-readiness" target="_blank" rel="noopener noreferrer" style={{ ...styles.cta, color: "#082f49", textDecoration: "none" }}>
                 Open live owner check ↗
               </a>
             ) : <button
