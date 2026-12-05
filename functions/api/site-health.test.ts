@@ -8,7 +8,7 @@ const env = {
 };
 
 function healthRequest(apiKey = "health-secret") {
-  return new Request("https://otdaisurfer.surf/api/site-health", {
+  return new Request("https://aisurferotd.pages.dev/api/site-health", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${apiKey}`,
@@ -40,7 +40,7 @@ describe("handleSiteHealth", () => {
         "Content-Type": "application/json",
       });
       expect(JSON.parse(String(init?.body))).toEqual({
-        url: "https://otdaisurfer.surf/",
+        url: "https://aisurferotd.pages.dev/",
         formats: ["screenshot", "markdown", "accessibilityTree"],
         gotoOptions: {
           waitUntil: "networkidle2",
@@ -91,7 +91,7 @@ describe("handleSiteHealth", () => {
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({
       ok: true,
-      target: "https://otdaisurfer.surf/",
+      target: "https://aisurferotd.pages.dev/",
       status: "healthy",
       browserMsUsed: 1480,
       page: {

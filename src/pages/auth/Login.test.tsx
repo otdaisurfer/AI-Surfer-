@@ -76,7 +76,7 @@ describe("Login return navigation", () => {
       container.querySelector("form")?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
-    expect(authMocks.resetPasswordForEmail).toHaveBeenCalledWith("surfer@example.com", { redirectTo: "https://otdaisurfer.surf/reset-password" });
+    expect(authMocks.resetPasswordForEmail).toHaveBeenCalledWith("surfer@example.com", { redirectTo: "https://aisurferotd.pages.dev/reset-password" });
     await act(async () => root.unmount());
   });
 

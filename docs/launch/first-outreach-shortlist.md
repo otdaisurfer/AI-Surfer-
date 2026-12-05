@@ -5,7 +5,7 @@ Use these as the first five personalized outreach drafts for the AI SURFER launc
 Primary CTA for every contact:
 
 **Free AI Wave Check**
-https://otdaisurfer.surf/wave-check
+https://aisurferotd.pages.dev/wave-check
 
 Do not promise results. Do not claim prior client outcomes. Keep the first message short and useful.
 
@@ -31,7 +31,7 @@ For a business like a medspa, that could be customer questions, lead follow-up, 
 I built a free five-question AI Wave Check that shows the strongest opportunity and a practical first move.
 
 If you’d like to try it:
-https://otdaisurfer.surf/wave-check
+https://aisurferotd.pages.dev/wave-check
 
 I’d be glad to hear what Biggest Wave it gives you.
 
@@ -60,7 +60,7 @@ For home-service companies, one of the biggest opportunities is often faster lea
 I built a free five-question AI Wave Check that helps identify which area is worth fixing first.
 
 You can try it here:
-https://otdaisurfer.surf/wave-check
+https://aisurferotd.pages.dev/wave-check
 
 No pressure to buy anything. I’d genuinely be interested to see which opportunity it identifies for your business.
 
@@ -89,7 +89,7 @@ For a dental practice, that might be routine patient questions, scheduling workf
 I built a free five-question AI Wave Check that identifies the strongest opportunity and gives a practical first step.
 
 If you’d like to try it:
-https://otdaisurfer.surf/wave-check
+https://aisurferotd.pages.dev/wave-check
 
 I’d be happy to help you interpret the result if you complete it.
 
@@ -119,7 +119,7 @@ For roofing companies, that is often lead response, estimate follow-up, customer
 I built a free five-question AI Wave Check that points to the strongest opportunity and the first move worth testing.
 
 Here it is:
-https://otdaisurfer.surf/wave-check
+https://aisurferotd.pages.dev/wave-check
 
 If you try it, I’d love to know what Biggest Wave it gives 843 Roof.
 
@@ -148,7 +148,7 @@ For landscaping and tree-service businesses, that can mean inquiry response, quo
 I built a free five-question AI Wave Check that helps identify the first opportunity worth fixing.
 
 You can start here:
-https://otdaisurfer.surf/wave-check
+https://aisurferotd.pages.dev/wave-check
 
 If you run it, I’d be glad to help make sense of the result.
 
@@ -178,7 +178,7 @@ Hi {{NAME}}, just circling back in case this got buried.
 The Free AI Wave Check only takes five questions and gives you the first AI opportunity worth looking at.
 
 Here’s the link again:
-https://otdaisurfer.surf/wave-check
+https://aisurferotd.pages.dev/wave-check
 
 If it gives you a result you want help interpreting, send it my way and I’ll help you think through the next step.
 
