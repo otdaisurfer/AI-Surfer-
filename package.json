@@ -4,7 +4,7 @@
   "type": "module",
   "description": "AI Surfer Marketing Agency - A cinematic React + Vite experience",
   "main": "index.html",
-  "homepage": "https://otdaisurfer.surf",
+  "homepage": "https://aisurferotd.pages.dev",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

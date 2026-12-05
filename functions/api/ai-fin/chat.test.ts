@@ -3,9 +3,9 @@ import { handleAiFinChat } from './chat';
 
 describe('AI Fin runtime bindings', () => {
   it('reports only the names of missing required bindings', async () => {
-    const request = new Request('https://otdaisurfer.surf/api/ai-fin/chat', {
+    const request = new Request('https://aisurferotd.pages.dev/api/ai-fin/chat', {
       method: 'POST',
-      headers: { origin: 'https://otdaisurfer.surf', 'content-type': 'application/json' },
+      headers: { origin: 'https://aisurferotd.pages.dev', 'content-type': 'application/json' },
       body: JSON.stringify({ mode: 'public', message: 'hello' }),
     });
     const env = { OPENAI_API_KEY: 'set', SUPABASE_URL: 'https://example.supabase.co' } as any;

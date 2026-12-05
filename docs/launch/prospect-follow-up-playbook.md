@@ -187,7 +187,7 @@ Absolutely 🌊
 
 The easiest place to start is the Free AI Wave Check. It takes five questions and gives you the strongest opportunity, a practical first move, and the AI SURFER path that fits.
 
-https://otdaisurfer.surf/wave-check
+https://aisurferotd.pages.dev/wave-check
 
 Send me your Biggest Wave when you finish it and I’ll help you think through the next step.
 
@@ -196,7 +196,7 @@ Send me your Biggest Wave when you finish it and I’ll help you think through t
 Ocean Tide Drop AI SURFER helps small and local businesses find practical ways to use AI for things like lead follow-up, repetitive work, customer support, content, automation, and AI-search visibility.
 
 The Free AI Wave Check is the easiest way to see which one matters most for your business:
-https://otdaisurfer.surf/wave-check
+https://aisurferotd.pages.dev/wave-check
 
 ### Asks "How much?"
 

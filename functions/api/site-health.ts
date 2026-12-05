@@ -1,4 +1,4 @@
-const SITE_HEALTH_TARGET = "https://otdaisurfer.surf/";
+const SITE_HEALTH_TARGET = "https://aisurferotd.pages.dev/";
 
 interface SiteHealthEnv {
   CLOUDFLARE_ACCOUNT_ID?: string;

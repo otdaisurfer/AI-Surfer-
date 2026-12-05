@@ -106,7 +106,7 @@ Cloudflare deploys from the connected GitHub repository.
 
 `POST /api/site-health` uses Cloudflare Browser Run Quick Actions to capture the live AI SURFER homepage as a screenshot, Markdown, and accessibility tree.
 
-The endpoint is fixed to `https://otdaisurfer.surf/` and requires an internal bearer key so public callers cannot spend Browser Run time.
+The endpoint is fixed to `https://aisurferotd.pages.dev/` and requires an internal bearer key so public callers cannot spend Browser Run time.
 
 Configure these encrypted Cloudflare Pages environment variables:
 
@@ -117,7 +117,7 @@ Configure these encrypted Cloudflare Pages environment variables:
 Example:
 
 ```bash
-curl -X POST https://otdaisurfer.surf/api/site-health \
+curl -X POST https://aisurferotd.pages.dev/api/site-health \
   -H "Authorization: Bearer $SITE_HEALTH_API_KEY"
 ```
 
