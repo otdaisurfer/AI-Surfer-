@@ -33,6 +33,24 @@
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
 
+      // Omit query strings, fragments and private report IDs from page context.
+      function analyticsLocation() {
+        return location.origin + location.pathname.replace(/(\/audit\/report\/)[^/]+/, '$1');
+      }
+      function setAnalyticsPage() {
+        gtag('set', 'page_location', analyticsLocation());
+      }
+      for (const method of ['pushState', 'replaceState']) {
+        const updateHistory = history[method];
+        history[method] = function (...args) {
+          const result = updateHistory.apply(this, args);
+          setAnalyticsPage();
+          return result;
+        };
+      }
+      window.addEventListener('popstate', setAnalyticsPage);
+      setAnalyticsPage();
+      gtag('set', 'page_referrer', document.referrer ? new URL(document.referrer).origin : '');
       gtag('config', 'G-PB5GTDQHXT');
     </script>
   </head>

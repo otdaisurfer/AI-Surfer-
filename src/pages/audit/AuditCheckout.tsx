@@ -1,10 +1,27 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+
+import { trackCheckout } from "../../lib/funnelAnalytics";
 
 const AEO_WAVE_AUDIT_PAYMENT_LINK = "https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a";
 
 export default function AuditCheckout() {
+  const started = useRef(false);
   useEffect(() => {
-    window.location.replace(AEO_WAVE_AUDIT_PAYMENT_LINK);
+    let active = true;
+    const redirect = () => {
+      if (!active) return;
+      active = false;
+      window.location.replace(AEO_WAVE_AUDIT_PAYMENT_LINK);
+    };
+    const timer = window.setTimeout(redirect, 450);
+    if (!started.current) {
+      started.current = true;
+      trackCheckout(AEO_WAVE_AUDIT_PAYMENT_LINK, redirect);
+    }
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
   }, []);
 
   return (
@@ -14,7 +31,7 @@ export default function AuditCheckout() {
         <h1 className="mt-4 text-3xl font-black">Opening Secure Checkout</h1>
         <p className="mt-3 text-slate-300">Connecting your $97 AEO Wave Audit to Stripe securely.</p>
         <p className="mt-4 text-sm text-slate-400">If Stripe does not open automatically, use the secure checkout button below.</p>
-        <a href={AEO_WAVE_AUDIT_PAYMENT_LINK} className="mt-6 inline-flex rounded-full bg-gradient-to-r from-cyan-300 to-teal-300 px-7 py-4 font-black text-slate-950">
+        <a data-audit-fallback href={AEO_WAVE_AUDIT_PAYMENT_LINK} className="mt-6 inline-flex rounded-full bg-gradient-to-r from-cyan-300 to-teal-300 px-7 py-4 font-black text-slate-950">
           Open Secure $97 Checkout
         </a>
       </section>

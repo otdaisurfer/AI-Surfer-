@@ -7,6 +7,10 @@ import { AuthProvider } from "./context/AuthContext";
 import "./index.css";
 import "./pages/home/SitesLandingFunnel.css";
 
+import { trackFunnelLink } from "./lib/funnelAnalytics";
+
+document.addEventListener("click", trackFunnelLink);
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <BrowserRouter>
