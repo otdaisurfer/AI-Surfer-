@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useEffect } from "react";
 import WaveHandlerVisual from "../../components/WaveHandlerVisual";
-import { SERVICE_OFFERS } from "../members/serviceOffers";
+import { getPublicOffer, productDetailsPath } from "./publicOffers";
 
 type FunnelEvent = {
   event: "products_view" | "offer_click" | "checkout_start" | "wave_check_start";
@@ -24,7 +24,6 @@ type ProductCard = {
   priceLabel: string;
   description: string;
   href: string;
-  external: boolean;
   cta: string;
 };
 
@@ -33,29 +32,28 @@ const GROUP_RANGES: Record<string, string> = {
   "Audits & Reports": "$97–$297",
   "Build & Grow": "$497–$997",
   "Systems & Scale": "$1,497–$1,997",
+  "Consult-first Packages": "$1,997–$3,997",
+  "Tools": "Ask about availability",
 };
 
-const PAID_SLUGS_BY_GROUP: Record<string, string[]> = {
+const SLUGS_BY_GROUP: Record<string, string[]> = {
   "Audits & Reports": ["aeo-wave-audit", "ai-lead-leak-finder", "ai-opportunity-report"],
-  "Build & Grow": ["wave-scout", "aeo-blueprint", "content-creator", "big-kahuna"],
+  "Build & Grow": ["wave-starter", "wave-scout", "aeo-blueprint", "automation-blueprint", "content-creator", "big-kahuna"],
   "Systems & Scale": ["sales-rider", "customer-care-cove", "automation-architect"],
+  "Consult-first Packages": ["wave-builder", "tsunami-growth"],
+  "Tools": ["prompt-architect"],
 };
 
-function formatPrice(price: number): string {
-  return `$${price.toLocaleString("en-US")}`;
-}
-
-function paidProductCard(slug: string): ProductCard | null {
-  const offer = SERVICE_OFFERS.find((item) => item.slug === slug);
+function offerCard(slug: string): ProductCard | null {
+  const offer = getPublicOffer(slug);
   if (!offer) return null;
   return {
-    name: offer.name,
-    price: offer.price,
-    priceLabel: formatPrice(offer.price),
-    description: offer.description,
-    href: offer.checkoutUrl,
-    external: true,
-    cta: `Buy ${offer.name}`,
+    name: offer.title,
+    price: offer.priceValue,
+    priceLabel: offer.price,
+    description: offer.text,
+    href: productDetailsPath(slug),
+    cta: `View ${offer.title} details`,
   };
 }
 
@@ -65,26 +63,24 @@ const FREE_PRODUCTS: ProductCard[] = [
     price: 0,
     priceLabel: "Free",
     description: "A friendly first step into practical AI, prompts, simple automation, and momentum.",
-    href: "/wave-check",
-    external: false,
-    cta: "Start the free AI Wave Check",
+    href: productDetailsPath("business-starter-kit"),
+    cta: "View Business Starter Kit details",
   },
   {
     name: "Free AI Wave Check",
     price: 0,
     priceLabel: "Free",
     description: "Discover your first AI opportunity before choosing a service.",
-    href: "/wave-check",
-    external: false,
-    cta: "Start the free AI Wave Check",
+    href: productDetailsPath("free-ai-wave-check"),
+    cta: "View Free AI Wave Check details",
   },
 ];
 
 const GROUPS: { title: string; products: ProductCard[] }[] = [
   { title: "Free Entry", products: FREE_PRODUCTS },
-  ...Object.entries(PAID_SLUGS_BY_GROUP).map(([title, slugs]) => ({
+  ...Object.entries(SLUGS_BY_GROUP).map(([title, slugs]) => ({
     title,
-    products: slugs.map(paidProductCard).filter((card): card is ProductCard => card !== null),
+    products: slugs.map(offerCard).filter((card): card is ProductCard => card !== null),
   })),
 ];
 
@@ -95,12 +91,6 @@ export default function Products() {
 
   const handleProductClick = (product: ProductCard) => {
     trackFunnelEvent({ event: "offer_click", offer: product.name, price: product.price });
-
-    if (product.external) {
-      trackFunnelEvent({ event: "checkout_start", offer: product.name, price: product.price });
-    } else {
-      trackFunnelEvent({ event: "wave_check_start", offer: product.name, price: product.price });
-    }
   };
 
   return (
@@ -110,7 +100,7 @@ export default function Products() {
           <p className="text-xs font-black uppercase tracking-[0.2em] text-cyan-300">Ocean Tide Drop AI SURFER</p>
           <h1 className="mt-3 text-5xl font-black md:text-6xl">AI Surfer Products</h1>
           <p className="mx-auto mt-5 max-w-3xl text-lg leading-8 text-slate-300">
-            All 12 AI Surfer products in one place. Every paid product checks out securely with Stripe.
+            Explore what’s included, how timing is confirmed, and the next step for each offer.
           </p>
         </div>
 
@@ -128,25 +118,13 @@ export default function Products() {
                   <h3 className="text-2xl font-black">{product.name}</h3>
                   <div className="mt-3 text-4xl font-black text-cyan-300">{product.priceLabel}</div>
                   <p className="mt-4 flex-grow leading-7 text-slate-300">{product.description}</p>
-                  {product.external ? (
-                    <a
-                      href={product.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => handleProductClick(product)}
-                      className="mt-7 inline-flex rounded-full bg-cyan-300 px-6 py-3 font-black text-slate-950"
-                    >
-                      {product.cta}
-                    </a>
-                  ) : (
-                    <Link
+                  <Link
                       to={product.href}
                       onClick={() => handleProductClick(product)}
                       className="mt-7 inline-flex rounded-full bg-cyan-300 px-6 py-3 font-black text-slate-950"
                     >
                       {product.cta}
                     </Link>
-                  )}
                 </article>
               ))}
             </div>

@@ -20,53 +20,53 @@ afterEach(() => {
 });
 
 describe("launch revenue conversion path", () => {
-  it("keeps the free check distinct from the paid audit and its existing checkout", () => {
+  it("keeps the free check distinct from the paid audit and its public details", () => {
     const { container, root } = renderPricing();
     const cards = [...container.querySelectorAll(".product-visual-card")];
     const names = cards.map((card) => card.querySelector("h3")?.textContent);
     expect(names).toContain("Free AI Wave Check");
     expect(names).toContain("AEO + GEO Wave Audit");
     expect(names).not.toContain("AI Wave Audit");
-    const audit = [...container.querySelectorAll("a")].find((a) => a.textContent?.trim() === "Get My AEO + GEO Audit");
-    expect(audit?.getAttribute("href")).toBe("https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a");
+    const audit = [...container.querySelectorAll("a")].find((a) => a.textContent?.trim() === "View AEO + GEO Wave Audit details");
+    expect(audit?.getAttribute("href")).toBe("/products/aeo-wave-audit");
     act(() => root.unmount());
   });
 
-  it("links the Packages navigation target to the purchase and booking buttons", () => {
+  it("links the Packages navigation target to signed-out product detail routes", () => {
     const { container, root } = renderPricing();
     const buttons = container.querySelectorAll("#packages a");
     expect(Array.from(buttons, (button) => button.getAttribute("href"))).toEqual([
-      "https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a",
-      "https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b",
-      "https://calendly.com/oceantidedrop/ai-surfer-business-ai-consultation",
-      "https://calendly.com/oceantidedrop/ai-surfer-business-ai-consultation",
+      "/products/aeo-wave-audit",
+      "/products/wave-starter",
+      "/products/wave-builder",
+      "/products/tsunami-growth",
     ]);
     act(() => root.unmount());
   });
 
-  it("shows the live membership price and Stripe checkout", () => {
+  it("does not sell a membership on the public page", () => {
     const { container, root } = renderPricing();
     const join = [...container.querySelectorAll("a")].find((a) => a.textContent?.includes("Join AI SURFER"));
-    expect(join?.getAttribute("href")).toBe("https://buy.stripe.com/cNi00j5BFcFAcDg7RR4gg03");
-    expect(join?.textContent).toContain("$17/month");
+    expect(join).toBeUndefined();
+    expect(container.querySelector('a[href^="/members"]')).toBeNull();
     expect(container.querySelector('a[href="/services"]')).not.toBeNull();
     act(() => root.unmount());
   });
 
-  it("routes high-ticket inquiries to the live strategy-call booking flow", () => {
+  it("routes high-ticket inquiries to their own details and keeps a contact fallback", () => {
     const { container, root } = renderPricing();
     const anchors = Array.from(container.querySelectorAll("a"));
-    const builder = anchors.find((a) => a.textContent?.includes("Request a Strategy Call"));
-    const tsunami = anchors.find((a) => a.textContent?.includes("Talk With AI Surfer"));
+    const builder = anchors.find((a) => a.textContent?.includes("View Wave Builder details"));
+    const tsunami = anchors.find((a) => a.textContent?.includes("View Tsunami Growth details"));
     const fallback = anchors.find((a) => a.getAttribute("href")?.startsWith("mailto:"));
 
-    expect(builder?.getAttribute("href")).toBe("https://calendly.com/oceantidedrop/ai-surfer-business-ai-consultation");
-    expect(tsunami?.getAttribute("href")).toBe("https://calendly.com/oceantidedrop/ai-surfer-business-ai-consultation");
+    expect(builder?.getAttribute("href")).toBe("/products/wave-builder");
+    expect(tsunami?.getAttribute("href")).toBe("/products/tsunami-growth");
     expect(fallback?.getAttribute("href")).toContain("oceantidedropservice@gmail.com");
     act(() => root.unmount());
   });
 
-  it("emits privacy-safe funnel events for pricing, checkout, strategy calls, and the Wave Check", () => {
+  it("emits privacy-safe funnel events without counting details views as a checkout or booking", () => {
     const events: Array<{ name: string; detail: Record<string, unknown> }> = [];
     const listener = (event: Event) => {
       const custom = event as CustomEvent<Record<string, unknown>>;
@@ -76,8 +76,8 @@ describe("launch revenue conversion path", () => {
 
     const { container, root } = renderPricing();
     const anchors = Array.from(container.querySelectorAll("a"));
-    const starter = anchors.find((a) => a.textContent?.includes("Buy Wave Starter"));
-    const builder = anchors.find((a) => a.textContent?.includes("Request a Strategy Call"));
+    const starter = anchors.find((a) => a.textContent?.includes("View Wave Starter details"));
+    const builder = anchors.find((a) => a.textContent?.includes("View Wave Builder details"));
     const waveCheck = anchors.find((a) => a.textContent?.includes("Start the free AI Wave Check"));
 
     act(() => starter?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })));
@@ -87,8 +87,9 @@ describe("launch revenue conversion path", () => {
     const payloads = events.map((event) => event.detail);
     expect(payloads).toContainEqual(expect.objectContaining({ event: "pricing_view" }));
     expect(payloads).toContainEqual(expect.objectContaining({ event: "offer_click", offer: "Wave Starter", price: 497 }));
-    expect(payloads).toContainEqual(expect.objectContaining({ event: "checkout_start", offer: "Wave Starter", price: 497 }));
-    expect(payloads).toContainEqual(expect.objectContaining({ event: "strategy_call_click", offer: "Wave Builder", price: 1997 }));
+    expect(payloads).not.toContainEqual(expect.objectContaining({ event: "checkout_start" }));
+    expect(payloads).toContainEqual(expect.objectContaining({ event: "offer_click", offer: "Wave Builder", price: 1997 }));
+    expect(payloads).not.toContainEqual(expect.objectContaining({ event: "strategy_call_click" }));
     expect(payloads).toContainEqual(expect.objectContaining({ event: "wave_check_start" }));
 
     for (const payload of payloads) {

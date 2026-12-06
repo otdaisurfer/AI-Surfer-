@@ -1,8 +1,10 @@
+import { Link } from "react-router-dom";
+import { productDetailsPath } from "../products/publicOffers";
 import ProductVisual from "../../components/ProductVisual";
 import type { ServiceOffer } from "./serviceOffers";
 import { SUPPORT_TERMS } from "./serviceOffers";
 
-export default function ServiceCheckout({ offer }: { offer: ServiceOffer }) {
+export default function ServiceCheckout({ offer, publicDetails = false }: { offer: ServiceOffer; publicDetails?: boolean }) {
   return (
     <article id={offer.slug} className="rounded-3xl border border-cyan-300/30 bg-slate-950/90 p-6 text-white md:p-8">
       <div className="mb-5"><ProductVisual slug={offer.slug} /></div>
@@ -11,9 +13,11 @@ export default function ServiceCheckout({ offer }: { offer: ServiceOffer }) {
       <p className="mt-5 text-3xl font-black text-cyan-300">
         ${offer.price.toLocaleString("en-US")} <span className="text-sm font-normal text-slate-300">one-time service</span>
       </p>
-      <a href={offer.checkoutUrl} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex rounded-full bg-cyan-300 px-6 py-3 font-black text-slate-950">
+      {publicDetails ? <Link to={productDetailsPath(offer.slug)} className="mt-5 inline-flex rounded-full bg-cyan-300 px-6 py-3 font-black text-slate-950">
+        View {offer.name} details
+      </Link> : <a href={offer.checkoutUrl} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex rounded-full bg-cyan-300 px-6 py-3 font-black text-slate-950">
         Buy {offer.name}
-      </a>
+      </a>}
       <div className="mt-7 border-t border-white/15 pt-5">
         <h3 className="font-bold text-pink-200">Optional monthly support</h3>
         <p className="mt-2 text-2xl font-black">${offer.support.price} <span className="text-sm font-normal text-slate-300">/ month</span></p>
