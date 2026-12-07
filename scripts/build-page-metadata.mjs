@@ -1,0 +1,37 @@
+import { readFile, writeFile } from "node:fs/promises";
+
+const site = "https://aisurfer.surf";
+const brand = "Ocean Tide Drop AI SURFER";
+// Pages serves <slug>.html at /<slug>. Unlisted SPA routes retain its native fallback.
+const pages = {
+  services: ["AI Services", "Explore AI SURFER services for small businesses, from search visibility audits to AI workflow setup."],
+  pricing: ["AI SURFER Pricing", "Compare the Free AI Wave Check, AEO Wave Audit, Wave Starter and other AI SURFER offers."],
+  products: ["AI SURFER Products", "Explore AI SURFER tools and resources for small businesses."],
+  "wave-check": ["Free AI Wave Check", "Answer five questions to find where your small business could use AI or recover missed opportunities."],
+  about: ["About AI SURFER", "Meet Ocean Tide Drop AI SURFER and learn how we help small businesses put AI to work."],
+  contact: ["Contact AI SURFER", "Contact Ocean Tide Drop AI SURFER about AI, search visibility and workflows for your small business."],
+};
+
+const index = await readFile("dist/index.html", "utf8");
+const markers = {
+  canonical: /(<link rel="canonical" href=")[^"]+(")/,
+  shareUrl: /(<meta property="og:url" content=")[^"]+(")/,
+  title: /(<title>)[^<]+(<\/title>)/,
+  shareTitle: /(<meta property="og:title" content=")[^"]+(")/,
+  description: /(<meta name="description" content=")[^"]+(")/,
+  shareDescription: /(<meta property="og:description" content=")[^"]+(")/,
+};
+
+for (const [slug, [label, description]] of Object.entries(pages)) {
+  const url = `${site}/${slug}`;
+  const title = `${label} | ${brand}`;
+  let html = index;
+  for (const [key, value] of Object.entries({
+    canonical: url, shareUrl: url, title, shareTitle: title, description, shareDescription: description,
+  })) {
+    const marker = markers[key];
+    if (!marker.test(html)) throw new Error(`Cannot generate /${slug}: missing ${key} in built index.html`);
+    html = html.replace(marker, (_, start, end) => start + value + end);
+  }
+  await writeFile(`dist/${slug}.html`, html);
+}

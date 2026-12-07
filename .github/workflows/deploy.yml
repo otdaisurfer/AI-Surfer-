@@ -39,4 +39,6 @@ jobs:
         run: |
           test -f dist/index.html
           test -f dist/_redirects
-          grep -F '/* /index.html 200' dist/_redirects
+          test -f dist/wave-check.html
+          test -f dist/pricing.html
+          npm run check:indexing
