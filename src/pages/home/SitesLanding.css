@@ -716,7 +716,7 @@
   padding: 18px 38px;
   font-size: clamp(1rem,2.1vw,1.18rem);
   box-shadow: 0 18px 48px rgba(255,60,185,.26), 0 0 34px rgba(24,238,241,.18);
-  animation: sites-button-shimmer 4s linear infinite, wave-check-pulse 2.8s ease-in-out infinite;
+  animation: none;
 }
 .sites-landing .wave-check-hero-media {
   width: min(680px,100%);
@@ -748,11 +748,6 @@
   left: 6%;
   background: rgba(24,238,241,.12);
 }
-@keyframes wave-check-pulse {
-  0%,100% { transform: scale(1); }
-  50% { transform: scale(1.035); }
-}
-
 /* Make the AI Fin launcher self-explanatory and prominent on phones */
 @media (max-width:720px) {
   .sites-landing .wave-check-hero {
@@ -1469,8 +1464,8 @@
   }
 }
 
-/* Preserve the full uploaded logo, including its tagline. */
-.sites-landing .landing-logo { aspect-ratio: auto; object-fit: contain; }
+/* Reserve artwork space before the first image bytes arrive. */
+.sites-landing .landing-logo { aspect-ratio: 1536 / 838; object-fit: contain; }
 
 
 /* 2026-11-09: tighten the top-of-page brand + artwork stack. */
@@ -1495,7 +1490,7 @@
 .sites-landing .homepage-top-artwork .wave-check-hero-media {
   width: 100%;
   max-width: 760px;
-  aspect-ratio: auto;
+  aspect-ratio: 1229 / 1536;
   margin: 0 auto;
   border-radius: 22px;
   overflow: hidden;
@@ -1504,8 +1499,7 @@
 .sites-landing .homepage-top-artwork .wave-check-hero-image {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: auto;
+  height: 100%;
   object-fit: contain;
   background: transparent;
 }

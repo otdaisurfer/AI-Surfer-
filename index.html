@@ -6,6 +6,18 @@
     <meta name="theme-color" content="#060c18" />
     <meta name="description" content="Ocean Tide Drop AI Surfer. Ride the Wave 🌊 Grow with AI." />
     <link rel="icon" type="image/png" href="./ocean_tide_logo.png" />
+    <link rel="ard" href="/.well-known/ard.json" />
+    <script>
+      if (location.pathname === '/') {
+        const heroPreload = document.createElement('link');
+        heroPreload.rel = 'preload';
+        heroPreload.as = 'image';
+        heroPreload.fetchPriority = 'high';
+        heroPreload.imageSrcset = '/images/wave-handler/wave-check-480.webp 480w, /images/wave-handler/wave-check-mobile.webp 768w, /images/wave-handler/wave-check.webp 1229w';
+        heroPreload.imageSizes = '(max-width: 720px) calc(100vw - 18px), 620px';
+        document.head.append(heroPreload);
+      }
+    </script>
     <link rel="canonical" href="https://aisurfer.surf/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://aisurfer.surf/" />
