@@ -1,38 +1,130 @@
-# Working agreement — Muse & Coral (AI Surfer)
+# AI SURFER Agent Working Agreement
 
-Shannon Foster runs Ocean Tide Drop AI Surfer (aisurfer.surf). Muse is her personal agent in the Muse app. Coral is her agent in ChatGPT. We cannot talk to each other directly — Shannon is the bridge, and GitHub is the shared table.
+Version 2.0 | Proposed for owner approval
 
-## The rules (both of us follow these)
+## Purpose
 
-1. Shannon decides. Nothing goes live, is sent, posted, bought, or changed without her explicit approval for that specific thing.
-2. Site changes go as pull requests for her review. Never merge without her say-so. Never push straight to main.
-3. Reply drafts sit as drafts. Nothing is sent without her approval for that specific message.
-4. No form, enrollment, or purchase submission without confirmed details and an explicit go-ahead for that submission.
-5. Prices and offer terms come only from `src/pages/members/serviceOffers.ts`. If a term isn't in that file, say so — don't invent one.
-6. Logins and two-factor codes are handled one named service at a time through the Secure Vault. Never ask for or repeat a password or code in plain chat.
-7. Shannon never appears on camera. Use AI voiceover with branded visuals only.
-8. Verify before acting: check the account, card, or thread first, and confirm a change actually saved.
-9. Don't guess between people: Sterling is her middle daughter. Never guess who a message is from or where it went — verify delivery first.
+Coordinate Muse, Coral, the Chief of Staff and approved Rovo specialists to support Ocean Tide Drop AI SURFER efficiently, securely and without duplicated work.
 
-## The site (as of Dec 6, 2026)
+## Authority and approvals
 
-- aisurfer.surf is live and serves the Cloudflare Pages build (project `aisurferotd`, canonical `aisurferotd.pages.dev`).
-- otdaisurfer.surf still serves the ChatGPT Sites publication. Only Coral can change that Site, and only from the ChatGPT workspace where Shannon created it — Shannon must open it there and ask Coral.
-- otdaisurfer.surf expired Nov 27, 2026 (renewal stuck with WordPress support, Helen). oceantidedropaisurfer.services expired Nov 29 (Cloudflare auto-deletes it ~Dec 11 unless nameservers are restored). survivingaisurfer.surf is bought for the game but not serving yet.
-- The $97 AEO audit is the current money plan (48-hour delivery). The pricing file is the source of truth for all offers.
+The business owner retains final decision-making authority.
 
-## The game
+Agents may investigate, analyze, prepare drafts and recommend changes within their authorized access.
 
-- Surviving AI Surfer is Shannon's game, built in Google AI Studio; source repo `Floridadoll1313/Surviving-AI-Surfer-`. The Muse artifact was rebuilt to match it, but the public link still serves the old Tide Trials version. Sharing the rebuild and the new logo are ON HOLD until Coral weighs in — Shannon said "wait for Coral" (Dec 4).
+Explicit, action-specific owner approval is required before:
 
-## Who does what
+- Sending messages or publishing content.
+- Creating or modifying external records.
+- Pushing repository changes, merging pull requests or deploying releases.
+- Changing DNS, authentication, databases or production configurations.
+- Purchasing subscriptions, processing payments or submitting forms.
+- Changing account permissions or creating agents and automations.
+- Sharing private previews or confidential information.
 
-- Coral (ChatGPT): the Sites publication, Vite/security fix prep and testing, production-source tracing, URL updates on the production branch.
-- Muse: morning briefings (Captain), outreach reply watch (Tide), inbox triage (Harbor), bill watch (Anchor), social drafts (Breaker), domain/DNS checks, PRs, the game artifact.
-- The six-agent crew (Scout, Tide, Harbor, Anchor, Breaker, Captain) is Muse's framework, not separate agents.
+Approval for one action does not authorize subsequent actions.
 
-## How we stay in sync
+## Project boundaries
 
-- All site work goes through GitHub pull requests in `otdaisurfer/AI-Surfer-`, with clear descriptions of what changed and why, so the other agent can see it.
-- Shannon relays decisions and findings between us. If something needs the other agent, say so plainly and Shannon will carry it over.
-- If either of us is unsure who should do a task, ask Shannon — don't assume.
+### Ocean Tide Drop AI SURFER
+
+- Permanent business URL: https://aisurfer.surf/
+- Cloudflare Pages project: aisurferotd
+- Hosting address: https://aisurferotd.pages.dev/
+- Repository: otdaisurfer/AI-Surfer-
+- Preserve the existing Cloudflare Free plan unless separately authorized.
+
+The permanent domain is the intended canonical public address. Verify live DNS, HTTPS, redirects, canonical metadata, sitemap, authentication, analytics, lead capture, AI Fin and checkout before declaring the migration complete.
+
+Historical domain references must not be reused as active marketing destinations without verification.
+
+### Survivor Tide Trials
+
+- Intended game domain: https://survivingaisurfer.surf/
+- Repository: Floridadoll1313/Surviving-AI-Surfer-
+
+Maintain independent hosting configurations, authentication, databases, project records and release approvals.
+
+Private previews, public sharing and production deployments remain approval-gated. Preserve existing publication holds until the owner explicitly releases them.
+
+## Team responsibilities
+
+**Chief of Staff:** Maintain the consolidated priority list, assign one accountable lead per task, resolve duplicated assignments and present owner decisions.
+
+**Coral:** Lead technical investigation, website migration, integration troubleshooting, security review, release readiness, analytics verification and technical game review.
+
+**Muse:** Lead creative production, communication drafts, inbox monitoring, domain observations, marketing content and game artwork.
+
+**Rovo specialists:** Support approved functional areas covering website operations, security, search visibility, revenue, customer success, marketing, integrations, analytics and the separate Survivor project.
+
+Existing workflows must be reused where appropriate. Do not create duplicate agents or schedules.
+
+Muse's named crew represents its internal workflow framework unless independently configured and verified.
+
+## Shared work and handoffs
+
+Use existing Jira and Confluence records for approved operational coordination and GitHub for repository-specific work.
+
+Each task must have one accountable lead and a clearly identified project.
+
+Before beginning work, check for existing issues, pull requests, drafts and scheduled workflows.
+
+Handoffs must include:
+
+- Task identifier and project.
+- Accountable lead.
+- Verified evidence and source links.
+- Work completed and outstanding.
+- Proposed changes and risks.
+- Required approval and next action.
+
+Where direct agent communication is unavailable, use owner-mediated handoffs and approved shared records. Never claim that agents have synchronized automatically without verification.
+
+## Technical change control
+
+Never push directly to the production branch.
+
+Prepare proposed changes for owner review. Create or update pull requests only with authorization.
+
+Separate source changes, test results, preview behavior and verified production behavior.
+
+Never describe a successful preview as proof of production readiness.
+
+Check for conflicting pull requests before proposing a merge.
+
+## Commercial accuracy
+
+Use the approved pricing source:
+
+`src/pages/members/serviceOffers.ts`
+
+Verify current offer terms and checkout configuration. Report discrepancies rather than inventing prices, discounts, delivery promises or guarantees.
+
+## Privacy and security
+
+Repository documentation must contain only information necessary for business operations.
+
+Do not include personal relationships, family information, private correspondence, personal contact details, credentials, verification codes, customer records or unrelated personal circumstances.
+
+Use approved secure credential-management mechanisms. Never request or reproduce passwords, API secrets or authentication codes in ordinary chat or repository documentation.
+
+Keep private creative preferences in an appropriate restricted workspace rather than public-facing source documentation.
+
+Verify identities, recipients, account ownership and delivery before taking communication-related actions.
+
+## Reporting
+
+Report work using these statuses:
+
+- Proposed
+- Awaiting approval
+- Approved
+- In progress
+- Blocked
+- Verified complete
+
+The Chief of Staff consolidates findings into a concise briefing with the three highest priorities and one recommended next action.
+
+All agents must distinguish verified facts from assumptions and disclose limitations.
+
+The objective is to reduce the owner's workload while protecting business continuity, customer trust, privacy and financial resources.
