@@ -1,4 +1,5 @@
-import { renderToStaticMarkup } from "react-dom/server";
+import { prerenderToNodeStream } from "react-dom/static.node";
+import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import RouterApp from "./RouterApp";
@@ -12,9 +13,17 @@ vi.mock("./context/AuthContext", () => ({
   }),
 }));
 
+async function renderMembersRoute(element: ReactNode) {
+  const { prelude } = await prerenderToNodeStream(element);
+  prelude.setEncoding("utf8");
+  let html = "";
+  for await (const chunk of prelude) html += chunk;
+  return html;
+}
+
 describe("members route", () => {
-  it("opens pricing with distinct membership, service, and optional support checkouts", () => {
-    const html = renderToStaticMarkup(
+  it("opens pricing with distinct membership, service, and optional support checkouts", async () => {
+    const html = await renderMembersRoute(
       <MemoryRouter initialEntries={["/members/pricing"]}><RouterApp /></MemoryRouter>,
     );
     const container = document.createElement("div");
@@ -31,7 +40,7 @@ describe("members route", () => {
     expect(container.textContent).toContain("Free AI Wave Check — $0");
   });
 
-  it("directs the private website copy to the live owner check", () => {
+  it("directs the private website copy to the live owner check", async () => {
     const originalWindow = window;
     vi.stubGlobal("window", new Proxy(originalWindow, {
       get(target, key) {
@@ -41,7 +50,7 @@ describe("members route", () => {
       },
     }));
     try {
-      const html = renderToStaticMarkup(<MemoryRouter initialEntries={["/members"]}><RouterApp /></MemoryRouter>);
+      const html = await renderMembersRoute(<MemoryRouter initialEntries={["/members"]}><RouterApp /></MemoryRouter>);
       expect(html).toContain("https://aisurferotd.pages.dev/members#owner-readiness");
       expect(html).toContain("does not include the private production check");
       expect(html).not.toContain("Run final readiness check");
@@ -50,8 +59,8 @@ describe("members route", () => {
     }
   });
 
-  it("shows the dashboard over the members command-deck background", () => {
-    const html = renderToStaticMarkup(
+  it("shows the dashboard over the members command-deck background", async () => {
+    const html = await renderMembersRoute(
       <MemoryRouter initialEntries={["/members"]}>
         <RouterApp />
       </MemoryRouter>,
@@ -65,8 +74,8 @@ describe("members route", () => {
     expect(html).not.toContain("Verifying your membership");
   });
 
-  it("opens a product for an authenticated surfer without asking them to sign in again", () => {
-    const html = renderToStaticMarkup(
+  it("opens a product for an authenticated surfer without asking them to sign in again", async () => {
+    const html = await renderMembersRoute(
       <MemoryRouter initialEntries={["/members/products/wave-scout"]}>
         <RouterApp />
       </MemoryRouter>,
