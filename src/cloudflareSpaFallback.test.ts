@@ -1,9 +1,12 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 describe("Cloudflare Pages SPA routing", () => {
-  it("rewrites direct app routes to index.html", () => {
+  it("leaves static HTML matching and native SPA fallback to Pages", () => {
     const redirects = readFileSync("public/_redirects", "utf8");
-    expect(redirects).toContain("/* /index.html 200");
+    expect(redirects).not.toMatch(/^\/\*\s+\/index\.html\s+200/m);
+    expect(redirects).toMatch(/^\/wave-audit\s+\/wave-check\s+302/m);
+    expect(existsSync("public/404.html")).toBe(false);
+    expect(JSON.parse(readFileSync("public/_routes.json", "utf8")).include).toEqual(["/api/*"]);
   });
 });

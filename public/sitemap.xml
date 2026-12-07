@@ -2,37 +2,41 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 
   <url>
-    <loc>https://aisurferotd.pages.dev/</loc>
+    <loc>https://aisurfer.surf/</loc>
     <priority>1.0</priority>
   </url>
 
   <url>
-    <loc>https://aisurferotd.pages.dev/services</loc>
+    <loc>https://aisurfer.surf/services</loc>
     <priority>0.9</priority>
   </url>
 
   <url>
-    <loc>https://aisurferotd.pages.dev/pricing</loc>
+    <loc>https://aisurfer.surf/pricing</loc>
     <priority>0.9</priority>
   </url>
 
   <url>
-    <loc>https://aisurferotd.pages.dev/wave-check</loc>
+    <loc>https://aisurfer.surf/wave-check</loc>
     <priority>0.9</priority>
   </url>
 
   <url>
-    <loc>https://aisurferotd.pages.dev/about</loc>
+    <loc>https://aisurfer.surf/products</loc>
+  </url>
+
+  <url>
+    <loc>https://aisurfer.surf/about</loc>
     <priority>0.7</priority>
   </url>
 
   <url>
-    <loc>https://aisurferotd.pages.dev/contact</loc>
+    <loc>https://aisurfer.surf/contact</loc>
     <priority>0.7</priority>
   </url>
 
-  <url><loc>https://aisurferotd.pages.dev/blog/</loc><priority>0.7</priority></url>
-  <url><loc>https://aisurferotd.pages.dev/blog/our-story/</loc><priority>0.7</priority></url>
-  <url><loc>https://aisurferotd.pages.dev/blog/building-ai-surfer-one-wave-at-a-time-episode-1/</loc><priority>0.7</priority></url>
-  <url><loc>https://aisurferotd.pages.dev/blog/building-ai-surfer-one-wave-at-a-time-episode-2/</loc><priority>0.7</priority></url>
+  <url><loc>https://aisurfer.surf/blog/</loc><priority>0.7</priority></url>
+  <url><loc>https://aisurfer.surf/blog/our-story/</loc><priority>0.7</priority></url>
+  <url><loc>https://aisurfer.surf/blog/building-ai-surfer-one-wave-at-a-time-episode-1/</loc><priority>0.7</priority></url>
+  <url><loc>https://aisurfer.surf/blog/building-ai-surfer-one-wave-at-a-time-episode-2/</loc><priority>0.7</priority></url>
 </urlset>
