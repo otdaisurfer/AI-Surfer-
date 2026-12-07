@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:aisurfer.surf:public-site-guide",
+      "displayName": "AI SURFER public website guide",
+      "type": "application/agent-skills+md",
+      "url": "https://aisurfer.surf/skills/ai-surfer-public-guide/SKILL.md",
+      "description": "Read-only guide to AI SURFER's public diagnostics, services, pricing and contact pages.",
+      "representativeQueries": [
+        "Where can a small business take the free AI Wave Check?",
+        "Where can I compare AI SURFER services and pricing?",
+        "How can I find gaps in lead follow-up with AI SURFER?"
+      ]
+    }
+  ]
+}
