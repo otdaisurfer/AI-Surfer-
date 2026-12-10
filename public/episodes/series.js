@@ -1,0 +1,66 @@
+import { episodes } from "./catalog.js";
+
+const codes = ["en","es","fr","pt-BR","de"];
+const labels = [
+  ["Episodes","Episode","Free AI Wave Check","English edition"],
+  ["Episodios","Episodio","AI Wave Check gratuito","Vídeo en inglés"],
+  ["Épisodes","Épisode","AI Wave Check gratuit","Vidéo en anglais"],
+  ["Episódios","Episódio","AI Wave Check grátis","Vídeo em inglês"],
+  ["Folgen","Folge","Kostenloser AI Wave Check","Video auf Englisch"]
+];
+const el = id => document.getElementById(id);
+const picker = el("language");
+const player = el("player");
+const url = new URL(location.href);
+let stored;
+try { stored = localStorage.getItem("ai-surfer-language"); } catch {}
+picker.value = [url.searchParams.get("lang"),stored,"en"].find(code => codes.includes(code));
+
+function render() {
+  const lang = picker.value;
+  const i = codes.indexOf(lang);
+  const active = episodes.find(ep => "#"+ep.slug === location.hash) ?? episodes.at(-1);
+  const sequence = ep => labels[i][1]+" "+(episodes.indexOf(ep)+1);
+  document.documentElement.lang = lang;
+  document.title = active.title[i]+" | AI SURFER";
+  el("home").href = "/?lang="+lang;
+  el("series").textContent = labels[i][0];
+  el("title").textContent = active.title[i];
+  el("number").textContent = sequence(active);
+  el("edition").textContent = active.video[lang] ? "" : labels[i][3];
+  el("wave").textContent = labels[i][2]+" →";
+  el("wave").href = "/wave-check?lang="+lang;
+  player.poster = active.poster;
+  player.setAttribute("aria-label", active.title[i]);
+  player.src = active.video[lang] ?? active.video.en;
+  player.replaceChildren();
+  if (active.slug === "winter-wave" && lang === "en") {
+    const track = document.createElement("track");
+    Object.assign(track,{kind:"captions",srclang:"en",label:"English",src:"/christmas/Winter-Wave-Captions.vtt"});
+    player.append(track);
+  }
+  const list = el("list");
+  list.setAttribute("aria-label",labels[i][0]);
+  list.replaceChildren(...[...episodes].reverse().map(ep => {
+    const link = document.createElement("a");
+    link.href = "#"+ep.slug;
+    if (ep === active) link.setAttribute("aria-current","true");
+    const poster = document.createElement("img");
+    Object.assign(poster,{src:ep.poster,alt:"",loading:"lazy"});
+    const text = document.createElement("span");
+    const small = document.createElement("small");
+    small.textContent = sequence(ep);
+    text.append(small, ep.title[i]);
+    link.append(poster,text);
+    return link;
+  }));
+}
+picker.addEventListener("change", () => {
+  try { localStorage.setItem("ai-surfer-language",picker.value); } catch {}
+  const current = new URL(location.href);
+  current.searchParams.set("lang",picker.value);
+  history.replaceState(history.state,"",current);
+  render();
+});
+window.addEventListener("hashchange", () => { render(); player.scrollIntoView({block:"start"}); });
+render();

@@ -6,7 +6,7 @@ import { JSDOM } from "jsdom";
 const site = "https://aisurfer.surf";
 const articles = ["our-story", "building-ai-surfer-one-wave-at-a-time-episode-1", "building-ai-surfer-one-wave-at-a-time-episode-2"];
 const slugs = ["services", "pricing", "products", "wave-check", "about", "contact"];
-const paths = ["/", ...slugs.map((slug) => "/" + slug), "/blog/", ...articles.map((slug) => `/blog/${slug}/`)];
+const paths = ["/", "/episodes/", ...slugs.map((slug) => "/" + slug), "/blog/", ...articles.map((slug) => `/blog/${slug}/`)];
 const load = (file) => readFile(`dist/${file}`, "utf8");
 
 test("robots and sitemap advertise only the current public URLs", async () => {
@@ -30,7 +30,8 @@ for (const path of paths) {
     assert.deepEqual(shareUrl, [site + path]);
     if (!path.startsWith("/blog/")) {
       const entry = document.querySelector('script[type="module"]').getAttribute("src");
-      assert.match(entry, /^\/assets\//);
+      if (path === "/episodes/") assert.equal(entry, "/episodes/series.js");
+      else assert.match(entry, /^\/assets\//);
       await load(entry.slice(1));
     }
     dom.window.close();
