@@ -2,6 +2,14 @@ import { useState } from "react";
 
 export const languages = { en: "English", es: "Español", fr: "Français", "pt-BR": "Português (Brasil)", de: "Deutsch" } as const;
 export type Language = keyof typeof languages;
+export const campaignLinks = {
+  "en": { wave: "/wave-check", episodes: "/episodes/?lang=en" },
+  "es": { wave: "/wave-check?lang=es", episodes: "/episodes/?lang=es" },
+  "fr": { wave: "/wave-check?lang=fr", episodes: "/episodes/?lang=fr" },
+  "pt-BR": { wave: "/wave-check?lang=pt-BR", episodes: "/episodes/?lang=pt-BR" },
+  "de": { wave: "/wave-check?lang=de", episodes: "/episodes/?lang=de" },
+} satisfies Record<Language, { wave: string; episodes: string }>;
+
 const key = "ai-surfer-language";
 
 function valid(value: string | null): value is Language {

@@ -1,4 +1,4 @@
-import { LanguagePicker, useLanguage } from "../../features/languages/Language";
+import { campaignLinks, LanguagePicker, useLanguage } from "../../features/languages/Language";
 import { translate } from "../../features/languages/copy";
 import WaveHandlerVisual from "../../components/WaveHandlerVisual";
 import { FormEvent, useState } from "react";
@@ -102,7 +102,7 @@ export default function SitesLanding() {
       <div className="announcement">
         <span lang={language}>❄ {t("Christmas with AI Fin")}</span>
         <strong lang={language}>{t("Free AI Wave Check")}</strong>
-        <a href={language === "en" ? "/wave-check" : "/wave-check?lang="+language}>{t("Take the Free AI Wave Check")} →</a>
+        <a href={campaignLinks[language].wave}>{t("Take the Free AI Wave Check")} →</a>
       </div>
       )}
 
@@ -124,7 +124,7 @@ export default function SitesLanding() {
       <div className="homepage-top-artwork">
           <a
             className="wave-check-hero-media-link"
-            href={language === "en" ? "/wave-check" : "/wave-check?lang="+language}
+            href={campaignLinks[language].wave}
             aria-label={t("Take the Free AI Wave Check")}
             data-funnel-cta="hero-wave-check-image"
           >
@@ -147,10 +147,10 @@ export default function SitesLanding() {
 
       <nav className="nav-shell" aria-label="Main navigation">
         <div className="nav-links" lang={language}>
-          <a href={"/episodes/?lang="+language}>{t("Episodes")}</a>
+          <a href={campaignLinks[language].episodes}>{t("Episodes")}</a>
           <a href="#product-wave">{t("Products")}</a>
           <a href="/pricing#packages">{t("Packages")}</a>
-          {language === "en" ? <a href="/wave-check">Free Wave Check</a> : <a href={"/wave-check?lang="+language}>{t("Free AI Wave Check")}</a>}
+          {language === "en" ? <a href="/wave-check">Free Wave Check</a> : <a href={campaignLinks[language].wave}>{t("Free AI Wave Check")}</a>}
           <a href="#lead-leak-finder">Lead Leak Finder</a>
           <a href="/blog/">{t("Our Journey")}</a>
           <a className="nav-button" href="/members">{t("Members")}</a>
@@ -167,7 +167,7 @@ export default function SitesLanding() {
           <div className="hero-actions">
             <a
               className="button button-primary wave-check-hero-cta"
-              href={language === "en" ? "/wave-check" : "/wave-check?lang="+language}
+              href={campaignLinks[language].wave}
               data-funnel-cta="hero-wave-check"
             >
               {language === "en" ? "Start My Free AI Wave Check™" : t("Take the Free AI Wave Check")}
@@ -315,7 +315,7 @@ export default function SitesLanding() {
                 your response time, follow-up ownership, and conversion goal to the clearest automation opportunity.
               </p>
             </div>
-            <a className="button button-primary" href={language === "en" ? "/wave-check" : "/wave-check?lang="+language}>Continue to My AI Wave Check →</a>
+            <a className="button button-primary" href={campaignLinks[language].wave}>Continue to My AI Wave Check →</a>
           </div>
         )}
 
@@ -462,7 +462,7 @@ export default function SitesLanding() {
           </div>
         </div>
         <div className="footer-links">
-          <a href={language === "en" ? "/wave-check" : "/wave-check?lang="+language}>{t("Free AI Wave Check")}</a>
+          <a href={campaignLinks[language].wave}>{t("Free AI Wave Check")}</a>
           <a href="/pricing">Pricing</a>
           <a href="/blog/">{t("Our Journey")}</a>
           <a href="/members">{t("Members")}</a>

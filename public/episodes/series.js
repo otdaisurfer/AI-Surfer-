@@ -1,6 +1,13 @@
 import { episodes } from "./catalog.js";
 
 const codes = ["en","es","fr","pt-BR","de"];
+const destinations = {
+  "en": { home: "/?lang=en", wave: "/wave-check?lang=en" },
+  "es": { home: "/?lang=es", wave: "/wave-check?lang=es" },
+  "fr": { home: "/?lang=fr", wave: "/wave-check?lang=fr" },
+  "pt-BR": { home: "/?lang=pt-BR", wave: "/wave-check?lang=pt-BR" },
+  "de": { home: "/?lang=de", wave: "/wave-check?lang=de" },
+};
 const labels = [
   ["Episodes","Episode","Free AI Wave Check","English edition"],
   ["Episodios","Episodio","AI Wave Check gratuito","Vídeo en inglés"],
@@ -17,19 +24,19 @@ try { stored = localStorage.getItem("ai-surfer-language"); } catch {}
 picker.value = [url.searchParams.get("lang"),stored,"en"].find(code => codes.includes(code));
 
 function render() {
-  const lang = picker.value;
+  const lang = codes.find(code => code === picker.value) ?? "en";
   const i = codes.indexOf(lang);
   const active = episodes.find(ep => "#"+ep.slug === location.hash) ?? episodes.at(-1);
   const sequence = ep => labels[i][1]+" "+(episodes.indexOf(ep)+1);
   document.documentElement.lang = lang;
   document.title = active.title[i]+" | AI SURFER";
-  el("home").href = "/?lang="+lang;
+  el("home").href = destinations[lang].home;
   el("series").textContent = labels[i][0];
   el("title").textContent = active.title[i];
   el("number").textContent = sequence(active);
   el("edition").textContent = active.video[lang] ? "" : labels[i][3];
   el("wave").textContent = labels[i][2]+" →";
-  el("wave").href = "/wave-check?lang="+lang;
+  el("wave").href = destinations[lang].wave;
   player.poster = active.poster;
   player.setAttribute("aria-label", active.title[i]);
   player.src = active.video[lang] ?? active.video.en;
