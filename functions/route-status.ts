@@ -27,6 +27,7 @@ const STATIC_PAGE_ROUTES = new Set([
   "/blog/our-story",
   "/blog/building-ai-surfer-one-wave-at-a-time-episode-1",
   "/blog/building-ai-surfer-one-wave-at-a-time-episode-2",
+  "/blog/building-ai-surfer-one-wave-at-a-time-episode-3",
 ]);
 
 function isKnownRoute(pathname: string): boolean {
