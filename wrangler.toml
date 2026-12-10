@@ -49,3 +49,6 @@ environment = "production"
 
 [env.production.ai]
 binding = "OTDAISURFER workers AI"
+
+[env.preview.vars]
+AI_FIN_ALLOWED_ORIGINS = "https://aisurfer.surf"

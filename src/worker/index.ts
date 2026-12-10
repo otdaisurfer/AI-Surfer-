@@ -6,11 +6,11 @@ interface Env {
   BROWSER: BrowserRunBinding;
 }
 
-const allowedHosts = new Set(["otdaisurfer.surf", "www.otdaisurfer.surf"]);
+const allowedHosts = new Set(["aisurferotd.pages.dev"]);
 
 function resolveTarget(request: Request): URL | Response {
   const requestUrl = new URL(request.url);
-  const rawTarget = requestUrl.searchParams.get("url") || "https://otdaisurfer.surf/";
+  const rawTarget = requestUrl.searchParams.get("url") || "https://aisurferotd.pages.dev/";
 
   let target: URL;
   try {
@@ -58,7 +58,7 @@ export default {
     return Response.json(
       {
         service: "AI SURFER Browser Run",
-        routes: ["GET /health", "GET /screenshot?url=https://otdaisurfer.surf/"],
+        routes: ["GET /health", "GET /screenshot?url=https://aisurferotd.pages.dev/"],
       },
       { status: 200 },
     );
