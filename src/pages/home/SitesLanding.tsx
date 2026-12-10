@@ -386,7 +386,7 @@ export default function SitesLanding() {
                 <p className="product-description">{product.description}</p>
                 <a
                   className="product-card-cta"
-                  href={product.href}
+                  href={product.href === "/wave-check" ? campaignLinks[language].wave : product.href}
                   data-funnel-cta="product"
                 >
                   {product.cta} <span aria-hidden="true">→</span>

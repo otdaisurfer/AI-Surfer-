@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export const languages = { en: "English", es: "Español", fr: "Français", "pt-BR": "Português (Brasil)", de: "Deutsch" } as const;
 export type Language = keyof typeof languages;
@@ -27,9 +27,12 @@ export function useLanguage() {
     } catch { /* Storage may be disabled. */ }
     return "en";
   });
+  useEffect(() => {
+    try { localStorage.setItem(key, language); } catch { /* Storage may be disabled. */ }
+  }, [language]);
+
   function choose(value: Language) {
     setLanguage(value);
-    try { localStorage.setItem(key, value); } catch { /* The URL retains this selection. */ }
     const url = new URL(location.href);
     url.searchParams.set("lang", value);
     history.replaceState(history.state, "", url);
