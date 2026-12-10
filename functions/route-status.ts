@@ -21,7 +21,8 @@ export function isKnownAppRoute(pathname: string): boolean {
   return false;
 }
 
-const STATIC_JOURNAL_ROUTES = new Set([
+const STATIC_PAGE_ROUTES = new Set([
+  "/episodes",
   "/blog",
   "/blog/our-story",
   "/blog/building-ai-surfer-one-wave-at-a-time-episode-1",
@@ -29,7 +30,7 @@ const STATIC_JOURNAL_ROUTES = new Set([
 ]);
 
 function isKnownRoute(pathname: string): boolean {
-  if (STATIC_JOURNAL_ROUTES.has(pathname.replace(/\/$/, ""))) return true;
+  if (STATIC_PAGE_ROUTES.has(pathname.replace(/\/$/, ""))) return true;
   if (isKnownAppRoute(pathname)) return true;
   if (pathname.startsWith("/api/")) return true;
   return /\/[^/]+\.[^/]+$/.test(pathname);
