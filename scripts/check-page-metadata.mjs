@@ -4,7 +4,8 @@ import test from "node:test";
 import { JSDOM } from "jsdom";
 
 const site = "https://aisurfer.surf";
-const articles = ["our-story", "building-ai-surfer-one-wave-at-a-time-episode-1", "building-ai-surfer-one-wave-at-a-time-episode-2", "building-ai-surfer-one-wave-at-a-time-episode-3"];
+const christmasArticle = "christmas-edition";
+const articles = [christmasArticle, "our-story", "building-ai-surfer-one-wave-at-a-time-episode-1", "building-ai-surfer-one-wave-at-a-time-episode-2", "building-ai-surfer-one-wave-at-a-time-episode-3"];
 const slugs = ["services", "pricing", "products", "wave-check", "about", "contact"];
 const paths = ["/", "/episodes/", ...slugs.map((slug) => "/" + slug), "/blog/", ...articles.map((slug) => `/blog/${slug}/`)];
 const load = (file) => readFile(`dist/${file}`, "utf8");
@@ -70,8 +71,12 @@ test("the Journey feed updates article links without changing any existing item 
   assert.equal(items.length, articles.length);
   assert.deepEqual(items.map((item) => item.querySelector("link").textContent).sort(),
     articles.map((slug) => `${site}/blog/${slug}/`).sort());
-  assert.deepEqual(items.map((item) => item.querySelector('guid[isPermaLink="false"]').textContent).sort(),
-    articles.map((slug) => `${slug === "building-ai-surfer-one-wave-at-a-time-episode-3" ? site : "https://aisurferotd.pages.dev"}/blog/${slug}/`).sort());
+  const christmasItem = items.find((item) => item.querySelector("link").textContent === `${site}/blog/${christmasArticle}/`);
+  assert.equal(christmasItem.querySelector('guid[isPermaLink="true"]').textContent, `${site}/blog/${christmasArticle}/`);
+  assert.deepEqual(items.filter((item) => item !== christmasItem)
+    .map((item) => item.querySelector('guid[isPermaLink="false"]').textContent).sort(),
+    articles.filter((slug) => slug !== christmasArticle)
+      .map((slug) => `${slug === "building-ai-surfer-one-wave-at-a-time-episode-3" ? site : "https://aisurferotd.pages.dev"}/blog/${slug}/`).sort());
   dom.window.close();
 });
 

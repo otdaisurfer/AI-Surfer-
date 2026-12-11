@@ -41,6 +41,8 @@ describe("handleRouteStatus", () => {
     "/episodes",
     "/episodes/?lang=fr",
     "/blog/",
+    "/blog/christmas-edition",
+    "/blog/christmas-edition/",
     "/blog/our-story/",
     "/blog/building-ai-surfer-one-wave-at-a-time-episode-1/",
     "/blog/building-ai-surfer-one-wave-at-a-time-episode-2/",
