@@ -1408,22 +1408,15 @@
 
 .sites-landing .founder-journey-art {
   min-width: 0;
-  text-align: center;
 }
 
 .sites-landing .founder-journey-art img {
   display: block;
   width: 100%;
-  max-width: 280px;
+  max-width: 360px;
   height: auto;
   margin: 0 auto;
-  object-fit: contain;
-}
-
-.sites-landing .founder-journey-art p {
-  color: #a5f3fc;
-  font-weight: 700;
-  line-height: 1.6;
+  border-radius: 18px;
 }
 
 .sites-landing .founder-journey-copy {
@@ -1460,7 +1453,7 @@
   }
 
   .sites-landing .founder-journey-art img {
-    max-width: 200px;
+    max-width: 310px;
   }
 }
 

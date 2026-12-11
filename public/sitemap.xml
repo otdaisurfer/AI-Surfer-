@@ -36,6 +36,7 @@
   </url>
 
   <url><loc>https://aisurfer.surf/blog/</loc><priority>0.7</priority></url>
+  <url><loc>https://aisurfer.surf/blog/christmas-edition/</loc><priority>0.7</priority></url>
   <url><loc>https://aisurfer.surf/blog/our-story/</loc><priority>0.7</priority></url>
   <url><loc>https://aisurfer.surf/blog/building-ai-surfer-one-wave-at-a-time-episode-1/</loc><priority>0.7</priority></url>
   <url><loc>https://aisurfer.surf/blog/building-ai-surfer-one-wave-at-a-time-episode-2/</loc><priority>0.7</priority></url>
