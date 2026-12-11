@@ -44,10 +44,36 @@
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
 
+      // Google also reads history URLs directly. Pause collection for this
+      // document when a private URL appears, including its next referrer.
+      function isPrivateUrl(value) {
+        if (!value) return false;
+        const url = new URL(value, location.href);
+        const publicParams = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+        return [...url.searchParams.keys()].some(key => !publicParams.includes(key))
+          || /[=?&]/.test(url.hash)
+          || /^\/(login|reset-password|audit\/report)(\/|$)/.test(url.pathname);
+      }
+      function protectAnalytics(value) {
+        if (isPrivateUrl(value)) window['ga-disable-G-PB5GTDQHXT'] = true;
+      }
+      protectAnalytics(location.href);
+      protectAnalytics(document.referrer);
+      for (const method of ['pushState', 'replaceState']) {
+        const updateHistory = history[method];
+        history[method] = function (...args) {
+          if (args[2]) protectAnalytics(args[2]);
+          return updateHistory.apply(this, args);
+        };
+      }
+      for (const event of ['popstate', 'hashchange']) {
+        window.addEventListener(event, () => protectAnalytics(location.href));
+      }
       gtag('config', 'G-PB5GTDQHXT');
     </script>
+    <link rel="stylesheet" href="/christmas/theme.css">
   </head>
-  <body>
+  <body class="christmas-site">
     <div id="root"></div>
     <script type="module" src="./src/main.tsx"></script>
   </body>

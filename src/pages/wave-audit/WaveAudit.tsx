@@ -1,6 +1,6 @@
 import { LanguagePicker, useLanguage } from "../../features/languages/Language";
 import { translate } from "../../features/languages/copy";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, Loader2, Sparkles } from "lucide-react";
 import OceanBackground from "../../components/landing/OceanBackground";
@@ -10,6 +10,7 @@ import Navbar from "../../components/landing/Navbar";
 import { calculateWaveAuditResult } from "../../features/wave-audit/scoring";
 import { saveWaveAuditLead } from "../../features/wave-audit/leadCapture";
 import type { WaveAuditAnswers } from "../../features/wave-audit/types";
+import { trackSavedWaveCheck } from "../../lib/funnelAnalytics";
 import FullWaveReport from "./FullWaveReport";
 
 type Question = {
@@ -67,6 +68,14 @@ export default function WaveAudit() {
   const [submissionId, setSubmissionId] = useState("");
   const [saveStatus, setSaveStatus] = useState<"saving" | "saved" | "uncertain">("saving");
   const [saveError, setSaveError] = useState("");
+
+  const reportedReceipt = useRef("");
+  useEffect(() => {
+    if (submitted && saveStatus === "saved" && submissionId && reportedReceipt.current !== submissionId) {
+      reportedReceipt.current = submissionId;
+      trackSavedWaveCheck();
+    }
+  }, [submitted, saveStatus, submissionId]);
 
   const result = useMemo(() => Object.values(answers).every(Boolean) ? calculateWaveAuditResult(answers) : null, [answers]);
   const currentQuestion = QUESTIONS[step];

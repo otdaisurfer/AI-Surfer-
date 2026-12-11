@@ -1,5 +1,16 @@
 {
   "version": 1,
-  "include": ["/api/*"],
-  "exclude": []
+  "include": [
+    "/*"
+  ],
+  "exclude": [
+    "/assets/*",
+    "/images/*",
+    "/icons/*",
+    "/packages/*",
+    "/product-icons/*",
+    "/videos/*",
+    "/christmas/*",
+    "/wave-audit"
+  ]
 }

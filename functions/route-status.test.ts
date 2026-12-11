@@ -44,6 +44,7 @@ describe("handleRouteStatus", () => {
     "/blog/our-story/",
     "/blog/building-ai-surfer-one-wave-at-a-time-episode-1/",
     "/blog/building-ai-surfer-one-wave-at-a-time-episode-2/",
+    "/blog/building-ai-surfer-one-wave-at-a-time-episode-3/",
   ])("keeps existing static pages at %s successful", async (path) => {
     const response = await handleRouteStatus(request(path), async () => new Response("article", { status: 200 }));
     expect(response.status).toBe(200);
@@ -76,4 +77,31 @@ describe("handleRouteStatus", () => {
     expect(assetResponse.status).toBe(200);
     expect(missingResponse.status).toBe(404);
   });
+});
+
+describe("current public route regression matrix", () => {
+  for (const method of ["GET", "HEAD"]) {
+    it.each([
+      "/products", "/products/", "/about", "/contact", "/services/", "/pricing/",
+      "/episodes", "/episodes/",
+      "/blog/building-ai-surfer-one-wave-at-a-time-episode-2",
+      "/blog/building-ai-surfer-one-wave-at-a-time-episode-2/",
+      "/blog/building-ai-surfer-one-wave-at-a-time-episode-3",
+      "/blog/building-ai-surfer-one-wave-at-a-time-episode-3/",
+    ])(`${method} preserves a successful response for %s`, async path => {
+      const response = await handleRouteStatus(new Request(`https://aisurfer.surf${path}`, { method }), async () => new Response(method === "HEAD" ? null : "page"));
+      expect(response.status).toBe(200);
+    });
+    it.each([["/home/", "/"], ["/reviews/", "/pricing"]])(`${method} redirects %s and retains campaign parameters`, async (path, target) => {
+      const next = vi.fn();
+      const response = await handleRouteStatus(new Request(`https://aisurfer.surf${path}?utm_source=test`, { method }), next);
+      expect(response.status).toBe(301);
+      expect(response.headers.get("Location")).toBe(`https://aisurfer.surf${target}?utm_source=test`);
+      expect(next).not.toHaveBeenCalled();
+    });
+    it(`${method} preserves missing-page 404s`, async () => {
+      const response = await handleRouteStatus(new Request("https://aisurfer.surf/not-a-page", { method }), async () => new Response(method === "HEAD" ? null : "shell"));
+      expect(response.status).toBe(404);
+    });
+  }
 });
