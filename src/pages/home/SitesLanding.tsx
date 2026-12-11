@@ -424,6 +424,9 @@ export default function SitesLanding() {
             loading="lazy"
             decoding="async"
           />
+          <a className="text-link" href="/blog/christmas-edition/#christmas-video">
+            Watch the Christmas video →
+          </a>
         </div>
         <div className="founder-journey-copy">
           <p className="eyebrow">OUR JOURNEY · CHRISTMAS EDITION</p>
