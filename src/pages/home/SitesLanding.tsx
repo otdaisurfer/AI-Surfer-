@@ -414,24 +414,32 @@ export default function SitesLanding() {
 
       <section className="founder-journey" id="our-journey" aria-labelledby="founder-journey-title">
         <div className="founder-journey-art">
-          <img src="/images/brand/ai-surfer-round.webp" width={280} height={280} alt="Ocean Tide Drop AI SURFER" loading="lazy" decoding="async" />
-          <p>My life. My lessons.<br />One wave at a time.</p>
+          <img
+            src="/images/journey/christmas-420.webp"
+            srcSet="/images/journey/christmas-420.webp 420w, /images/journey/christmas-840.webp 840w"
+            sizes="(max-width: 392px) calc(100vw - 82px), (max-width: 720px) 310px, 360px"
+            width={420}
+            height={525}
+            alt="AI Fin in a red scarf surfing past Christmas lights on the Charleston waterfront"
+            loading="lazy"
+            decoding="async"
+          />
+          <a className="text-link" href="/blog/christmas-edition/#christmas-video">
+            Watch the Christmas video →
+          </a>
         </div>
         <div className="founder-journey-copy">
-          <p className="eyebrow">BUILDING AI SURFER · ONE WAVE AT A TIME</p>
+          <p className="eyebrow">OUR JOURNEY · CHRISTMAS EDITION</p>
           <h2 id="founder-journey-title">There&apos;s a life behind the logo.</h2>
           <p>
-            Can a big dream become a small business? I&apos;m building Ocean Tide Drop AI SURFER—and
-            I&apos;m taking you along to find out. Follow the personal story behind the work:
-            what I&apos;m navigating, what I&apos;m learning, and what I try next.
+            This Christmas, I&apos;m looking back at what it took to bring Ocean Tide Drop AI SURFER
+            to life, from imagining a dolphin on a surfboard to building a place where small business
+            owners can find their first step with AI.
           </p>
-          <a
-            className="button button-primary"
-            href="/blog/"
-          >
-            Read Our Journey →
+          <a className="button button-primary" href="/blog/christmas-edition/">
+            Read the Christmas Edition →
           </a>
-          <p className="founder-journey-note">A story still unfolding, one piece at a time.</p>
+          <p className="founder-journey-note"><a className="text-link" href="/blog/">See all Journey posts →</a></p>
         </div>
       </section>
 
