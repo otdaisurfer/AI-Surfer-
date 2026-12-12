@@ -1408,6 +1408,12 @@
 
 .sites-landing .founder-journey-art {
   min-width: 0;
+  text-align: center;
+}
+
+.sites-landing .founder-journey-art .text-link {
+  display: inline-block;
+  margin-top: 12px;
 }
 
 .sites-landing .founder-journey-art img {
