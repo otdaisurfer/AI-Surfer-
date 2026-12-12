@@ -4,10 +4,10 @@
   "type": "module",
   "description": "AI Surfer Marketing Agency - A cinematic React + Vite experience",
   "main": "index.html",
-  "homepage": "https://otdaisurfer.surf",
+  "homepage": "https://aisurfer.surf",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/build-page-metadata.mjs",
+    "build": "vite build && node scripts/build-page-metadata.mjs && node scripts/render-pricing.mjs",
     "check:indexing": "node --test scripts/check-page-metadata.mjs",
     "preview": "vite preview",
     "lint": "eslint .",
