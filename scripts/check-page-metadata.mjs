@@ -4,9 +4,7 @@ import test from "node:test";
 import { JSDOM } from "jsdom";
 
 const site = "https://aisurfer.surf";
-const archivedArticles = ["our-story", "building-ai-surfer-one-wave-at-a-time-episode-1", "building-ai-surfer-one-wave-at-a-time-episode-2"];
-const christmasArticle = "christmas-edition";
-const articles = [christmasArticle, ...archivedArticles];
+const articles = ["christmas-edition", "our-story", "building-ai-surfer-one-wave-at-a-time-episode-1", "building-ai-surfer-one-wave-at-a-time-episode-2", "building-ai-surfer-one-wave-at-a-time-episode-3"];
 const slugs = ["services", "pricing", "products", "wave-check", "about", "contact"];
 const paths = ["/", "/episodes/", ...slugs.map((slug) => "/" + slug), "/blog/", ...articles.map((slug) => `/blog/${slug}/`)];
 const load = (file) => readFile(`dist/${file}`, "utf8");
@@ -72,8 +70,19 @@ test("the Journey feed updates article links without changing any existing item 
   assert.equal(items.length, articles.length);
   assert.deepEqual(items.map((item) => item.querySelector("link").textContent).sort(),
     articles.map((slug) => `${site}/blog/${slug}/`).sort());
-  assert.equal(items[0].querySelector('guid[isPermaLink="true"]').textContent, `${site}/blog/${christmasArticle}/`);
-  assert.deepEqual(items.slice(1).map((item) => item.querySelector('guid[isPermaLink="false"]').textContent).sort(),
-    archivedArticles.map((slug) => `https://aisurferotd.pages.dev/blog/${slug}/`).sort());
+  const christmasItem = items.find((item) => item.querySelector("link").textContent === `${site}/blog/christmas-edition/`);
+  assert.equal(christmasItem.querySelector('guid[isPermaLink="true"]').textContent, `${site}/blog/christmas-edition/`);
+  assert.deepEqual(items.filter((item) => item !== christmasItem).map((item) => item.querySelector('guid[isPermaLink="false"]').textContent).sort(),
+    articles.filter((slug) => slug !== "christmas-edition").map((slug) => `${slug === "building-ai-surfer-one-wave-at-a-time-episode-3" ? site : "https://aisurferotd.pages.dev"}/blog/${slug}/`).sort());
+  dom.window.close();
+});
+
+test("pricing initial HTML includes the public audit offer and unchanged Stripe destination", async () => {
+  const dom = new JSDOM(await load("pricing.html"));
+  const root = dom.window.document.querySelector("#root");
+  assert.match(root.textContent, /\$97/);
+  assert.match(root.textContent, /Charleston-area/);
+  assert.ok(root.querySelector('a[href="https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a"]'));
+  assert.ok(root.querySelector('a[href="https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b"]'));
   dom.window.close();
 });
