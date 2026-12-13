@@ -12,7 +12,7 @@ The goal is not to hand a business owner a generic chatbot and say, “good luck
 The goal is to match the right AI specialist to the right problem.
 
 <Tip>
-  Start with the [**Free AI Wave Check**](https://otdaisurfer.surf/wave-check) when you are not sure which specialist fits. If AI-search visibility is already the priority, use the **AEO Wave Audit**.
+  Start with the [**Free AI Wave Check**](https://aisurferotd.pages.dev/wave-check) when you are not sure which specialist fits. If AI-search visibility is already the priority, use the **AEO Wave Audit**.
 </Tip>
 
 ## Meet the Crew
@@ -227,7 +227,7 @@ The AI SURFER journey is:
 Different agents can support different stages, but the system should always stay focused on the outcome rather than the technology.
 
 <CardGroup cols={2}>
-  <Card title="Start the Free AI Wave Check" icon="wave-square" href="https://otdaisurfer.surf/wave-check">
+  <Card title="Start the Free AI Wave Check" icon="wave-square" href="https://aisurferotd.pages.dev/wave-check">
     Find the strongest opportunity and let AI SURFER recommend the right specialist.
   </Card>
 

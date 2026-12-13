@@ -12,7 +12,7 @@ The goal is not to push every business into the biggest package.
 The goal is to match the business to the **smallest useful implementation that can create a meaningful result**.
 
 <Tip>
-  Not sure which offer fits? Start with the [**Free AI Wave Check**](https://otdaisurfer.surf/wave-check) and let the strongest opportunity guide the recommendation.
+  Not sure which offer fits? Start with the [**Free AI Wave Check**](https://aisurferotd.pages.dev/wave-check) and let the strongest opportunity guide the recommendation.
 </Tip>
 
 ## Compare the Offers
@@ -137,7 +137,7 @@ The current public buying path is:
 This keeps the funnel simple while protecting larger implementations from being sold without enough context.
 
 <CardGroup cols={2}>
-  <Card title="Start the Free AI Wave Check" icon="wave-square" href="https://otdaisurfer.surf/wave-check">
+  <Card title="Start the Free AI Wave Check" icon="wave-square" href="https://aisurferotd.pages.dev/wave-check">
     Find the strongest AI opportunity before choosing a package.
   </Card>
 

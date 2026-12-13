@@ -6,7 +6,7 @@ import { buildAuthRedirectUrl, safeAuthReturnPath } from "./authReturn";
 
 const AUTH_RETURN_PATH_KEY = "ai-surfer:auth-return-path";
 const AEO_CHECKOUT_CONTEXT_KEY = "ai-surfer:aeo-checkout-context";
-const LIVE_SITE_ORIGIN = "https://otdaisurfer.surf";
+const LIVE_SITE_ORIGIN = "https://aisurferotd.pages.dev";
 
 export default function Login() {
   const navigate = useNavigate();

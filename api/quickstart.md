@@ -6,7 +6,7 @@ description: "Make your first AI SURFER API call, save a lead, start an audit, a
 Get from **zero to a working AI SURFER API call in about five minutes**.
 
 <p align="center">
-  <img src="https://otdaisurfer.surf/images/ai-surfer-tech-emblem.jpg" alt="Ocean Tide Drop AI SURFER technology emblem" width="420" />
+  <img src="https://aisurferotd.pages.dev/images/ai-surfer-tech-emblem.jpg" alt="Ocean Tide Drop AI SURFER technology emblem" width="420" />
 </p>
 
 ## 1. Start the API

@@ -1,8 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 
 const DEFAULT_ALLOWED_ORIGINS = [
-  "https://otdaisurfer.surf",
-  "https://www.otdaisurfer.surf",
+  "https://aisurferotd.pages.dev",
   "http://localhost:5173",
   "http://localhost:3000",
   "http://localhost:3001",

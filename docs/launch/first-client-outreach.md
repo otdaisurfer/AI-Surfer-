@@ -6,7 +6,7 @@ Drive busy local business owners into the **Free AI Wave Check**, then follow up
 
 Primary CTA:
 
-**Start the Free AI Wave Check → https://otdaisurfer.surf/wave-check**
+**Start the Free AI Wave Check → https://aisurferotd.pages.dev/wave-check**
 
 Do not lead with all three paid offers. Let the Wave Check diagnose the first problem, then route the prospect into Wave Starter, Wave Builder, or Tsunami Growth.
 
@@ -42,7 +42,7 @@ Answer five quick business questions and get a practical read on your biggest AI
 No giant tech project. No guessing.
 
 Start here:
-https://otdaisurfer.surf/wave-check
+https://aisurferotd.pages.dev/wave-check
 
 ### Day 2 — Lead Leak
 
@@ -55,7 +55,7 @@ A good lead comes in, waits too long, gets one reply, then disappears into the t
 The Free AI Wave Check looks at where your business may be leaking opportunities and shows you what to fix first.
 
 Start your free check:
-https://otdaisurfer.surf/wave-check
+https://aisurferotd.pages.dev/wave-check
 
 ### Day 3 — Time Leak
 
@@ -70,7 +70,7 @@ Moving information between tools?
 AI is most useful when it removes a real business bottleneck.
 
 The Free AI Wave Check helps identify that bottleneck:
-https://otdaisurfer.surf/wave-check
+https://aisurferotd.pages.dev/wave-check
 
 ### Day 4 — AI Search Visibility
 
@@ -81,7 +81,7 @@ Can those systems clearly understand what your business does, who it serves, and
 AI SURFER looks at visibility and business operations together so you are not optimizing one tiny piece while ignoring the rest.
 
 Find your biggest opportunity:
-https://otdaisurfer.surf/wave-check
+https://aisurferotd.pages.dev/wave-check
 
 ### Day 5 — What You Get
 
@@ -98,7 +98,7 @@ You get:
 - a clear implementation path
 
 Take the free Wave Check:
-https://otdaisurfer.surf/wave-check
+https://aisurferotd.pages.dev/wave-check
 
 ### Day 6 — Small First Step
 
@@ -112,7 +112,7 @@ One customer-support bottleneck reduced.
 One visibility gap fixed.
 
 The Free AI Wave Check helps you find that first wave:
-https://otdaisurfer.surf/wave-check
+https://aisurferotd.pages.dev/wave-check
 
 ### Day 7 — Invitation
 
@@ -124,7 +124,7 @@ It takes five questions and gives you a clear next move.
 
 🌊 Ride the Wave. Grow with AI.
 
-https://otdaisurfer.surf/wave-check
+https://aisurferotd.pages.dev/wave-check
 
 ---
 
@@ -135,7 +135,7 @@ Hey! I’m launching Ocean Tide Drop AI SURFER to help small and local businesse
 I built a free five-question AI Wave Check that gives you your strongest AI opportunity and a practical first step.
 
 If you want to try it, here it is:
-https://otdaisurfer.surf/wave-check
+https://aisurferotd.pages.dev/wave-check
 
 No pressure to buy anything. I’d genuinely love to know what result you get.
 
@@ -155,7 +155,7 @@ It gives you an AI Opportunity Score, your Biggest Wave, and a practical first m
 
 You can take it here:
 
-https://otdaisurfer.surf/wave-check
+https://aisurferotd.pages.dev/wave-check
 
 If you complete it, reply and tell me what your Biggest Wave was. I’d be happy to help you think through the next step.
 
