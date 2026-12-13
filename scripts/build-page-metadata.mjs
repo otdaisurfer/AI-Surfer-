@@ -17,6 +17,7 @@ export const publicPages = {
 
 export const privatePages = {
   "toolkit-access": ["Your AI Wave Check Toolkit", "Download your AI Wave Check Toolkit and open your Notion workspace."],
+  "toolkit-download": ["You're in — your AI Wave Check Toolkit", "Download the 20-page AI Wave Check Toolkit PDF and open the Notion toolkit. No giant AI project required."],
 };
 
 const offerCatalogs = {
