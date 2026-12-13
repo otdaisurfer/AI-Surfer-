@@ -2,7 +2,8 @@ export const TOOLKIT_NAME = "AI Wave Check Toolkit & AI Visibility Report";
 export const TOOLKIT_PDF_HREF = "/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf";
 export const TOOLKIT_COVER_SRC = "/images/aifin-toolkit-cover.jpg";
 export const TOOLKIT_COVER_ALT = "AI Fin, a smiling dolphin in gold headphones, surfing a turquoise wave at sunset";
-export const TOOLKIT_NOTION_HREF = "https://app.notion.com/p/4353390315fe811e91e6f72e156959d3";
+export const TOOLKIT_NOTION_HREF = "https://fossil-carob-411.notion.site/4353390315fe811e91e6f72e156959d3";
+export const TOOLKIT_NOTION_EMBED_SRC = "https://fossil-carob-411.notion.site/ebd//4353390315fe811e91e6f72e156959d3";
 export const LEAD_LEAK_FINDER_HREF = "/#lead-leak-finder";
 export const LEAD_LEAK_EMAIL = "mailto:oceantidedrop@gmail.com";
 

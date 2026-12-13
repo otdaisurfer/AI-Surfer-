@@ -4,6 +4,7 @@ import {
   LEAD_LEAK_FINDER_HREF,
   TOOLKIT_COVER_ALT,
   TOOLKIT_COVER_SRC,
+  TOOLKIT_NOTION_EMBED_SRC,
   TOOLKIT_NOTION_HREF,
   TOOLKIT_PDF_HREF,
   TOOLKIT_START_STEPS,
@@ -54,6 +55,24 @@ export default function ToolkitAccess() {
         <p className="mt-4 text-sm leading-6 text-[#b7c9d8]">
           In Notion, click <strong className="text-white">Duplicate</strong> so you save a personal copy you can edit, check off, and keep.
         </p>
+
+        <section className="mt-10" aria-labelledby="toolkit-workspace-title">
+          <h2 id="toolkit-workspace-title" className="text-3xl font-black text-white">Your Notion workspace</h2>
+          <p className="mt-3 leading-7 text-[#c5d5e4]">
+            The workspace is embedded below so you can browse it right here. Open it in Notion and click Duplicate when you want a copy you can edit.
+          </p>
+          <div className="mt-6 overflow-hidden rounded-[2rem] border border-[#18eef1]/30 bg-white/[0.04] shadow-[0_20px_70px_rgba(24,238,241,.14)]">
+            <iframe
+              title="AI Wave Check Toolkit & AI Visibility Report Notion Workspace"
+              src={TOOLKIT_NOTION_EMBED_SRC}
+              width="100%"
+              height={600}
+              loading="lazy"
+              allowFullScreen
+              className="block h-[600px] w-full border-0 bg-white"
+            />
+          </div>
+        </section>
 
         <section className="mt-12" aria-labelledby="toolkit-start-title">
           <h2 id="toolkit-start-title" className="text-3xl font-black text-white">Three steps to get started</h2>
