@@ -23,6 +23,27 @@ type Offer = {
   href: string;
 };
 
+const TOOLKIT_CHECKOUT_URL = "https://buy.stripe.com/14AeVd0hl7lg5aO9ZZ4gg0z";
+
+const TOOLKIT_INCLUDES = [
+  {
+    title: "12 Copy-and-Paste AI Prompts",
+    detail: "tuned for small-business follow-up, busy-season support, visibility/AEO, and daily admin",
+  },
+  {
+    title: "60-Minute Implementation Checklist",
+    detail: "with exact order of operations and zero tech overwhelm",
+  },
+  {
+    title: "6 AI Fin Lead Follow-Up & Content Templates",
+    detail: "ready to drop into email, SMS, or DMs",
+  },
+  {
+    title: "4-Touch Plug-and-Play Nurture Sequence",
+    detail: "to keep new inquiries warm automatically",
+  },
+] as const;
+
 const OFFERS: Offer[] = [
   {
     id: "wave-starter",
@@ -103,6 +124,19 @@ export default function FullWaveReport({ email, submissionId, saveStatus, onRetr
     }));
   };
 
+  const rememberToolkitCheckout = () => {
+    window.sessionStorage.setItem("ai-surfer:offer-context", JSON.stringify({
+      email,
+      submissionId,
+      offerId: "ai-wave-check-toolkit",
+      recommendedAgent: result.recommendedAgent,
+    }));
+
+    window.dispatchEvent(new CustomEvent("ai-surfer:funnel", {
+      detail: { event: "checkout_start", offer: "AI Wave Check Toolkit", price: 67 },
+    }));
+  };
+
   return (
     <section className="mx-auto max-w-5xl" aria-labelledby="full-wave-report-title">
       <div className="rounded-[2rem] border border-cyan-300/25 bg-slate-900/80 p-7 shadow-2xl backdrop-blur-xl md:p-10">
@@ -157,31 +191,67 @@ export default function FullWaveReport({ email, submissionId, saveStatus, onRetr
         </div>
         <div className="mt-8 rounded-3xl border border-amber-200/20 bg-amber-100/5 p-6"><div className="text-xs font-bold uppercase tracking-[0.16em] text-amber-200">🐚 Your practical first move</div><p className="mt-3 text-lg font-semibold leading-8">{report.firstRecommendation}</p></div>
 
-        <div className="mt-10 rounded-[2rem] border border-cyan-300/25 bg-slate-950/55 p-6 md:p-8">
+        <div className="mt-10">
           <div className="text-xs font-bold uppercase tracking-[0.18em] text-cyan-300">Catch Your Next Wave</div>
-          <h3 className="mt-2 text-3xl font-black">Turn this report into a working AI system.</h3>
-          <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300">Based on your answers, we highlighted the implementation level that best matches the size of the opportunity. You can still choose any option.</p>
-          <div className="mt-6 grid gap-4 md:grid-cols-3">
-            {OFFERS.map((offer) => {
-              const recommended = offer.id === recommendedOfferId;
-              return (
-                <article key={offer.id} className={`relative rounded-3xl border p-5 ${recommended ? "border-cyan-300 bg-cyan-300/10 shadow-[0_0_30px_rgba(45,212,191,.12)]" : "border-white/10 bg-white/[0.03]"}`}>
-                  {recommended && <div className="mb-3 inline-flex rounded-full bg-cyan-300 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-slate-950">Recommended for you</div>}
-                  <h4 className="text-2xl font-black">{offer.name}</h4>
-                  <div className="mt-2 text-3xl font-black text-cyan-300">{offer.price}</div>
-                  <p className="mt-3 text-sm leading-6 text-slate-300">{offer.description}</p>
-                  <a
-                    href={offer.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => rememberOfferContext(offer)}
-                    className={`mt-5 inline-flex w-full items-center justify-center rounded-full px-4 py-3 text-center text-sm font-black ${recommended ? "bg-gradient-to-r from-cyan-300 to-teal-300 text-slate-950" : "border border-cyan-300/30 bg-cyan-300/10 text-cyan-100"}`}
-                  >
-                    {offer.cta}
-                  </a>
-                </article>
-              );
-            })}
+          <article className="mt-4 rounded-[2rem] border border-cyan-300 bg-gradient-to-br from-cyan-300/15 via-slate-950/80 to-teal-300/10 p-6 shadow-[0_0_48px_rgba(45,212,191,.18)] md:p-8" aria-labelledby="wave-check-toolkit-title">
+            <div className="inline-flex rounded-full bg-cyan-300 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-slate-950">Recommended First Step • Instant Download</div>
+            <div className="mt-5 flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+              <div className="max-w-3xl">
+                <h3 id="wave-check-toolkit-title" className="text-3xl font-black leading-tight md:text-4xl">You spotted your wave. Now ride it without starting from scratch.</h3>
+                <p className="mt-4 text-sm leading-7 text-slate-200">Nice work completing your Free AI Wave Check™—you now know the #1 spot where AI can save you time or capture more leads. The <strong className="text-white">AI Wave Check Toolkit</strong> (PDF + Notion) gives you everything you need to put your result to work this week, not next quarter:</p>
+              </div>
+              <div className="shrink-0 rounded-3xl border border-cyan-300/30 bg-slate-950/70 px-6 py-5 text-center lg:min-w-48">
+                <div className="text-sm font-black text-white">AI Wave Check Toolkit</div>
+                <div className="mt-1 text-5xl font-black text-cyan-300">$67</div>
+                <div className="text-sm font-semibold text-slate-300">one-time</div>
+              </div>
+            </div>
+            <ul className="mt-6 grid gap-3 md:grid-cols-2">
+              {TOOLKIT_INCLUDES.map((item) => (
+                <li key={item.title} className="flex gap-3 rounded-2xl border border-white/10 bg-slate-950/40 p-4 text-sm leading-6 text-slate-200">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-cyan-300 text-slate-950"><Check size={14} /></span>
+                  <span><strong className="text-white">{item.title}</strong> {item.detail}</span>
+                </li>
+              ))}
+            </ul>
+            <a
+              href={TOOLKIT_CHECKOUT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={rememberToolkitCheckout}
+              className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-gradient-to-r from-cyan-300 to-teal-300 px-6 py-4 text-center text-base font-black text-slate-950 shadow-[0_10px_30px_rgba(45,212,191,.28)] transition hover:brightness-110 sm:text-lg"
+            >
+              Get the AI Wave Check Toolkit — $67 →
+            </a>
+            <p className="mt-3 text-center text-xs leading-5 text-slate-400">Instant PDF + Notion download • One-time payment • No giant AI project required</p>
+          </article>
+
+          <div className="mt-6 rounded-[2rem] border border-cyan-300/25 bg-slate-950/55 p-6 md:p-8">
+            <div className="text-xs font-bold uppercase tracking-[0.18em] text-cyan-300">Want hands-on implementation?</div>
+            <h3 className="mt-2 text-3xl font-black">Turn this report into a working AI system.</h3>
+            <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300">Want us to build it with you? We highlighted the hands-on level that best matches the size of the opportunity. You can still choose any option.</p>
+            <div className="mt-6 grid gap-4 md:grid-cols-3">
+              {OFFERS.map((offer) => {
+                const recommended = offer.id === recommendedOfferId;
+                return (
+                  <article key={offer.id} className={`relative rounded-3xl border p-5 ${recommended ? "border-cyan-300 bg-cyan-300/10 shadow-[0_0_30px_rgba(45,212,191,.12)]" : "border-white/10 bg-white/[0.03]"}`}>
+                    {recommended && <div className="mb-3 inline-flex rounded-full bg-cyan-300 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-slate-950">Best hands-on match</div>}
+                    <h4 className="text-2xl font-black">{offer.name}</h4>
+                    <div className="mt-2 text-3xl font-black text-cyan-300">{offer.price}</div>
+                    <p className="mt-3 text-sm leading-6 text-slate-300">{offer.description}</p>
+                    <a
+                      href={offer.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => rememberOfferContext(offer)}
+                      className={`mt-5 inline-flex w-full items-center justify-center rounded-full px-4 py-3 text-center text-sm font-black ${recommended ? "bg-gradient-to-r from-cyan-300 to-teal-300 text-slate-950" : "border border-cyan-300/30 bg-cyan-300/10 text-cyan-100"}`}
+                    >
+                      {offer.cta}
+                    </a>
+                  </article>
+                );
+              })}
+            </div>
           </div>
         </div>
 
