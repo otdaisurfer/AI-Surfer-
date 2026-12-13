@@ -58,6 +58,17 @@ try {
   await vite.close();
 }
 
+function textOutsideTags(html) {
+  let text = "";
+  let inTag = false;
+  for (const char of html) {
+    if (char === "<") inTag = true;
+    else if (char === ">") inTag = false;
+    else if (!inTag) text += char;
+  }
+  return text;
+}
+
 function assertPrerender(html, pathname) {
   if (!html.includes(`<meta name="aisurfer-path" content="${pathname}" />`)) {
     throw new Error(`${pathname} is missing its content path marker`);
@@ -66,7 +77,7 @@ function assertPrerender(html, pathname) {
   const start = html.indexOf('<div id="root">');
   const end = html.lastIndexOf("</div>");
   const inner = start >= 0 && end > start ? html.slice(start + '<div id="root">'.length, end) : "";
-  if (inner.replace(/<[^>]+>/g, "").trim().length < 80) {
+  if (textOutsideTags(inner).trim().length < 80) {
     throw new Error(`${pathname} prerendered without readable body content`);
   }
   for (const block of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
