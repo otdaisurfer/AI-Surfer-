@@ -17,6 +17,18 @@ const privatePages = {
   "toolkit-access": ["Your AI Wave Check Toolkit", "Download your AI Wave Check Toolkit and open your Notion workspace."],
 };
 
+const offerCatalogs = {
+  services: JSON.parse(await readFile(new URL("./schema/services-offer-catalog.json", import.meta.url), "utf8")),
+  pricing: JSON.parse(await readFile(new URL("./schema/pricing-offer-catalog.json", import.meta.url), "utf8")),
+};
+
+function offerCatalogTag(slug) {
+  const catalog = offerCatalogs[slug];
+  if (!catalog) return "";
+  const json = JSON.stringify(catalog, null, 2).split("\n").map((line) => `    ${line}`).join("\n");
+  return `\n    <script type="application/ld+json">\n${json}\n    </script>`;
+}
+
 const index = await readFile("dist/index.html", "utf8");
 const markers = {
   canonical: /(<link rel="canonical" href=")[^"]+(")/,
@@ -43,6 +55,11 @@ async function writePage(slug, label, description, robots) {
   if (robots) {
     if (!html.includes(viewport)) throw new Error(`Cannot generate /${slug}: missing viewport tag`);
     html = html.replace(viewport, `${viewport}\n    <meta name="robots" content="${robots}" />`);
+  }
+  const catalogTag = offerCatalogTag(slug);
+  if (catalogTag) {
+    if (!html.includes("</head>")) throw new Error(`Cannot add OfferCatalog to /${slug}: missing </head>`);
+    html = html.replace("</head>", `${catalogTag}\n  </head>`);
   }
   await writeFile(`dist/${slug}.html`, html);
 }

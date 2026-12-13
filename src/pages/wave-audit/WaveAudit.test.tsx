@@ -77,6 +77,9 @@ describe("WaveAudit", () => {
     expect(container.textContent).toContain("Your Full AI Wave Report");
     expect(container.textContent).toContain("30-Day Wave Plan");
     expect(container.textContent).toContain("Catch Your Next Wave");
+    expect(container.textContent).toContain("Recommended First Step • Instant Download");
+    expect(container.textContent).toContain("Get the AI Wave Check Toolkit — $67 →");
+    expect(container.textContent).toContain("Want hands-on implementation?");
     expect(container.textContent).toContain("Wave Starter");
     expect(container.textContent).toContain("$497");
     expect(container.textContent).toContain("Wave Builder");
@@ -85,10 +88,15 @@ describe("WaveAudit", () => {
     expect(container.textContent).toContain("$3,997");
 
     const offerLinks = [...container.querySelectorAll<HTMLAnchorElement>("a")];
+    const toolkit = offerLinks.find((link) => link.textContent?.includes("Get the AI Wave Check Toolkit"));
     const starter = offerLinks.find((link) => link.textContent?.includes("Buy Wave Starter"));
     const builder = offerLinks.find((link) => link.textContent?.includes("Book Wave Builder Strategy Call"));
     const tsunami = offerLinks.find((link) => link.textContent?.includes("Book Tsunami Growth Strategy Call"));
 
+    expect(toolkit?.href).toBe("https://buy.stripe.com/14AeVd0hl7lg5aO9ZZ4gg0z");
+    expect(toolkit?.target).toBe("_blank");
+    expect(toolkit?.rel).toContain("noopener");
+    expect(toolkit?.rel).toContain("noreferrer");
     expect(starter?.href).toContain("buy.stripe.com");
     expect(builder?.href).toContain("calendly.com/oceantidedrop/ai-surfer-business-ai-consultation");
     expect(tsunami?.href).toContain("calendly.com/oceantidedrop/ai-surfer-business-ai-consultation");

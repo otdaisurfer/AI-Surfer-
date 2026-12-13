@@ -9,6 +9,13 @@
 - [Products](https://aisurfer.surf/products): AI SURFER tools and services for small businesses.
 - [AI Wave Check Toolkit](https://aisurfer.surf/toolkit): A 28-page guide and Notion workspace for the AI Wave Check and AI visibility.
 - [Pricing](https://aisurfer.surf/pricing): Compare services, packages, and next steps.
+- [Services](https://aisurfer.surf/services): Services and one-time prices, including the $97 AEO Wave Audit and $197 AI Lead Leak Finder.
+- [Our Journey (blog)](https://aisurfer.surf/blog/): Stories and guides from Ocean Tide Drop AI SURFER.
+
+## Guides
+
+- [How can a small business in Charleston get recommended by ChatGPT and Google AI Overviews?](https://aisurfer.surf/blog/charleston-small-business-chatgpt-google-ai-overviews/): A practical AEO playbook for Charleston small businesses covering crawlable pages, consistent local details, answer-first content, and local reviews.
+- [What does an AEO audit include, and what does it cost?](https://aisurfer.surf/blog/what-does-an-aeo-audit-include-and-cost/): What an AEO audit checks for a small business, what affects AEO audit cost, and what the $97 AEO Wave Audit includes.
 
 ## About
 

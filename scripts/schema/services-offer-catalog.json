@@ -1,0 +1,187 @@
+{
+  "@context": "https://schema.org",
+  "@type": "OfferCatalog",
+  "@id": "https://aisurfer.surf/services#catalog",
+  "name": "Ocean Tide Drop AI SURFER — Services & Optional Support",
+  "url": "https://aisurfer.surf/services",
+  "provider": {
+    "@id": "https://aisurfer.surf/#organization"
+  },
+  "itemListElement": [
+    {
+      "@type": "Offer",
+      "name": "Free AI Wave Check",
+      "price": "0",
+      "priceCurrency": "USD",
+      "url": "https://aisurfer.surf/wave-check",
+      "availability": "https://schema.org/InStock",
+      "seller": {
+        "@id": "https://aisurfer.surf/#organization"
+      },
+      "description": "Five questions to find your first AI opportunity before choosing a service."
+    },
+    {
+      "@type": "Offer",
+      "name": "AEO Wave Audit",
+      "price": "97",
+      "priceCurrency": "USD",
+      "url": "https://aisurfer.surf/services#aeo-wave-audit",
+      "availability": "https://schema.org/InStock",
+      "seller": {
+        "@id": "https://aisurfer.surf/#organization"
+      },
+      "description": "Personalized 100-point AEO analysis with six detailed AI visibility categories, top three visibility gaps, a 10-question Customer Question Map, Biggest Wave analysis, a 30-Day Wave Plan, and a personalized AI Surfer recommendation."
+    },
+    {
+      "@type": "Offer",
+      "name": "AI Lead Leak Finder",
+      "price": "197",
+      "priceCurrency": "USD",
+      "url": "https://aisurfer.surf/services#ai-lead-leak-finder",
+      "availability": "https://schema.org/InStock",
+      "seller": {
+        "@id": "https://aisurfer.surf/#organization"
+      },
+      "description": "Identify gaps in website lead capture, responses, and follow-up, with recommendations on what to fix first."
+    },
+    {
+      "@type": "Offer",
+      "name": "AI Opportunity Report",
+      "price": "297",
+      "priceCurrency": "USD",
+      "url": "https://aisurfer.surf/services#ai-opportunity-report",
+      "availability": "https://schema.org/InStock",
+      "seller": {
+        "@id": "https://aisurfer.surf/#organization"
+      },
+      "description": "A prioritized report of AI opportunities and recommended next steps for your business."
+    },
+    {
+      "@type": "Offer",
+      "name": "AEO Blueprint",
+      "price": "497",
+      "priceCurrency": "USD",
+      "url": "https://aisurfer.surf/services#aeo-blueprint",
+      "availability": "https://schema.org/InStock",
+      "seller": {
+        "@id": "https://aisurfer.surf/#organization"
+      },
+      "description": "Build a practical roadmap for visibility across AI-powered search and answer engines."
+    },
+    {
+      "@type": "Offer",
+      "name": "Automation Blueprint",
+      "price": "497",
+      "priceCurrency": "USD",
+      "url": "https://aisurfer.surf/services#automation-blueprint",
+      "availability": "https://schema.org/InStock",
+      "seller": {
+        "@id": "https://aisurfer.surf/#organization"
+      },
+      "description": "Map repetitive work into AI-powered workflows that reduce manual effort and connect your tools."
+    },
+    {
+      "@type": "Offer",
+      "name": "Wave Starter",
+      "price": "497",
+      "priceCurrency": "USD",
+      "url": "https://aisurfer.surf/services#wave-starter",
+      "availability": "https://schema.org/InStock",
+      "seller": {
+        "@id": "https://aisurfer.surf/#organization"
+      },
+      "description": "A focused AI implementation starter service for SMBs, including priority setup and a clear launch path."
+    },
+    {
+      "@type": "Offer",
+      "name": "Wave Scout",
+      "price": "497",
+      "priceCurrency": "USD",
+      "url": "https://aisurfer.surf/services#wave-scout",
+      "availability": "https://schema.org/InStock",
+      "seller": {
+        "@id": "https://aisurfer.surf/#organization"
+      },
+      "description": "A scoped lead discovery and qualification workflow setup for your business."
+    },
+    {
+      "@type": "Offer",
+      "name": "Content Creator",
+      "price": "797",
+      "priceCurrency": "USD",
+      "url": "https://aisurfer.surf/services#content-creator",
+      "availability": "https://schema.org/InStock",
+      "seller": {
+        "@id": "https://aisurfer.surf/#organization"
+      },
+      "description": "Build an AI-powered content engine for consistent business growth."
+    },
+    {
+      "@type": "Offer",
+      "name": "Big Kahuna",
+      "price": "997",
+      "priceCurrency": "USD",
+      "url": "https://aisurfer.surf/services#big-kahuna",
+      "availability": "https://schema.org/InStock",
+      "seller": {
+        "@id": "https://aisurfer.surf/#organization"
+      },
+      "description": "A focused AI business strategy engagement to prioritize opportunities and deliver a practical growth roadmap."
+    },
+    {
+      "@type": "Offer",
+      "name": "Sales Rider",
+      "price": "1497",
+      "priceCurrency": "USD",
+      "url": "https://aisurfer.surf/services#sales-rider",
+      "availability": "https://schema.org/InStock",
+      "seller": {
+        "@id": "https://aisurfer.surf/#organization"
+      },
+      "description": "Build an AI-assisted sales system for instant responses, lead follow-up, nurturing, and conversions."
+    },
+    {
+      "@type": "Offer",
+      "name": "Customer Care Cove",
+      "price": "1497",
+      "priceCurrency": "USD",
+      "url": "https://aisurfer.surf/services#customer-care-cove",
+      "availability": "https://schema.org/InStock",
+      "seller": {
+        "@id": "https://aisurfer.surf/#organization"
+      },
+      "description": "Automate helpful customer support while keeping the human touch."
+    },
+    {
+      "@type": "Offer",
+      "name": "Automation Architect",
+      "price": "1997",
+      "priceCurrency": "USD",
+      "url": "https://aisurfer.surf/services#automation-architect",
+      "availability": "https://schema.org/InStock",
+      "seller": {
+        "@id": "https://aisurfer.surf/#organization"
+      },
+      "description": "Connect business workflows with automated lead routing, CRM integration, and follow-up."
+    },
+    {
+      "@type": "Offer",
+      "name": "AI SURFER Membership (Bronze)",
+      "price": "17",
+      "priceCurrency": "USD",
+      "url": "https://aisurfer.surf/services",
+      "availability": "https://schema.org/InStock",
+      "seller": {
+        "@id": "https://aisurfer.surf/#organization"
+      },
+      "description": "Bronze membership includes Builder Access to the member workspaces assigned to that tier. Renews monthly until cancelled.",
+      "priceSpecification": {
+        "@type": "UnitPriceSpecification",
+        "price": "17",
+        "priceCurrency": "USD",
+        "unitText": "MONTH",
+        "billingDuration": "P1M"
+      }
+    }
+  ]
+}
