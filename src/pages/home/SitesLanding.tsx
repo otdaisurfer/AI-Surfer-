@@ -1,7 +1,6 @@
 import { campaignLinks, LanguagePicker, useLanguage } from "../../features/languages/Language";
 import { translate } from "../../features/languages/copy";
-import WaveHandlerVisual from "../../components/WaveHandlerVisual";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
 import "./SitesLanding.css";
 
 const revenueFunnel = ["LAND", "CAPTURE", "AUDIT", "RESULTS", "SELL", "IMPLEMENT", "RETAIN"];
@@ -41,19 +40,76 @@ const products = [
   },
 ];
 
+const offers = [
+  {
+    name: "AEO Wave Audit",
+    price: "$97",
+    note: "One time",
+    description:
+      "A focused review of how your business shows up on Google and in AI search, with the first fixes worth making.",
+    cta: "See the audit on Services",
+    href: "/services",
+  },
+  {
+    name: "Wave Starter",
+    price: "$497",
+    note: "One time",
+    description:
+      "Your first wave of setup: visibility basics plus a practical automation so new leads stop slipping away.",
+    cta: "See Wave Starter on Services",
+    href: "/services",
+  },
+  {
+    name: "Wave Builder",
+    price: "$1,997",
+    note: "One time",
+    description:
+      "A bigger build for businesses ready to connect search visibility, lead capture, and follow-up into one system.",
+    cta: "See Wave Builder on Services",
+    href: "/services",
+  },
+  {
+    name: "Tsunami Growth",
+    price: "$3,997",
+    note: "One time",
+    description:
+      "The full growth system: visibility, automation, and implementation support built around your business.",
+    cta: "See Tsunami Growth on Pricing",
+    href: "/pricing",
+  },
+  {
+    name: "Membership",
+    price: "$17",
+    note: "Per month",
+    description:
+      "Keep riding in the members area with AI Surfer tools, product access, and step-by-step guidance.",
+    cta: "See membership on Pricing",
+    href: "/pricing",
+  },
+];
+
+const allLinks = [
+  { label: "Free AI Wave Check", href: "/wave-check", detail: "aisurfer.surf/wave-check" },
+  { label: "Lead Leak Finder", href: "/#lead-leak-finder", detail: "aisurfer.surf/#lead-leak-finder" },
+  { label: "Services", href: "/services", detail: "aisurfer.surf/services" },
+  { label: "Pricing", href: "/pricing", detail: "aisurfer.surf/pricing" },
+  { label: "Products", href: "/products", detail: "aisurfer.surf/products" },
+  { label: "AI Wave Check Toolkit", href: "/toolkit", detail: "aisurfer.surf/toolkit" },
+  { label: "AI Surfer Game", href: "https://aisurfergame.wordpress.com", detail: "aisurfergame.wordpress.com" },
+  { label: "Christmas Edition", href: "/blog/christmas-edition/", detail: "aisurfer.surf/blog/christmas-edition" },
+  { label: "Episodes", href: "/episodes/", detail: "aisurfer.surf/episodes" },
+  { label: "Our Journey", href: "/blog/", detail: "aisurfer.surf/blog" },
+  { label: "About", href: "/about", detail: "aisurfer.surf/about" },
+  { label: "Contact", href: "/contact", detail: "aisurfer.surf/contact" },
+  { label: "Members Area", href: "/members", detail: "aisurfer.surf/members" },
+  { label: "Call or Text Shannon", href: "tel:+18438704590", detail: "(843) 870-4590" },
+];
+
 export default function SitesLanding() {
   const locale = useLanguage();
   const { language } = locale;
   const t = (value: string) => translate(language, value);
 
-  const [showBlackFriday, setShowBlackFriday] = useState(false);
-  useEffect(() => {
-    const now = Date.now();
-    setShowBlackFriday(now >= Date.parse("2026-11-25T00:00:00-05:00")
-      && now < Date.parse("2026-11-28T00:00:00-05:00"));
-  }, []);
-  const saleCheckout = import.meta.env.VITE_BLACK_FRIDAY_PAYMENT_LINK;
-  const saleEmail = "mailto:admin@aisurfer.surf?subject=AUDIT%20%E2%80%94%20Black%20Friday&body=My%20service%3A%20%0AMy%20town%3A%20%0AMy%20website%3A%20";
   const [leadLeakOpen, setLeadLeakOpen] = useState(false);
   const [leadLeakComplete, setLeadLeakComplete] = useState(false);
   const [leadLeakAnswers, setLeadLeakAnswers] = useState({
@@ -76,118 +132,143 @@ export default function SitesLanding() {
 
   return (
     <main className="sites-landing">
-      <div style={{padding:"8px 12px", textAlign:"right"}}><LanguagePicker {...locale} /></div>
-      <style>{`
-        @keyframes landingWaveFloat {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-7px); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .product-card {
-            animation: none !important;
-            transition: none !important;
-          }
-        }
-      `}</style>
-      {showBlackFriday ? (
-        <section id="black-friday" className="black-friday-offer" aria-labelledby="black-friday-title">
-          <div className="sale-copy">
-          <p className="sale-dates">Black Friday · Through Nov 27</p>
-          <h2 id="black-friday-title">AEO Wave Audit</h2>
-          <p>Which service do you want your town to find? We’ll review how your business appears in AI search and identify what to improve first.</p>
-          <p className="sale-price"><strong>$67</strong> <s aria-label="Regular price 97 dollars">$97</s> <span>Save $30 · One time</span></p>
-          <a className="button button-primary" href={saleCheckout || saleEmail}>
-            {saleCheckout ? "Get my $67 audit" : "Email Shannon for the $67 audit"}
+      <header className="hub-topbar">
+        <a className="landing-logo-link" href="#top" aria-label="Ocean Tide Drop AI SURFER home">
+          <img
+            className="landing-logo"
+            src="/images/brand/ai-surfer-wide.webp"
+            srcSet="/images/brand/ai-surfer-wide-280.webp 280w, /images/brand/ai-surfer-wide-560.webp 560w"
+            sizes="(max-width: 720px) 170px, 230px"
+            width={1536}
+            height={838}
+            alt=""
+            aria-hidden="true"
+            data-homepage-logo="true"
+            decoding="async"
+          />
+        </a>
+        <div className="hub-topbar-actions">
+          <LanguagePicker {...locale} />
+          <a className="hub-call-pill" href="tel:+18438704590">
+            Call (843) 870-4590
           </a>
-          </div>
-          <img className="sale-fin" src="/images/ai-fin-ocean-wave-intelligence.jpg" alt="AI Fin framed by a glowing ocean wave" width="480" height="480" />
-        </section>
-      ) : (
-      <div className="announcement">
-        <span lang={language}>❄ {t("Christmas with AI Fin")}</span>
-        <strong lang={language}>{t("Free AI Wave Check")}</strong>
-        <a href={campaignLinks[language].wave}>{t("Take the Free AI Wave Check")} →</a>
-      </div>
-      )}
-
-      <a className="landing-logo-link" href="#top" aria-label="Ocean Tide Drop AI SURFER home">
-        <img
-          className="landing-logo"
-          src="/images/brand/ai-surfer-wide.webp"
-          srcSet="/images/brand/ai-surfer-wide-280.webp 280w, /images/brand/ai-surfer-wide-560.webp 560w"
-          sizes="(max-width: 238px) calc(100vw - 28px), (max-width: 720px) 210px, 270px"
-          width={1536}
-          height={838}
-          alt=""
-          aria-hidden="true"
-          data-homepage-logo="true"
-          decoding="async"
-        />
-      </a>
-
-      <div className="homepage-top-artwork">
-          <a
-            className="wave-check-hero-media-link"
-            href={campaignLinks[language].wave}
-            aria-label={t("Take the Free AI Wave Check")}
-            data-funnel-cta="hero-wave-check-image"
-          >
-            <figure className="wave-check-hero-media">
-              <img
-                className="wave-check-hero-image"
-                src="/images/christmas/wave-check-1240.webp"
-                srcSet="/images/christmas/wave-check-480.webp 480w, /images/christmas/wave-check-768.webp 768w, /images/christmas/wave-check-1240.webp 1240w"
-                sizes="(max-width: 720px) calc(100vw - 18px), 620px"
-                width={1240}
-                height={1240}
-                alt={t("A customer asks a coastal gift shop whether it is open on Christmas Eve.")}
-                fetchPriority="high"
-                decoding="async"
-              />
-              <figcaption>{t("Take the Free AI Wave Check")} →</figcaption>
-            </figure>
-          </a>
-      </div>
-
-      <nav className="nav-shell" aria-label="Main navigation">
-        <div className="nav-links" lang={language}>
-          <a href={campaignLinks[language].episodes}>{t("Episodes")}</a>
-          <a href="#product-wave">{t("Products")}</a>
-          <a href="/pricing#packages">{t("Packages")}</a>
-          {language === "en" ? <a href="/wave-check">Free Wave Check</a> : <a href={campaignLinks[language].wave}>{t("Free AI Wave Check")}</a>}
-          <a href="/toolkit">Toolkit</a>
-          <a href="#lead-leak-finder">Lead Leak Finder</a>
-          <a href="/blog/">{t("Our Journey")}</a>
-          <a className="nav-button" href="/members">{t("Members")}</a>
         </div>
-      </nav>
+      </header>
 
-      <section className="wave-check-hero" id="top">
-        <div className="wave-check-hero-glow wave-check-hero-glow-one" />
-        <div className="wave-check-hero-glow wave-check-hero-glow-two" />
-        <div className="wave-check-hero-inner">
+      <section className="hub-hero" id="top">
+        <div className="christmas-lights" aria-hidden="true">
+          {Array.from({ length: 24 }, (_, index) => (
+            <span key={index} />
+          ))}
+        </div>
+        <div className="hub-hero-copy">
+          <p className="christmas-greeting">🎄 Merry Christmas from Charleston, South Carolina ❄</p>
           <p className="eyebrow">{language === "en" ? "START HERE: FREE AI WAVE CHECK" : t("Free AI Wave Check")}</p>
-          <h1 lang={language}>{language === "en" ? <>Find your business&apos;s<span> biggest AI opportunity.</span></> : t("Find your biggest AI opportunity.")}</h1>
-          <p className="wave-check-hero-lead" lang={language}>{t("Holiday questions piling up? Answer five quick questions to find where AI could help your business this Christmas.")}</p>
+          <h1 lang={language}>
+            {language === "en" ? (
+              <>
+                Find your business&apos;s <span>biggest AI opportunity.</span>
+              </>
+            ) : (
+              t("Find your biggest AI opportunity.")
+            )}
+          </h1>
+          <p className="hub-hero-lead" lang={language}>
+            Ocean Tide Drop AI Surfer helps Charleston-area local service businesses get found on
+            Google and in AI search — then catch every lead that comes in.
+          </p>
           <div className="hero-actions">
             <a
-              className="button button-primary wave-check-hero-cta"
+              className="button button-primary hub-hero-cta"
               href={campaignLinks[language].wave}
               data-funnel-cta="hero-wave-check"
             >
               {language === "en" ? "Start My Free AI Wave Check™" : t("Take the Free AI Wave Check")}
             </a>
+            <a className="button button-call" href="tel:+18438704590">
+              Call (843) 870-4590
+            </a>
           </div>
-          <a
-            className="wave-check-secondary-link"
-            href="#lead-leak-finder"
-            data-funnel-cta="hero-lead-leak"
-          >
+          <a className="hub-hero-secondary" href="#lead-leak-finder" data-funnel-cta="hero-lead-leak">
             Already know follow-up is the problem? Try the Lead Leak Finder →
           </a>
-          <p className="wave-check-hero-footnote">
+          <p className="hub-hero-footnote">
             Free to start. Clear next step. No giant AI project required.
           </p>
+        </div>
+        <figure className="hub-hero-media">
+          <img
+            src="/images/wave-handler/wave-check.webp"
+            srcSet="/images/wave-handler/wave-check-480.webp 480w, /images/wave-handler/wave-check-mobile.webp 768w, /images/wave-handler/wave-check.webp 1229w"
+            sizes="(max-width: 720px) calc(100vw - 36px), 480px"
+            width={1229}
+            height={1536}
+            alt="Wave Handler and AI Fin working together on a surfboard laptop to find leads, automate follow-ups, and turn opportunities into sales."
+            fetchPriority="high"
+            decoding="async"
+          />
+        </figure>
+      </section>
+
+      <nav className="hub-pills" aria-label="Quick links">
+        {language === "en" ? (
+          <a href="/wave-check">Free Wave Check</a>
+        ) : (
+          <a href={campaignLinks[language].wave}>{t("Free AI Wave Check")}</a>
+        )}
+        <a href="#lead-leak-finder">Lead Leak Finder</a>
+        <a href="#offers">Offers</a>
+        <a href="/services">Services</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/products">Products</a>
+        <a href="#game">AI Surfer Game</a>
+        <a href={campaignLinks[language].episodes}>{t("Episodes")}</a>
+        <a href="/blog/">{t("Our Journey")}</a>
+        <a href="/members">{t("Members")}</a>
+      </nav>
+
+      <section className="product-section" id="product-wave" aria-labelledby="products-title">
+        <div className="section-heading">
+          <p className="eyebrow">THE AI SURFER PRODUCT WAVE</p>
+          <h2 id="products-title">Start free, with the two clearest next steps.</h2>
+          <p>
+            Begin with the Free AI Wave Check or open the Lead Leak Finder when follow-up
+            is the problem you already know needs attention.
+          </p>
+        </div>
+
+        <div className="product-grid">
+          {products.map((product, index) => (
+            <article
+              className={`product-card product-card--${product.stage.toLowerCase()} ${product.featured ? "product-card-featured" : ""}`}
+              key={product.name}
+            >
+              <div className="product-card-art">
+                <img src={product.image} alt="" loading="lazy" decoding="async" />
+                <span className="product-card-index" aria-hidden="true">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+              </div>
+              <div className="product-card-content">
+                <div className="product-topline">
+                  <span className={`stage stage-${product.stage.toLowerCase()}`}>
+                    {product.stage}
+                  </span>
+                  <span className="product-card-rule" aria-hidden="true" />
+                </div>
+                <p className="product-category">{product.category}</p>
+                <h3>{product.name}</h3>
+                <p className="product-description">{product.description}</p>
+                <a
+                  className="product-card-cta"
+                  href={product.href === "/wave-check" ? campaignLinks[language].wave : product.href}
+                  data-funnel-cta="product"
+                >
+                  {product.cta} <span aria-hidden="true">→</span>
+                </a>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 
@@ -247,7 +328,7 @@ export default function SitesLanding() {
             AI SURFER traces the path from first inquiry to sale, spots where prospects drift away,
             and identifies the first follow-up automation worth building.
           </p>
-          <div style={{ display: "grid", gap: 12, justifyItems: "start" }}>
+          <div className="lead-leak-actions">
             {!leadLeakOpen && (
               <button className="button button-primary lead-leak-cta" type="button" onClick={() => setLeadLeakOpen(true)}>
                 Open My Lead Leak Finder →
@@ -349,54 +430,27 @@ export default function SitesLanding() {
         </p>
       </section>
 
-      <section className="product-section" id="product-wave" aria-labelledby="products-title">
+      <section className="hub-offers" id="offers" aria-labelledby="offers-title">
         <div className="section-heading">
-          <p className="eyebrow">THE AI SURFER PRODUCT WAVE</p>
-          <h2 id="products-title">Start with the two clearest next steps.</h2>
+          <p className="eyebrow">THE OFFER LINEUP</p>
+          <h2 id="offers-title">Pick your wave.</h2>
           <p>
-            Begin with the Free AI Wave Check or open the Lead Leak Finder when follow-up
-            is the problem you already know needs attention.
+            Start with an audit, build step by step, or ride the full system.
+            Every offer starts with knowing where you stand — the Wave Check is free.
           </p>
         </div>
-
-        <WaveHandlerVisual />
-
-        <div className="product-grid">
-          {products.map((product, index) => (
-            <article
-              className={`product-card product-card--${product.stage.toLowerCase()} ${product.featured ? "product-card-featured" : ""}`}
-              key={product.name}
-            >
-              <div className="product-card-art">
-                {product.image ? (
-                  <img src={product.image} alt="" loading="lazy" decoding="async" />
-                ) : (
-                  <div className="product-card-monogram" aria-hidden="true">
-                    {product.name.split(" ").map((word) => word[0]).slice(0, 2).join("")}
-                  </div>
-                )}
-                <span className="product-card-index" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-              </div>
-              <div className="product-card-content">
-                <div className="product-topline">
-                  <span className={`stage stage-${product.stage.toLowerCase()}`}>
-                    {product.stage}
-                  </span>
-                  <span className="product-card-rule" aria-hidden="true" />
-                </div>
-                <p className="product-category">{product.category}</p>
-                <h3>{product.name}</h3>
-                <p className="product-description">{product.description}</p>
-                <a
-                  className="product-card-cta"
-                  href={product.href === "/wave-check" ? campaignLinks[language].wave : product.href}
-                  data-funnel-cta="product"
-                >
-                  {product.cta} <span aria-hidden="true">→</span>
-                </a>
-              </div>
+        <div className="offer-grid">
+          {offers.map((offer) => (
+            <article className="offer-card" key={offer.name}>
+              <p className="offer-price">
+                {offer.price}
+                <span>{offer.note}</span>
+              </p>
+              <h3>{offer.name}</h3>
+              <p className="offer-description">{offer.description}</p>
+              <a className="offer-cta" href={offer.href}>
+                {offer.cta} <span aria-hidden="true">→</span>
+              </a>
             </article>
           ))}
         </div>
@@ -417,34 +471,47 @@ export default function SitesLanding() {
         </a>
       </section>
 
-      <section className="founder-journey" id="our-journey" aria-labelledby="founder-journey-title">
-        <div className="founder-journey-art">
-          <img
-            src="/images/journey/christmas-420.webp"
-            srcSet="/images/journey/christmas-420.webp 420w, /images/journey/christmas-840.webp 840w"
-            sizes="(max-width: 392px) calc(100vw - 82px), (max-width: 720px) 310px, 360px"
-            width={420}
-            height={525}
-            alt="AI Fin in a red scarf surfing past Christmas lights on the Charleston waterfront"
-            loading="lazy"
-            decoding="async"
-          />
-          <a className="text-link" href="/blog/christmas-edition/#christmas-video">
-            Watch the Christmas video →
-          </a>
-        </div>
-        <div className="founder-journey-copy">
-          <p className="eyebrow">OUR JOURNEY · CHRISTMAS EDITION</p>
-          <h2 id="founder-journey-title">There&apos;s a life behind the logo.</h2>
+      <section className="christmas-band" aria-labelledby="christmas-band-title">
+        <img
+          src="/images/journey/christmas-420.webp"
+          srcSet="/images/journey/christmas-420.webp 420w, /images/journey/christmas-840.webp 840w"
+          sizes="(max-width: 720px) 240px, 300px"
+          width={420}
+          height={525}
+          alt="AI Fin in a red scarf surfing past Christmas lights on the Charleston waterfront"
+          loading="lazy"
+          decoding="async"
+        />
+        <div className="christmas-band-copy">
+          <p className="eyebrow">OUR JOURNEY · CHRISTMAS EDITION 🎄</p>
+          <h2 id="christmas-band-title">There&apos;s a life behind the logo.</h2>
           <p>
             This Christmas, I&apos;m looking back at what it took to bring Ocean Tide Drop AI SURFER
-            to life, from imagining a dolphin on a surfboard to building a place where small business
-            owners can find their first step with AI.
+            to life — and wishing every small business owner a season of full inboxes,
+            answered leads, and time with the people who matter most.
           </p>
-          <a className="button button-primary" href="/blog/christmas-edition/">
+          <a className="button button-secondary" href="/blog/christmas-edition/">
             Read the Christmas Edition →
           </a>
-          <p className="founder-journey-note"><a className="text-link" href="/blog/">See all Journey posts →</a></p>
+        </div>
+      </section>
+
+      <section className="hub-game" id="game" aria-labelledby="game-title">
+        <div className="hub-game-copy">
+          <p className="eyebrow">LEARN AI BY PLAYING</p>
+          <h2 id="game-title">AI Surfer, the game.</h2>
+          <p>
+            A Survivor-style game where your tribe takes on challenges together — and every
+            challenge teaches one real AI skill you can use in your business. Form alliances,
+            level up as a tribe, and learn what AI can actually do for you, one wave at a time.
+          </p>
+          <p>
+            The first days are free with sign-up. Keep playing in the members area when you
+            are ready to go further.
+          </p>
+          <a className="button button-primary" href="https://aisurfergame.wordpress.com">
+            Play AI Surfer →
+          </a>
         </div>
       </section>
 
@@ -467,20 +534,41 @@ export default function SitesLanding() {
         </div>
       </section>
 
+      <section className="hub-links" aria-labelledby="all-links-title">
+        <div className="section-heading">
+          <p className="eyebrow">ALL THE LINKS</p>
+          <h2 id="all-links-title">Everything, in one place.</h2>
+        </div>
+        <ul className="hub-link-list">
+          {allLinks.map((link) => (
+            <li key={link.label}>
+              <a href={link.href}>
+                <span className="hub-link-label">{link.label}</span>
+                <span className="hub-link-detail">{link.detail}</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <footer>
         <div className="footer-brand">
           <div>
             <strong>Ocean Tide Drop AI SURFER</strong>
             <span>Ride the Wave 🌊 Grow with AI.</span>
+            <span>Charleston, South Carolina</span>
+            <span className="footer-greeting">🎄 Merry Christmas — thank you for riding with us. ❄</span>
           </div>
         </div>
         <div className="footer-links">
           <a href={campaignLinks[language].wave}>{t("Free AI Wave Check")}</a>
-          <a href="/toolkit">AI Wave Check Toolkit</a>
+          <a href="/services">Services</a>
           <a href="/pricing">Pricing</a>
+          <a href="/toolkit">AI Wave Check Toolkit</a>
           <a href="/blog/">{t("Our Journey")}</a>
           <a href="/members">{t("Members")}</a>
-          <a href="tel:8438704590">Call/Text (843) 870-4590</a>
+          <a href="tel:+18438704590">Call/Text (843) 870-4590</a>
         </div>
         <p>© 2026 Ocean Tide Drop AI SURFER. Built for the next wave.</p>
       </footer>
