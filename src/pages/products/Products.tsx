@@ -184,10 +184,10 @@ export default function Products() {
       <section className="bg-gradient-to-b from-teal-950 via-cyan-950 to-slate-950 px-5 pb-14 pt-12">
         <div className="mx-auto max-w-5xl text-center">
           <img
-            src="/images/brand/ai-surfer-wide.webp"
+            src="/images/brand/ai-surfer-christmas.svg"
             alt="Ocean Tide Drop AI Surfer"
-            width={1536}
-            height={838}
+            width={720}
+            height={720}
             className="mx-auto w-full max-w-2xl"
           />
           <p className="mt-8 text-xs font-black uppercase tracking-[0.25em] text-cyan-300">
