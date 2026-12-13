@@ -474,7 +474,6 @@ export default function SitesLanding() {
           <a href="/pricing">Pricing</a>
           <a href="/blog/">{t("Our Journey")}</a>
           <a href="/members">{t("Members")}</a>
-          <a href="https://aisurferotd.pages.dev/">Full Website</a>
           <a href="tel:8438704590">Call/Text (843) 870-4590</a>
         </div>
         <p>© 2026 Ocean Tide Drop AI SURFER. Built for the next wave.</p>
