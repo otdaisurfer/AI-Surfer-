@@ -64,8 +64,8 @@ function allowedOrigins(env: AiFinPagesEnv): Set<string> {
     .filter(Boolean);
 
   return new Set([
-    'https://otdaisurfer.surf',
-    'https://www.otdaisurfer.surf',
+    'https://aisurfer.surf',
+    'https://www.aisurfer.surf',
     ...configured,
   ]);
 }
