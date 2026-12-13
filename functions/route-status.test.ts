@@ -11,6 +11,8 @@ describe("handleRouteStatus", () => {
     "/pricing",
     "/login",
     "/wave-audit",
+    "/toolkit",
+    "/toolkit-access",
     "/audit/success?session_id=test",
     "/audit/intake?session_id=test",
     "/audit/report/test-order",
@@ -24,6 +26,8 @@ describe("handleRouteStatus", () => {
 
   it.each([
     "/wave-audit",
+    "/toolkit",
+    "/toolkit-access",
     "/audit/success?session_id=test",
     "/audit/intake?session_id=test",
     "/audit/report/test-order",
@@ -72,8 +76,26 @@ describe("handleRouteStatus", () => {
 
   it("preserves static assets and existing error responses", async () => {
     const assetResponse = await handleRouteStatus(request("/assets/app.js"), async () => new Response("js", { status: 200 }));
+    const downloadResponse = await handleRouteStatus(
+      request("/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf"),
+      async () => new Response("pdf", { status: 200, headers: { "Content-Type": "application/pdf" } }),
+    );
     const missingResponse = await handleRouteStatus(request("/missing.png"), async () => new Response("missing", { status: 404 }));
     expect(assetResponse.status).toBe(200);
+    expect(downloadResponse.status).toBe(200);
+    expect(downloadResponse.headers.get("Content-Type")).toBe("application/pdf");
+    expect(await downloadResponse.text()).toBe("pdf");
     expect(missingResponse.status).toBe(404);
+  });
+
+  it("does not replace a missing toolkit download with the app shell", async () => {
+    const fallback = vi.fn(async () => new Response("app shell"));
+    const response = await handleRouteStatus(
+      request("/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf"),
+      async () => new Response("missing", { status: 404 }),
+      fallback,
+    );
+    expect(response.status).toBe(404);
+    expect(fallback).not.toHaveBeenCalled();
   });
 });

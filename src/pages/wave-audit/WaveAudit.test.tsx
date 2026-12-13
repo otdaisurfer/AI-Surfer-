@@ -30,6 +30,7 @@ describe("WaveAudit", () => {
     expect(html).toContain("Free AI Wave Check");
     expect(html).not.toContain("AI Wave Audit");
     expect(html).toContain("What type of business do you run?");
+    expect(html).not.toContain("Take your Wave Check further");
     expect(html).toMatch(/Question\s*<!-- -->1<!-- -->\s*of\s*<!-- -->5/);
     expect(html).not.toContain("Unlock My Full AI Wave Report");
   });
@@ -57,6 +58,10 @@ describe("WaveAudit", () => {
     await clickChoice("A little of everything");
     await clickChoice("Finding new leads");
     await clickChoice("Sales & follow-up", false);
+
+    expect(container.querySelector("[data-toolkit-upsell='wave-check-results']")).toBeTruthy();
+    expect(container.textContent).toContain("AI Wave Check Toolkit");
+    expect(container.querySelector("a[href='/toolkit']")).toBeTruthy();
 
     const input = container.querySelector<HTMLInputElement>("#wave-audit-email");
     expect(input).toBeTruthy();

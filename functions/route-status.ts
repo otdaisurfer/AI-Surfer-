@@ -6,6 +6,8 @@ const EXACT_APP_ROUTES = new Set([
   "/pricing",
   "/wave-audit",
   "/wave-check",
+  "/toolkit",
+  "/toolkit-access",
   "/login",
   "/reset-password",
   "/launch-desk",

@@ -88,6 +88,7 @@ describe("shared site branding", () => {
     expect(html).toContain("THE AI SURFER PRODUCT WAVE");
     expect(html).toContain('href="/pricing"');
     expect(html).toContain('href="/members"');
+    expect(html).toContain('href="/toolkit"');
     expect(html).toContain('data-funnel-cta="members"');
     expect(html).toContain('data-funnel-cta="product"');
   });
@@ -121,6 +122,17 @@ describe("shared site branding", () => {
   it("renders the terms route", () => {
     const html = renderToStaticMarkup(<MemoryRouter initialEntries={["/terms"]}><AuthProvider><RouterApp /></AuthProvider></MemoryRouter>);
     expect(html).toContain("Terms of Service");
+  });
+
+  it("renders the toolkit offer and post-purchase delivery routes", () => {
+    const offer = renderToStaticMarkup(<MemoryRouter initialEntries={["/toolkit"]}><AuthProvider><RouterApp /></AuthProvider></MemoryRouter>);
+    expect(offer).toContain("AI Wave Check Toolkit");
+    expect(offer).toContain("https://buy.stripe.com/14AeVd0hl7lg5aO9ZZ4gg0z");
+    expect(offer).toContain("https://buy.stripe.com/4gMbJ11lp9to1YC5JJ4gg0y");
+
+    const delivery = renderToStaticMarkup(<MemoryRouter initialEntries={["/toolkit-access"]}><AuthProvider><RouterApp /></AuthProvider></MemoryRouter>);
+    expect(delivery).toContain("Your AI Wave Check Toolkit is ready!");
+    expect(delivery).toContain("/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf");
   });
 
   it("renders audit success", () => {

@@ -74,6 +74,7 @@ export default function PageWrapper({
     { to: "/services", label: "Services", icon: Layers, color: "text-purple-500" },
     { to: "/pricing", label: "Pricing", icon: Coins, color: "text-yellow-300" },
     { to: "/wave-check", label: "Free AI Wave Check", icon: Waves, color: "text-teal-400" },
+    { to: "/toolkit", label: "Toolkit", icon: BookOpen, color: "text-amber-300" },
     { to: "/members", label: "Members", icon: LayoutDashboard, color: "text-cyan-400" },
     { to: "/about", label: "About", icon: Users, color: "text-emerald-500" },
     { to: "/contact", label: "Contact", icon: MessageSquare, color: "text-green-500" },
@@ -312,6 +313,7 @@ export default function PageWrapper({
                  <li><Link to="/services" className="hover:text-white transition-colors">Services</Link></li>
                  <li><Link to="/pricing" className="hover:text-white transition-colors">Pricing</Link></li>
                  <li><Link to="/about" className="hover:text-white transition-colors">About AI SURFER</Link></li>
+                 <li><Link to="/toolkit" className="hover:text-white transition-colors">AI Wave Check Toolkit</Link></li>
               </ul>
            </div>
            <div>
