@@ -11,7 +11,7 @@ const env = {
 };
 
 function request(secret = "health-secret") {
-  return new Request("https://otdaisurfer.surf/api/launch-readiness", {
+  return new Request("https://aisurfer.surf/api/launch-readiness", {
     method: "POST",
     headers: { Authorization: `Bearer ${secret}` },
   });
@@ -80,7 +80,7 @@ function readyFetch() {
         after_completion: {
           type: "redirect",
           redirect: {
-            url: "https://otdaisurfer.surf/wave-starter/success?session_id={CHECKOUT_SESSION_ID}",
+            url: "https://aisurfer.surf/wave-starter/success?session_id={CHECKOUT_SESSION_ID}",
           },
         },
       }), {
@@ -139,7 +139,7 @@ describe("production launch readiness", () => {
 
 
   it("allows a verified owner Supabase session to run the readiness check", async () => {
-    const ownerRequest = new Request("https://otdaisurfer.surf/api/launch-readiness", {
+    const ownerRequest = new Request("https://aisurfer.surf/api/launch-readiness", {
       method: "POST",
       headers: { Authorization: "Bearer owner-session-token" },
     });
@@ -174,7 +174,7 @@ describe("production launch readiness", () => {
       throw new Error(`Unexpected URL: ${url}`);
     });
 
-    const memberRequest = new Request("https://otdaisurfer.surf/api/launch-readiness", {
+    const memberRequest = new Request("https://aisurfer.surf/api/launch-readiness", {
       method: "POST",
       headers: { Authorization: "Bearer member-session-token" },
     });

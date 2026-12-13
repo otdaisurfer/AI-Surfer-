@@ -153,6 +153,34 @@ describe("handleRouteStatus", () => {
     expect(published).not.toContain("https://aisurfer.surf/");
   });
 
+  it("serves /favicon.ico as an icon and still 404s other missing files", async () => {
+    const ico = readFileSync("public/favicon.ico");
+    expect([...ico.subarray(0, 4)]).toEqual([0, 0, 1, 0]);
+    const count = ico.readUInt16LE(4);
+    expect(count).toBeGreaterThanOrEqual(3);
+    const sizes = Array.from({ length: count }, (_, index) => ico[6 + index * 16] || 256);
+    expect(sizes).toEqual(expect.arrayContaining([16, 32, 48]));
+
+    const response = await handleRouteStatus(
+      request("/favicon.ico"),
+      async () => new Response(ico, { status: 200, headers: { "Content-Type": "image/x-icon" } }),
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toMatch(/^image\/(x-icon|vnd\.microsoft\.icon)/);
+    const body = Buffer.from(await response.arrayBuffer());
+    expect([...body.subarray(0, 4)]).toEqual([0, 0, 1, 0]);
+    expect(body.includes(Buffer.from("That wave drifted out to sea."))).toBe(false);
+
+    const missing = await handleRouteStatus(
+      request("/not-a-real-file.txt"),
+      async () => new Response("missing", { status: 404 }),
+    );
+    expect(missing.status).toBe(404);
+    const missingBody = await missing.text();
+    expect(missingBody).toContain("That wave drifted out to sea.");
+    expect(missingBody).not.toContain('rel="canonical"');
+  });
+
   it("preserves static assets and existing error responses", async () => {
     const assetResponse = await handleRouteStatus(request("/assets/app.js"), async () => new Response("js", { status: 200 }));
     const textResponse = await handleRouteStatus(request("/llms.txt"), async () => new Response("guide", { status: 200, headers: { "Content-Type": "text/plain" } }));

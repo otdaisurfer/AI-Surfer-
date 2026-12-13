@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { onRequest } from "./[[path]]";
 
 function request(path: string) {
-  return new Request(`https://otdaisurfer.surf${path}`);
+  return new Request(`https://aisurfer.surf${path}`);
 }
 
 describe("Pages catch-all SPA fallback", () => {

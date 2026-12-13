@@ -16,6 +16,8 @@ describe("Cloudflare Pages routing", () => {
 
     const routes = JSON.parse(readFileSync("public/_routes.json", "utf8"));
     expect(routes.include).toEqual(["/*"]);
+    expect(routes.exclude).toEqual(expect.arrayContaining(["/*.ico"]));
     expect(routes.exclude).not.toEqual(expect.arrayContaining(["/api/*", "/blog/*", "/downloads/*"]));
+    expect(existsSync("public/favicon.ico")).toBe(true);
   });
 });

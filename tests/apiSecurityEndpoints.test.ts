@@ -40,7 +40,7 @@ describe("AI SURFER API security and routing", () => {
     process.env.NODE_ENV = "test";
     process.env.AI_SURFER_API_KEY = "test-secret";
     process.env.AI_SURFER_REQUIRE_API_KEY = "true";
-    process.env.AI_SURFER_ALLOWED_ORIGINS = "https://otdaisurfer.surf";
+    process.env.AI_SURFER_ALLOWED_ORIGINS = "https://aisurfer.surf";
     process.env.AI_SURFER_RATE_LIMIT = "20";
     process.env.AI_SURFER_RATE_WINDOW_SECONDS = "60";
   });
@@ -119,13 +119,44 @@ describe("AI SURFER API security and routing", () => {
 
     const response = await fetch(`${started.baseUrl}/api/dashboard`, {
       headers: {
-        Origin: "https://otdaisurfer.surf",
+        Origin: "https://aisurfer.surf",
         "X-AI-Surfer-Key": "test-secret",
       },
     });
 
     expect(response.status).toBe(200);
-    expect(response.headers.get("access-control-allow-origin")).toBe("https://otdaisurfer.surf");
+    expect(response.headers.get("access-control-allow-origin")).toBe("https://aisurfer.surf");
+  });
+
+  it("allows the live site origin when no allowlist is configured", async () => {
+    delete process.env.AI_SURFER_ALLOWED_ORIGINS;
+    started = await startServer();
+
+    const response = await fetch(`${started.baseUrl}/api/dashboard`, {
+      headers: {
+        Origin: "https://www.aisurfer.surf",
+        "X-AI-Surfer-Key": "test-secret",
+      },
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("access-control-allow-origin")).toBe("https://www.aisurfer.surf");
+  });
+
+  it("does not allow the former public domain when no allowlist is configured", async () => {
+    delete process.env.AI_SURFER_ALLOWED_ORIGINS;
+    started = await startServer();
+
+    const response = await fetch(`${started.baseUrl}/api/dashboard`, {
+      headers: {
+        Origin: "https://otdaisurfer.surf",
+        "X-AI-Surfer-Key": "test-secret",
+      },
+    });
+    const body = await response.json();
+
+    expect(response.status).toBe(403);
+    expect(body.error).toBe("ORIGIN_NOT_ALLOWED");
   });
 
   it("fails closed when API protection is required but the key is missing", async () => {
