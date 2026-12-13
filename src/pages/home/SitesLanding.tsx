@@ -1,7 +1,7 @@
 import { campaignLinks, LanguagePicker, useLanguage } from "../../features/languages/Language";
 import { translate } from "../../features/languages/copy";
 import WaveHandlerVisual from "../../components/WaveHandlerVisual";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import "./SitesLanding.css";
 
 const revenueFunnel = ["LAND", "CAPTURE", "AUDIT", "RESULTS", "SELL", "IMPLEMENT", "RETAIN"];
@@ -46,8 +46,12 @@ export default function SitesLanding() {
   const { language } = locale;
   const t = (value: string) => translate(language, value);
 
-  const showBlackFriday = Date.now() >= Date.parse("2026-11-25T00:00:00-05:00")
-    && Date.now() < Date.parse("2026-11-28T00:00:00-05:00");
+  const [showBlackFriday, setShowBlackFriday] = useState(false);
+  useEffect(() => {
+    const now = Date.now();
+    setShowBlackFriday(now >= Date.parse("2026-11-25T00:00:00-05:00")
+      && now < Date.parse("2026-11-28T00:00:00-05:00"));
+  }, []);
   const saleCheckout = import.meta.env.VITE_BLACK_FRIDAY_PAYMENT_LINK;
   const saleEmail = "mailto:admin@otdaisurfer.surf?subject=AUDIT%20%E2%80%94%20Black%20Friday&body=My%20service%3A%20%0AMy%20town%3A%20%0AMy%20website%3A%20";
   const [leadLeakOpen, setLeadLeakOpen] = useState(false);

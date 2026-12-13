@@ -92,3 +92,45 @@ test("the Journey feed updates article links without changing any existing item 
     archivedArticles.map((slug) => `https://aisurferotd.pages.dev/blog/${slug}/`).sort());
   dom.window.close();
 });
+
+const visibleCopy = {
+  "/": ["Free AI Wave Check", "biggest AI opportunity", "Charleston"],
+  "/services": ["Services & Payments", "AEO Wave Audit", "$17"],
+  "/pricing": ["Choose Your AI Wave", "$97", "$497", "$1,997", "$3,997"],
+  "/wave-check": ["What type of business do you run?", "Free AI Wave Check"],
+  "/products": ["AI Surfer Products", "$97"],
+  "/about": ["About AI Surfer", "Charleston", "South Carolina"],
+  "/contact": ["Get in Touch", "Charleston, South Carolina"],
+  "/toolkit": ["AI Wave Check Toolkit", "$67"],
+};
+
+for (const [pathname, phrases] of Object.entries(visibleCopy)) {
+  test(`raw HTML for ${pathname} includes readable content and valid JSON-LD`, async () => {
+    const file = pathname === "/" ? "index.html" : `${pathname.slice(1)}.html`;
+    const html = await load(file);
+    const dom = new JSDOM(html);
+    const root = dom.window.document.querySelector("#root");
+    const text = `${root?.textContent ?? ""} ${html}`;
+    for (const phrase of phrases) assert.match(text, new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    assert.ok((root?.textContent ?? "").trim().length > 80, `${pathname} body is empty`);
+    const blocks = [...dom.window.document.querySelectorAll('script[type="application/ld+json"]')];
+    assert.ok(blocks.length > 0, `${pathname} is missing JSON-LD`);
+    for (const block of blocks) {
+      const data = JSON.parse(block.textContent);
+      assert.equal(data["@context"], "https://schema.org");
+    }
+    dom.window.close();
+  });
+}
+
+for (const [file, heading] of [["privacy.html", "Privacy Policy"], ["terms.html", "Terms of Service"]]) {
+  test(`raw HTML for /${file.replace(".html", "")} includes ${heading}`, async () => {
+    const html = await load(file);
+    const dom = new JSDOM(html);
+    assert.match(dom.window.document.querySelector("#root")?.textContent ?? "", new RegExp(heading));
+    for (const block of dom.window.document.querySelectorAll('script[type="application/ld+json"]')) {
+      JSON.parse(block.textContent);
+    }
+    dom.window.close();
+  });
+}

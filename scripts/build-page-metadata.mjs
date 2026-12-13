@@ -1,19 +1,21 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 
 const site = "https://aisurfer.surf";
 const brand = "Ocean Tide Drop AI SURFER";
-// Pages serves <slug>.html at /<slug>. Unlisted SPA routes retain its native fallback.
-const pages = {
+
+export const publicPages = {
   services: ["AI Services", "Explore AI SURFER services for small businesses, from search visibility audits to AI workflow setup."],
   pricing: ["AI SURFER Pricing", "Compare the Free AI Wave Check, AEO Wave Audit, Wave Starter and other AI SURFER offers."],
   products: ["AI SURFER Products", "Explore AI SURFER tools and resources for small businesses."],
   "wave-check": ["Free AI Wave Check", "Answer five questions to find where your small business could use AI or recover missed opportunities."],
   about: ["About AI SURFER", "Meet Ocean Tide Drop AI SURFER and learn how we help small businesses put AI to work."],
   contact: ["Contact AI SURFER", "Contact Ocean Tide Drop AI SURFER about AI, search visibility and workflows for your small business."],
+  privacy: ["Privacy Policy", "How Ocean Tide Drop AI SURFER collects, uses, and protects information for small businesses in Charleston, South Carolina."],
+  terms: ["Terms of Service", "Terms for Ocean Tide Drop AI SURFER audits, implementation, and AI services."],
   toolkit: ["AI Wave Check Toolkit", "A 28-page AI Wave Check Toolkit and AI Visibility Report, plus an interactive Notion workspace."],
 };
 
-const privatePages = {
+export const privatePages = {
   "toolkit-access": ["Your AI Wave Check Toolkit", "Download your AI Wave Check Toolkit and open your Notion workspace."],
 };
 
@@ -22,14 +24,6 @@ const offerCatalogs = {
   pricing: JSON.parse(await readFile(new URL("./schema/pricing-offer-catalog.json", import.meta.url), "utf8")),
 };
 
-function offerCatalogTag(slug) {
-  const catalog = offerCatalogs[slug];
-  if (!catalog) return "";
-  const json = JSON.stringify(catalog, null, 2).split("\n").map((line) => `    ${line}`).join("\n");
-  return `\n    <script type="application/ld+json">\n${json}\n    </script>`;
-}
-
-const index = await readFile("dist/index.html", "utf8");
 const markers = {
   canonical: /(<link rel="canonical" href=")[^"]+(")/,
   shareUrl: /(<meta property="og:url" content=")[^"]+(")/,
@@ -41,10 +35,16 @@ const markers = {
 
 const viewport = '<meta name="viewport" content="width=device-width, initial-scale=1.0" />';
 
-async function writePage(slug, label, description, robots) {
+function offerCatalogTag(slug) {
+  const catalog = offerCatalogs[slug];
+  if (!catalog) return "";
+  const json = JSON.stringify(catalog, null, 2).split("\n").map((line) => `    ${line}`).join("\n");
+  return `\n    <script type="application/ld+json">\n${json}\n    </script>`;
+}
+
+export function applyPageHead(html, slug, label, description, robots) {
   const url = `${site}/${slug}`;
   const title = `${label} | ${brand}`;
-  let html = index;
   for (const [key, value] of Object.entries({
     canonical: url, shareUrl: url, title, shareTitle: title, description, shareDescription: description,
   })) {
@@ -52,22 +52,37 @@ async function writePage(slug, label, description, robots) {
     if (!marker.test(html)) throw new Error(`Cannot generate /${slug}: missing ${key} in built index.html`);
     html = html.replace(marker, (_, start, end) => start + value + end);
   }
-  if (robots) {
-    if (!html.includes(viewport)) throw new Error(`Cannot generate /${slug}: missing viewport tag`);
-    html = html.replace(viewport, `${viewport}\n    <meta name="robots" content="${robots}" />`);
-  }
+  const headTags = [`<meta name="aisurfer-path" content="/${slug}" />`];
+  if (robots) headTags.push(`<meta name="robots" content="${robots}" />`);
+  if (!html.includes(viewport)) throw new Error(`Cannot generate /${slug}: missing viewport tag`);
+  html = html.replace(viewport, `${viewport}\n    ${headTags.join("\n    ")}`);
   const catalogTag = offerCatalogTag(slug);
   if (catalogTag) {
     if (!html.includes("</head>")) throw new Error(`Cannot add OfferCatalog to /${slug}: missing </head>`);
     html = html.replace("</head>", `${catalogTag}\n  </head>`);
   }
-  await writeFile(`dist/${slug}.html`, html);
+  return html;
 }
 
-for (const [slug, [label, description]] of Object.entries(pages)) {
-  await writePage(slug, label, description);
+export function addPathMeta(html, pathname) {
+  if (html.includes('name="aisurfer-path"')) return html;
+  if (!html.includes(viewport)) throw new Error(`Cannot mark ${pathname}: missing viewport tag`);
+  return html.replace(viewport, `${viewport}\n    <meta name="aisurfer-path" content="${pathname}" />`);
 }
 
-for (const [slug, [label, description]] of Object.entries(privatePages)) {
-  await writePage(slug, label, description, "noindex, nofollow");
+export function injectRoot(html, body) {
+  const marker = '<div id="root"></div>';
+  if (!html.includes(marker)) throw new Error("Built HTML is missing an empty #root");
+  return html.replace(marker, `<div id="root">${body}</div>`);
+}
+
+export function makeSpaShell(html) {
+  let shell = html
+    .replace(/\s*<link rel="canonical" href="[^"]*"\s*\/?>/, "")
+    .replace(/\s*<meta property="og:url" content="[^"]*"\s*\/?>/, "");
+  if (!shell.includes('name="robots"')) {
+    if (!shell.includes(viewport)) throw new Error("Cannot mark the SPA shell: missing viewport tag");
+    shell = shell.replace(viewport, `${viewport}\n    <meta name="robots" content="noindex, nofollow" />`);
+  }
+  return shell;
 }
