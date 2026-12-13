@@ -1,0 +1,24 @@
+name: ESLint Diagnostic
+
+on:
+  push:
+    branches: [kan-8/eslint-cleanup]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: ESLint baseline (not required)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
