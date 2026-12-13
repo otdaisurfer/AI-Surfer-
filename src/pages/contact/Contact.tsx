@@ -159,8 +159,8 @@ export default function Contact() {
             <div className="bg-white/5 border border-white/10 rounded-2xl p-8 backdrop-blur-md accent-glow-purple">
               <h3 className="text-purple-400 font-bold text-xl mb-4 font-display uppercase tracking-widest font-orbitron">Connect</h3>
               <div className="flex flex-col gap-3">
-                <a href="mailto:oceantidedropaisurf@gmail.com" className="text-xs hover:text-white transition-colors break-all flex items-center gap-2">
-                  <Mail className="w-3 h-3 text-[#00eaff]" /> oceantidedropaisurf@gmail.com
+                <a href="mailto:oceantidedropservice@gmail.com" className="text-xs hover:text-white transition-colors break-all flex items-center gap-2">
+                  <Mail className="w-3 h-3 text-[#00eaff]" /> oceantidedropservice@gmail.com
                 </a>
                 <a href="tel:8438704590" className="text-xs hover:text-white transition-colors flex items-center gap-2">
                   <Phone className="w-3 h-3 text-purple-400" /> (843) 870-4590
@@ -180,7 +180,7 @@ export default function Contact() {
 
               <div className="bg-white/5 border border-white/10 p-6 rounded-xl">
                 <h4 className="text-cyan-400 font-bold mb-2">Do you provide ongoing maintenance and monitoring?</h4>
-                <p className="text-sm text-white/70">Yes, our Neural Sync platform allows continuous real-time telemetry and updates. Subscribers to our upper tier plans get priority AI-driven analytics.</p>
+                <p className="text-sm text-white/70">Optional monthly support is offered separately from one-time services. Reports and blueprints include recommendations, and implementation is a separate step. Call (843) 870-4590 or email oceantidedropservice@gmail.com if you want to talk through what fits your business.</p>
               </div>
 
               <div className="bg-white/5 border border-white/10 p-6 rounded-xl">

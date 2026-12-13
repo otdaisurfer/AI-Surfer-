@@ -12,6 +12,18 @@ const pages = {
   contact: ["Contact AI SURFER", "Contact Ocean Tide Drop AI SURFER about AI, search visibility and workflows for your small business."],
 };
 
+const offerCatalogs = {
+  services: JSON.parse(await readFile(new URL("./schema/services-offer-catalog.json", import.meta.url), "utf8")),
+  pricing: JSON.parse(await readFile(new URL("./schema/pricing-offer-catalog.json", import.meta.url), "utf8")),
+};
+
+function offerCatalogTag(slug) {
+  const catalog = offerCatalogs[slug];
+  if (!catalog) return "";
+  const json = JSON.stringify(catalog, null, 2).split("\n").map((line) => `    ${line}`).join("\n");
+  return `\n    <script type="application/ld+json">\n${json}\n    </script>`;
+}
+
 const index = await readFile("dist/index.html", "utf8");
 const markers = {
   canonical: /(<link rel="canonical" href=")[^"]+(")/,
@@ -32,6 +44,11 @@ for (const [slug, [label, description]] of Object.entries(pages)) {
     const marker = markers[key];
     if (!marker.test(html)) throw new Error(`Cannot generate /${slug}: missing ${key} in built index.html`);
     html = html.replace(marker, (_, start, end) => start + value + end);
+  }
+  const catalogTag = offerCatalogTag(slug);
+  if (catalogTag) {
+    if (!html.includes("</head>")) throw new Error(`Cannot add OfferCatalog to /${slug}: missing </head>`);
+    html = html.replace("</head>", `${catalogTag}\n  </head>`);
   }
   await writeFile(`dist/${slug}.html`, html);
 }
