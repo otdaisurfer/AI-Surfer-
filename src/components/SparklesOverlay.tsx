@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Sparkle, Sparkles as SparklesIcon } from 'lucide-react';
+import { createStableRandom } from '../lib/stableRandom';
 
 interface SparkleItem {
   id: number;
@@ -37,17 +38,18 @@ export default function SparklesOverlay() {
       'text-white/80 drop-shadow-[0_0_5px_rgba(255,255,255,0.8)]',
     ];
 
+    const random = createStableRandom(0xa15f1e);
     return Array.from({ length: 40 }, (_, id) => {
-      const isTopDense = Math.random() < 0.65;
+      const isTopDense = random() < 0.65;
       const palette = isTopDense ? topColors : lowerColors;
       return {
         id,
-        x: Math.random() * 100,
-        y: isTopDense ? Math.random() * 35 : Math.random() * 100,
-        size: Math.random() * 10 + 6,
-        color: palette[Math.floor(Math.random() * palette.length)],
-        delay: Math.random() * 5,
-        duration: Math.random() * 3 + 3,
+        x: random() * 100,
+        y: isTopDense ? random() * 35 : random() * 100,
+        size: random() * 10 + 6,
+        color: palette[Math.floor(random() * palette.length)],
+        delay: random() * 5,
+        duration: random() * 3 + 3,
       };
     });
   });

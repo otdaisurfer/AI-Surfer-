@@ -29,7 +29,7 @@ describe("Pages catch-all SPA fallback", () => {
 
       const input = assetFetch.mock.calls[0]?.[0];
       const shellUrl = input instanceof Request ? input.url : String(input);
-      expect(new URL(shellUrl).pathname).toBe("/");
+      expect(new URL(shellUrl).pathname).toBe("/_shell.html");
     },
   );
 });

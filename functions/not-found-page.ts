@@ -1,0 +1,38 @@
+export const NOT_FOUND_HTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found | Ocean Tide Drop AI SURFER</title>
+  <meta name="robots" content="noindex">
+  <meta name="aisurfer-path" content="404">
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #040814; color: #f5fbff; font-family: Georgia, serif; text-align: center; }
+    main { padding: 64px 24px; }
+    p:first-child { color: #18eef1; font-weight: 700; letter-spacing: .16em; }
+    h1 { margin: 8px 0 18px; font-size: clamp(2rem, 6vw, 4rem); }
+    a { color: #041018; background: #18eef1; text-decoration: none; font-weight: 700; border-radius: 999px; padding: 12px 22px; display: inline-block; }
+  </style>
+</head>
+<body>
+  <main>
+    <p>404</p>
+    <h1>That wave drifted out to sea.</h1>
+    <p>The page you requested does not exist. Head back to shore and catch the next wave.</p>
+    <p><a href="/">Return home</a></p>
+  </main>
+</body>
+</html>
+`;
+
+export function notFoundResponse(): Response {
+  return new Response(NOT_FOUND_HTML, {
+    status: 404,
+    statusText: "Not Found",
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Robots-Tag": "noindex",
+    },
+  });
+}

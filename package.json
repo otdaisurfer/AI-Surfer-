@@ -7,7 +7,7 @@
   "homepage": "https://otdaisurfer.surf",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/build-page-metadata.mjs",
+    "build": "vite build && node scripts/prerender-public-pages.mjs",
     "check:indexing": "node --test scripts/check-page-metadata.mjs",
     "preview": "vite preview",
     "lint": "eslint .",

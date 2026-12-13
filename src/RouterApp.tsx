@@ -16,15 +16,15 @@ import AuditCheckout from "./pages/audit/AuditCheckout";
 import AuditSuccess from "./pages/audit/AuditSuccess";
 import Toolkit from "./pages/toolkit/Toolkit";
 import ToolkitAccess from "./pages/toolkit/ToolkitAccess";
+import Contact from "./pages/contact/Contact";
+import WaveAudit from "./pages/wave-audit/WaveAudit";
 import SiteLogoHeader from "./components/SiteLogoHeader";
 import AiFinChat from "./features/ai-fin/AiFinChat";
 
-const Contact = lazy(() => import("./pages/contact/Contact"));
 const MembersLayout = lazy(() => import("./components/members/MembersLayout"));
 const MembersDashboard = lazy(() => import("./pages/members/MembersDashboard"));
 const MemberProduct = lazy(() => import("./pages/members/MemberProduct"));
 const PromptArchitect = lazy(() => import("./pages/members/PromptArchitect"));
-const WaveAudit = lazy(() => import("./pages/wave-audit/WaveAudit"));
 const AuditIntake = lazy(() => import("./pages/audit/AuditIntake"));
 const AuditReport = lazy(() => import("./pages/audit/AuditReport"));
 const LaunchDesk = lazy(() => import("./launch-desk/LaunchDesk"));

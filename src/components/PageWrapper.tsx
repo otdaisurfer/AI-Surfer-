@@ -125,10 +125,7 @@ export default function PageWrapper({
                 <link.icon className={`w-4 h-4 ${link.color} group-hover:scale-110 transition-transform ${isActive(link.to) ? 'scale-110' : ''}`} />
                 <span className="text-[10px] font-black uppercase tracking-[0.1em]">{link.label}</span>
                 {isActive(link.to) && (
-                  <motion.div 
-                    layoutId="sidebarActiveBg"
-                    className="absolute left-1 w-1 top-3 bottom-3 bg-cyan-400 shadow-[0_0_10px_rgba(0,234,255,0.8)] rounded-full"
-                  />
+                  <div className="absolute left-1 w-1 top-3 bottom-3 bg-cyan-400 shadow-[0_0_10px_rgba(0,234,255,0.8)] rounded-full" />
                 )}
               </Link>
             ))}

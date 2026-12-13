@@ -1,5 +1,5 @@
 import React from "react";
-import ReactDOM from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 
 import RouterApp from "./RouterApp";
@@ -7,7 +7,10 @@ import { AuthProvider } from "./context/AuthContext";
 import "./index.css";
 import "./pages/home/SitesLandingFunnel.css";
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
+const container = document.getElementById("root");
+if (!container) throw new Error("Root element #root was not found");
+
+const app = (
   <React.StrictMode>
     <BrowserRouter>
       <AuthProvider>
@@ -16,3 +19,6 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     </BrowserRouter>
   </React.StrictMode>
 );
+
+if (container.hasChildNodes()) hydrateRoot(container, app);
+else createRoot(container).render(app);
