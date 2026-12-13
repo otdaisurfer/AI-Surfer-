@@ -40,7 +40,14 @@ type Tier = {
 
 const PAID_SLUGS_BY_TIER: Record<string, string[]> = {
   "Audits & Reports": ["aeo-wave-audit", "ai-lead-leak-finder", "ai-opportunity-report"],
-  "Build & Grow": ["wave-scout", "aeo-blueprint", "content-creator", "big-kahuna"],
+  "Build & Grow": [
+    "wave-scout",
+    "aeo-blueprint",
+    "wave-starter",
+    "automation-blueprint",
+    "content-creator",
+    "big-kahuna",
+  ],
   "Systems & Scale": ["sales-rider", "customer-care-cove", "automation-architect"],
 };
 
@@ -123,6 +130,8 @@ const TIERS: Tier[] = [
   },
 ];
 
+const TOTAL_PRODUCTS = TIERS.reduce((sum, tier) => sum + tier.products.length, 0);
+
 const AUDIENCE = [
   "Restaurants",
   "Cleaning companies",
@@ -182,7 +191,7 @@ export default function Products() {
             className="mx-auto w-full max-w-2xl"
           />
           <p className="mt-8 text-xs font-black uppercase tracking-[0.25em] text-cyan-300">
-            Ocean Tide Drop AI SURFER · Digital Products
+            Ocean Tide Drop · AI Surfer Products
           </p>
           <h1 className="mt-4 text-4xl font-black leading-tight md:text-6xl">
             AI systems for local service businesses,{" "}
@@ -282,7 +291,7 @@ export default function Products() {
             })}
           </div>
           <p className="mt-4 text-sm font-bold text-slate-400" aria-live="polite">
-            Showing {visibleCount} of 12 products
+            Showing {visibleCount} of {TOTAL_PRODUCTS} products
           </p>
         </div>
       </section>
