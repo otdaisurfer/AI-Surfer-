@@ -1,10 +1,10 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it } from "vitest";
-import { TOOLKIT_OFFERS, TOOLKIT_SECTIONS } from "./constants";
+import { TOOLKIT_NOTION_EMBED_SRC, TOOLKIT_NOTION_HREF, TOOLKIT_OFFERS, TOOLKIT_SECTIONS } from "./constants";
 import Toolkit from "./Toolkit";
 import ToolkitAccess from "./ToolkitAccess";
 
@@ -38,6 +38,8 @@ describe("AI Wave Check Toolkit page", () => {
       expect(html).toContain(offer.cta);
     }
     expect(html).toContain('href="/wave-check"');
+    expect(html).not.toContain(TOOLKIT_NOTION_EMBED_SRC);
+    expect(html).not.toContain("<iframe");
   });
 });
 
@@ -48,7 +50,15 @@ describe("toolkit delivery page", () => {
     expect(html).toContain("Your AI Wave Check Toolkit is ready!");
     expect(html).toContain('src="/images/aifin-toolkit-cover.jpg"');
     expect(html).toMatch(/<a(?=[^>]*href="\/downloads\/AI-Wave-Check-Toolkit-and-Visibility-Report\.pdf")(?=[^>]*\sdownload)[^>]*>/);
-    expect(html).toContain('href="https://app.notion.com/p/4353390315fe811e91e6f72e156959d3"');
+    expect(html).toContain(`href="${TOOLKIT_NOTION_HREF}"`);
+    expect(html).toContain(`src="${TOOLKIT_NOTION_EMBED_SRC}"`);
+    expect(html).toContain('title="AI Wave Check Toolkit &amp; AI Visibility Report Notion Workspace"');
+    expect(html).toContain('loading="lazy"');
+    expect(html).toContain('allowFullScreen=""');
+    expect(html).toContain("border-0");
+    expect(html).toContain('width="100%"');
+    expect(html).toContain('height="600"');
+    expect(html).not.toContain("app.notion.com");
     expect(html).toContain('target="_blank"');
     expect(html).toContain("Duplicate");
     expect(html).toContain("Download the PDF");
@@ -72,5 +82,16 @@ describe("toolkit delivery page", () => {
 
     await act(async () => root.unmount());
     expect(document.head.querySelector('meta[name="robots"]')).toBeNull();
+  });
+
+  it("lets the published Notion site load inside the delivery page frame policy", () => {
+    const headers = readFileSync("public/_headers", "utf8");
+    const policies = headers.match(/Content-Security-Policy:[^\n]+/g) ?? [];
+
+    expect(policies.length).toBeGreaterThan(0);
+    for (const policy of policies) {
+      expect(policy).toMatch(/frame-src [^;]*https:\/\/fossil-carob-411\.notion\.site/);
+    }
+    expect(headers).not.toContain("app.notion.com");
   });
 });
