@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { AlertTriangle, Check, Clipboard, Download, Gauge, Target, Waves } from "lucide-react";
 import { buildWaveAuditReport, formatWaveAuditReport } from "../../features/wave-audit/report";
 import type { WaveAuditAnswers, WaveAuditResult } from "../../features/wave-audit/types";
+import ToolkitUpsell from "../toolkit/ToolkitUpsell";
 
 interface FullWaveReportProps {
   email: string;
@@ -156,6 +157,8 @@ export default function FullWaveReport({ email, submissionId, saveStatus, onRetr
           <article className="rounded-3xl border border-fuchsia-300/20 bg-fuchsia-300/5 p-6"><div className="text-xs font-bold uppercase tracking-[0.16em] text-fuchsia-200">Recommended AI Surfer Agent</div><h3 className="mt-2 text-3xl font-black">{report.agent.name}</h3><p className="mt-3 text-sm leading-6 text-slate-200">{report.agent.fit}</p></article>
         </div>
         <div className="mt-8 rounded-3xl border border-amber-200/20 bg-amber-100/5 p-6"><div className="text-xs font-bold uppercase tracking-[0.16em] text-amber-200">🐚 Your practical first move</div><p className="mt-3 text-lg font-semibold leading-8">{report.firstRecommendation}</p></div>
+
+        <ToolkitUpsell />
 
         <div className="mt-10 rounded-[2rem] border border-cyan-300/25 bg-slate-950/55 p-6 md:p-8">
           <div className="text-xs font-bold uppercase tracking-[0.18em] text-cyan-300">Catch Your Next Wave</div>

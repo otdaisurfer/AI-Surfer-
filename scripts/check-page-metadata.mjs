@@ -7,7 +7,7 @@ const site = "https://aisurfer.surf";
 const archivedArticles = ["our-story", "building-ai-surfer-one-wave-at-a-time-episode-1", "building-ai-surfer-one-wave-at-a-time-episode-2"];
 const christmasArticle = "christmas-edition";
 const articles = [christmasArticle, ...archivedArticles];
-const slugs = ["services", "pricing", "products", "wave-check", "about", "contact"];
+const slugs = ["services", "pricing", "products", "wave-check", "about", "contact", "toolkit"];
 const paths = ["/", "/episodes/", ...slugs.map((slug) => "/" + slug), "/blog/", ...articles.map((slug) => `/blog/${slug}/`)];
 const load = (file) => readFile(`dist/${file}`, "utf8");
 
@@ -39,6 +39,15 @@ for (const path of paths) {
     dom.window.close();
   });
 }
+
+test("the post-purchase toolkit page stays out of search results", async () => {
+  const html = await load("toolkit-access.html");
+  assert.match(html, /<meta name="robots" content="noindex, nofollow"\s*\/>/);
+  const sitemap = new JSDOM(await load("sitemap.xml"), { contentType: "text/xml" });
+  const urls = [...sitemap.window.document.querySelectorAll("loc")].map((el) => el.textContent);
+  assert.equal(urls.includes(`${site}/toolkit-access`), false);
+  sitemap.window.close();
+});
 
 test("the build publishes public agent discovery documents", async () => {
   const guide = await load("llms.txt");

@@ -90,7 +90,9 @@
 .sites-landing .nav-links {
   display: flex;
   align-items: center;
-  gap: 28px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px 28px;
   color: #c8d5e2;
   font-size: .84rem;
   font-weight: 700;

@@ -69,6 +69,19 @@ export default function Navbar() {
 
 
           <Link
+            to="/toolkit"
+            className="
+              hidden
+              md:block
+              text-white/90
+              hover:text-cyan-300
+              transition
+            "
+          >
+            Toolkit
+          </Link>
+
+          <Link
             to="/pricing"
             className="
               hidden

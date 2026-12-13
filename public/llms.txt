@@ -7,6 +7,7 @@
 - [Free AI Wave Check](https://aisurfer.surf/wave-check): Five questions to identify a good first use of AI for your business.
 - [Lead Leak Finder](https://aisurfer.surf/#lead-leak-finder): A guided check for gaps in lead capture and follow-up.
 - [Products](https://aisurfer.surf/products): AI SURFER tools and services for small businesses.
+- [AI Wave Check Toolkit](https://aisurfer.surf/toolkit): A 28-page guide and Notion workspace for the AI Wave Check and AI visibility.
 - [Pricing](https://aisurfer.surf/pricing): Compare services, packages, and next steps.
 
 ## About

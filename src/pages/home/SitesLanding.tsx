@@ -151,6 +151,7 @@ export default function SitesLanding() {
           <a href="#product-wave">{t("Products")}</a>
           <a href="/pricing#packages">{t("Packages")}</a>
           {language === "en" ? <a href="/wave-check">Free Wave Check</a> : <a href={campaignLinks[language].wave}>{t("Free AI Wave Check")}</a>}
+          <a href="/toolkit">Toolkit</a>
           <a href="#lead-leak-finder">Lead Leak Finder</a>
           <a href="/blog/">{t("Our Journey")}</a>
           <a className="nav-button" href="/members">{t("Members")}</a>
@@ -471,6 +472,7 @@ export default function SitesLanding() {
         </div>
         <div className="footer-links">
           <a href={campaignLinks[language].wave}>{t("Free AI Wave Check")}</a>
+          <a href="/toolkit">AI Wave Check Toolkit</a>
           <a href="/pricing">Pricing</a>
           <a href="/blog/">{t("Our Journey")}</a>
           <a href="/members">{t("Members")}</a>

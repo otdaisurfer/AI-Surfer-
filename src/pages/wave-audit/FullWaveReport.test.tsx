@@ -61,6 +61,10 @@ describe("FullWaveReport", () => {
     const html = renderReport();
 
     expect(html).toContain("Catch Your Next Wave");
+    expect(html).toContain("Take your Wave Check further");
+    expect(html).toContain('href="/toolkit"');
+    expect(html).toContain("https://buy.stripe.com/14AeVd0hl7lg5aO9ZZ4gg0z");
+    expect(html).toContain("https://buy.stripe.com/4gMbJ11lp9to1YC5JJ4gg0y");
     expect(html).toContain("Wave Starter");
     expect(html).toContain("$497");
     expect(html).toContain("Wave Builder");

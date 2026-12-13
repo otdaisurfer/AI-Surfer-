@@ -14,6 +14,8 @@ import Privacy from "./pages/legal/Privacy";
 import Terms from "./pages/legal/Terms";
 import AuditCheckout from "./pages/audit/AuditCheckout";
 import AuditSuccess from "./pages/audit/AuditSuccess";
+import Toolkit from "./pages/toolkit/Toolkit";
+import ToolkitAccess from "./pages/toolkit/ToolkitAccess";
 import SiteLogoHeader from "./components/SiteLogoHeader";
 import AiFinChat from "./features/ai-fin/AiFinChat";
 
@@ -58,6 +60,8 @@ export default function RouterApp() {
             <Route path="/reviews" element={<Navigate to="/pricing" replace />} />
             <Route path="/wave-audit" element={<WaveAudit />} />
             <Route path="/wave-check" element={<WaveAudit />} />
+            <Route path="/toolkit" element={<Toolkit />} />
+            <Route path="/toolkit-access" element={<ToolkitAccess />} />
             <Route path="/login" element={<Login />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/audit/success" element={<AuditSuccess />} />
