@@ -113,11 +113,9 @@ export default function SitesLanding() {
       <a className="landing-logo-link" href="#top" aria-label="Ocean Tide Drop AI SURFER home">
         <img
           className="landing-logo"
-          src="/images/brand/ai-surfer-wide.webp"
-          srcSet="/images/brand/ai-surfer-wide-280.webp 280w, /images/brand/ai-surfer-wide-560.webp 560w"
-          sizes="(max-width: 238px) calc(100vw - 28px), (max-width: 720px) 210px, 270px"
-          width={1536}
-          height={838}
+          src="/images/brand/ai-surfer-christmas.svg"
+          width={720}
+          height={720}
           alt=""
           aria-hidden="true"
           data-homepage-logo="true"
@@ -136,8 +134,6 @@ export default function SitesLanding() {
               <img
                 className="wave-check-hero-image"
                 src="/images/christmas/wave-check-1240.webp"
-                srcSet="/images/christmas/wave-check-480.webp 480w, /images/christmas/wave-check-768.webp 768w, /images/christmas/wave-check-1240.webp 1240w"
-                sizes="(max-width: 720px) calc(100vw - 18px), 620px"
                 width={1240}
                 height={1240}
                 alt={t("A customer asks a coastal gift shop whether it is open on Christmas Eve.")}
@@ -421,8 +417,6 @@ export default function SitesLanding() {
         <div className="founder-journey-art">
           <img
             src="/images/journey/christmas-420.webp"
-            srcSet="/images/journey/christmas-420.webp 420w, /images/journey/christmas-840.webp 840w"
-            sizes="(max-width: 392px) calc(100vw - 82px), (max-width: 720px) 310px, 360px"
             width={420}
             height={525}
             alt="AI Fin in a red scarf surfing past Christmas lights on the Charleston waterfront"

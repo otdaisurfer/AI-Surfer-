@@ -8,10 +8,10 @@ export default function SiteLogoHeader() {
     >
       <Link to="/" aria-label="Ocean Tide Drop AI Surfer home" style={styles.link}>
         <img
-          src="/images/brand/ai-surfer-wide.webp"
+          src="/images/brand/ai-surfer-christmas.svg"
           alt="Ocean Tide Drop AI Surfer"
-          width={1536}
-          height={838}
+          width={720}
+          height={720}
           data-site-emblem="true"
           style={styles.emblem}
         />
