@@ -26,6 +26,7 @@ export async function handleRouteStatus(
   request: Request,
   next: Next,
   spaFallback?: SpaFallback,
+  fetchHeadDocument?: Next,
 ): Promise<Response> {
   const pathname = new URL(request.url).pathname;
   const method = request.method.toUpperCase();
@@ -39,7 +40,11 @@ export async function handleRouteStatus(
     return Response.redirect(url.toString(), 301);
   }
 
-  const response = await next();
+  // HEAD asset responses have no body to validate; inspect the corresponding
+  // GET document, then strip its body before returning the HEAD response.
+  const response = method === "HEAD" && fetchHeadDocument
+    ? await fetchHeadDocument()
+    : await next();
   const finish = (result: Response) => {
     if (method !== "HEAD") return result;
     return new Response(null, {
