@@ -45,8 +45,8 @@ try {
       html = html.replace("</head>", `    ${rendered.headLinks}\n  </head>`);
     }
     if (page.meta) {
-      const [label, description] = page.meta;
-      html = applyPageHead(html, page.pathname.slice(1), label, description, page.robots);
+      const [label, description, fullTitle] = page.meta;
+      html = applyPageHead(html, page.pathname.slice(1), label, description, page.robots, fullTitle);
     } else {
       html = addPathMeta(html, page.pathname);
     }

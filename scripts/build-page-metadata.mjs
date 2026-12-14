@@ -7,7 +7,11 @@ export const publicPages = {
   services: ["AI Services", "Explore AI SURFER services for small businesses, from search visibility audits to AI workflow setup."],
   pricing: ["AI SURFER Pricing", "Compare the Free AI Wave Check, AEO Wave Audit, Wave Starter and other AI SURFER offers."],
   products: ["AI SURFER Products", "Explore AI SURFER tools and resources for small businesses."],
-  "wave-check": ["Free AI Wave Check", "Answer five questions to find where your small business could use AI or recover missed opportunities."],
+  "wave-check": [
+    "Free AI Wave Check",
+    "Run a free 5-question AI Wave Check to spot AEO and AI visibility gaps, uncover missed leads, and see where practical AI can grow your small business.",
+    "Free AI Wave Check: AEO & AI Visibility Audit | AI Surfer",
+  ],
   about: ["About AI SURFER", "Meet Ocean Tide Drop AI SURFER and learn how we help small businesses put AI to work."],
   contact: ["Contact AI SURFER", "Contact Ocean Tide Drop AI SURFER about AI, search visibility and workflows for your small business."],
   privacy: ["Privacy Policy", "How Ocean Tide Drop AI SURFER collects, uses, and protects information for small businesses in Charleston, South Carolina."],
@@ -42,9 +46,12 @@ function offerCatalogTag(slug) {
   return `\n    <script type="application/ld+json">\n${json}\n    </script>`;
 }
 
-export function applyPageHead(html, slug, label, description, robots) {
+const escapeAttr = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
+
+export function applyPageHead(html, slug, label, description, robots, fullTitle) {
   const url = `${site}/${slug}`;
-  const title = `${label} | ${brand}`;
+  const title = escapeAttr(fullTitle ?? `${label} | ${brand}`);
+  description = escapeAttr(description);
   for (const [key, value] of Object.entries({
     canonical: url, shareUrl: url, title, shareTitle: title, description, shareDescription: description,
   })) {
