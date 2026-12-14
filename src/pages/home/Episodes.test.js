@@ -9,6 +9,11 @@ describe("commercial episode catalogue", () => {
     await import("../../../public/episodes/series.js");
     const picker = document.querySelector("select");
     const player = document.querySelector("video");
+    expect(player.getAttribute("src")).toBe("/episodes/media/holiday-wave-check.mp4");
+    expect(document.querySelector("#wave")?.getAttribute("href")).toBe("/wave-check?lang=es");
+    player.scrollIntoView = () => {};
+    history.replaceState(null, "", "/episodes/?lang=es#winter-wave");
+    window.dispatchEvent(new Event("hashchange"));
     for (const [lang, edition] of Object.entries({en:"Commercial",es:"ES",fr:"FR","pt-BR":"PT-BR",de:"DE"})) {
       picker.value = lang;
       picker.dispatchEvent(new Event("change"));
@@ -16,8 +21,7 @@ describe("commercial episode catalogue", () => {
       expect(document.querySelector("#wave")?.getAttribute("href")).toBe("/wave-check?lang="+lang);
     }
     const links = [...document.querySelectorAll("#list a")];
-    expect(links.length).toBeGreaterThanOrEqual(16);
-    player.scrollIntoView = () => {};
+    expect(links.length).toBeGreaterThanOrEqual(22);
     for (const link of links) {
       history.replaceState(null,"",link.href);
       window.dispatchEvent(new Event("hashchange"));
