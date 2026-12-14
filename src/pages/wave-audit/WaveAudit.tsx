@@ -9,6 +9,7 @@ import BioluminescentParticles from "../../components/landing/BioluminescentPart
 import Navbar from "../../components/landing/Navbar";
 import { calculateWaveAuditResult } from "../../features/wave-audit/scoring";
 import { saveWaveAuditLead } from "../../features/wave-audit/leadCapture";
+import { sendWaveCheckComplete } from "../../lib/ga4";
 import type { WaveAuditAnswers } from "../../features/wave-audit/types";
 import FullWaveReport from "./FullWaveReport";
 import ToolkitUpsell from "../toolkit/ToolkitUpsell";
@@ -111,6 +112,7 @@ export default function WaveAudit() {
     if (saved.status === "saved") {
       setSaveError("");
       setSubmitted(true);
+      sendWaveCheckComplete(result);
     } else {
       setSaveError("We couldn't confirm your report was saved. Please try again so we don't lose your Wave Check.");
     }
@@ -121,7 +123,10 @@ export default function WaveAudit() {
     if (!submissionId) return;
     setSubmitting(true);
     const saved = await persistLead(submissionId);
-    if (saved) setSubmitted(true);
+    if (saved) {
+      setSubmitted(true);
+      if (result) sendWaveCheckComplete(result);
+    }
     setSubmitting(false);
   };
 
