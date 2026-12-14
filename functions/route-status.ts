@@ -1,50 +1,25 @@
+import {
+  declaredContentPath,
+  isAppRoute,
+  isStaticAssetPath,
+  samePath,
+} from "./app-routes";
+import { notFoundResponse } from "./not-found-page";
+
 type Next = () => Promise<Response>;
 type SpaFallback = () => Promise<Response>;
 
-const EXACT_APP_ROUTES = new Set([
-  "/",
-  "/pricing",
-  "/products",
-  "/about",
-  "/contact",
-  "/services",
-  "/privacy",
-  "/terms",
-  "/wave-starter/success",
-  "/ai-fin/owner",
-  "/wave-audit",
-  "/wave-check",
-  "/login",
-  "/reset-password",
-  "/launch-desk",
-  "/members",
-  "/dashboard",
-  "/ai-dashboard",
-]);
-
-export function isKnownAppRoute(pathname: string): boolean {
-  const normalizedPath = pathname === "/" ? "/" : pathname.replace(/\/$/, "");
-  if (EXACT_APP_ROUTES.has(normalizedPath)) return true;
-  if (pathname.startsWith("/members/")) return true;
-  if (pathname.startsWith("/audit/")) return true;
-  return false;
+function isServedDocument(html: string): boolean {
+  return /<html[\s>]/i.test(html) || /<body[\s>]/i.test(html) || /id="root"/.test(html);
 }
 
-const STATIC_PAGE_ROUTES = new Set([
-  "/episodes",
-  "/blog",
-  "/blog/christmas-edition",
-  "/blog/our-story",
-  "/blog/building-ai-surfer-one-wave-at-a-time-episode-1",
-  "/blog/building-ai-surfer-one-wave-at-a-time-episode-2",
-  "/blog/building-ai-surfer-one-wave-at-a-time-episode-3",
-]);
-
-function isKnownRoute(pathname: string): boolean {
-  if (STATIC_PAGE_ROUTES.has(pathname.replace(/\/$/, ""))) return true;
-  if (isKnownAppRoute(pathname)) return true;
-  if (pathname.startsWith("/api/")) return true;
-  return /\/[^/]+\.[^/]+$/.test(pathname);
+/** True when a 200 body is the homepage or empty SPA shell served for a different URL. */
+export function isWrongShell(html: string, pathname: string): boolean {
+  const declared = declaredContentPath(html);
+  if (declared !== null) return !samePath(declared, pathname);
+  if (samePath(pathname, "/")) return false;
+  if (/<link\s+rel="canonical"\s+href="https:\/\/aisurfer\.surf\/"\s*\/?>/i.test(html)) return true;
+  return /<div id="root">\s*<\/div>/.test(html) && /type="module"/.test(html);
 }
 
 export async function handleRouteStatus(
@@ -52,33 +27,48 @@ export async function handleRouteStatus(
   next: Next,
   spaFallback?: SpaFallback,
 ): Promise<Response> {
+  const pathname = new URL(request.url).pathname;
+  const method = request.method.toUpperCase();
+  if (method !== "GET" && method !== "HEAD") return next();
+  if (pathname === "/api" || pathname.startsWith("/api/")) return next();
+
   const url = new URL(request.url);
-  const pathname = url.pathname;
-  const canUseSpaFallback = request.method === "GET" || request.method === "HEAD";
   const legacyPath = pathname.replace(/\/$/, "");
-  if (canUseSpaFallback && (legacyPath === "/reviews" || legacyPath === "/home")) {
+  if (legacyPath === "/reviews" || legacyPath === "/home") {
     url.pathname = legacyPath === "/reviews" ? "/pricing" : "/";
     return Response.redirect(url.toString(), 301);
   }
-  const response = await next();
 
-  if (
-    response.status === 404 &&
-    canUseSpaFallback &&
-    isKnownAppRoute(pathname) &&
-    spaFallback
-  ) {
-    const shell = await spaFallback();
-    if (shell.status === 200) return shell;
+  const response = await next();
+  const finish = (result: Response) => {
+    if (method !== "HEAD") return result;
+    return new Response(null, {
+      status: result.status,
+      statusText: result.statusText,
+      headers: result.headers,
+    });
+  };
+
+  if (isStaticAssetPath(pathname)) {
+    return finish(response.status === 404 ? notFoundResponse() : response);
   }
 
-  if (response.status !== 200 || isKnownRoute(pathname)) return response;
+  if (response.status === 200) {
+    const body = await response.clone().text();
+    if (isWrongShell(body, pathname)) {
+      return finish(isAppRoute(pathname) ? await appShell(spaFallback) : notFoundResponse());
+    }
+    if (isServedDocument(body) || isAppRoute(pathname)) return finish(response);
+    return finish(notFoundResponse());
+  }
 
-  const headers = new Headers(response.headers);
-  headers.set("Cache-Control", "no-store");
-  return new Response(response.body, {
-    status: 404,
-    statusText: "Not Found",
-    headers,
-  });
+  if (response.status === 404 && isAppRoute(pathname)) return finish(await appShell(spaFallback));
+  if (response.status === 404) return finish(notFoundResponse());
+  return finish(response);
+}
+
+async function appShell(spaFallback?: SpaFallback): Promise<Response> {
+  if (!spaFallback) return notFoundResponse();
+  const shell = await spaFallback();
+  return shell.status === 200 ? shell : notFoundResponse();
 }

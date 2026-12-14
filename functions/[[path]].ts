@@ -12,18 +12,15 @@ interface PagesContext {
 
 import { handleRouteStatus } from "./route-status";
 
+const SPA_SHELL_PATH = "/_shell.html";
+
 function fetchSpaShell(context: PagesContext): Promise<Response> {
   const shellUrl = new URL(context.request.url);
-  shellUrl.pathname = "/";
+  shellUrl.pathname = SPA_SHELL_PATH;
   shellUrl.search = "";
   shellUrl.hash = "";
 
-  const shellRequest = new Request(shellUrl.toString(), {
-    method: context.request.method === "HEAD" ? "HEAD" : "GET",
-    headers: context.request.headers,
-  });
-
-  return context.env.ASSETS.fetch(shellRequest);
+  return context.env.ASSETS.fetch(new Request(shellUrl.toString(), { method: "GET" }));
 }
 
 export const onRequest = (context: PagesContext): Promise<Response> =>

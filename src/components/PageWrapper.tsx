@@ -74,6 +74,7 @@ export default function PageWrapper({
     { to: "/services", label: "Services", icon: Layers, color: "text-purple-500" },
     { to: "/pricing", label: "Pricing", icon: Coins, color: "text-yellow-300" },
     { to: "/wave-check", label: "Free AI Wave Check", icon: Waves, color: "text-teal-400" },
+    { to: "/toolkit", label: "Toolkit", icon: BookOpen, color: "text-amber-300" },
     { to: "/members", label: "Members", icon: LayoutDashboard, color: "text-cyan-400" },
     { to: "/about", label: "About", icon: Users, color: "text-emerald-500" },
     { to: "/contact", label: "Contact", icon: MessageSquare, color: "text-green-500" },
@@ -124,10 +125,7 @@ export default function PageWrapper({
                 <link.icon className={`w-4 h-4 ${link.color} group-hover:scale-110 transition-transform ${isActive(link.to) ? 'scale-110' : ''}`} />
                 <span className="text-[10px] font-black uppercase tracking-[0.1em]">{link.label}</span>
                 {isActive(link.to) && (
-                  <motion.div 
-                    layoutId="sidebarActiveBg"
-                    className="absolute left-1 w-1 top-3 bottom-3 bg-cyan-400 shadow-[0_0_10px_rgba(0,234,255,0.8)] rounded-full"
-                  />
+                  <div className="absolute left-1 w-1 top-3 bottom-3 bg-cyan-400 shadow-[0_0_10px_rgba(0,234,255,0.8)] rounded-full" />
                 )}
               </Link>
             ))}
@@ -293,12 +291,12 @@ export default function PageWrapper({
                 <img src="/images/brand/ai-surfer-round.webp" alt="AI Surfer Logo" className="w-full h-full object-contain" />
               </div>
               <p className="max-w-xs text-white font-medium leading-relaxed mb-8">
-                AI Surfer: A premium growth agency building digital architecture for tomorrow-focused brands.
+                Ocean Tide Drop AI SURFER helps small businesses in Charleston, South Carolina, and beyond find practical ways to use AI, improve search visibility, and recover missed leads.
               </p>
               
               <div className="max-w-md w-full mb-8">
-                <h4 className="text-white font-black uppercase tracking-widest text-xs mb-4">Neural Dispatch (Newsletter)</h4>
-                <form className="flex" onSubmit={e => { e.preventDefault(); alert('Subscribed to Neural Dispatch'); }}>
+                <h4 className="text-white font-black uppercase tracking-widest text-xs mb-4">Stay in touch</h4>
+                <form className="flex" onSubmit={e => { e.preventDefault(); alert('Thanks. For a reply, email oceantidedropservice@gmail.com.'); }}>
                   <input type="email" placeholder="Enter your email" required className="flex-1 bg-white/5 border border-white/10 rounded-l-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-cyan-400 placeholder:text-zinc-600" />
                   <button type="submit" className="bg-cyan-400 text-black px-4 py-2 rounded-r-xl text-[10px] font-black uppercase tracking-widest hover:bg-cyan-300 transition-colors">Join</button>
                 </form>
@@ -306,19 +304,20 @@ export default function PageWrapper({
 
            </div>
            <div>
-              <h4 className="text-white font-black uppercase tracking-widest text-xs mb-6">Capabilities</h4>
+              <h4 className="text-white font-black uppercase tracking-widest text-xs mb-6">Explore</h4>
               <ul className="flex flex-col gap-4 text-xs font-bold text-white/90">
-                 <li><Link to="/services" className="hover:text-white transition-colors">Brand Identity</Link></li>
-                 <li><Link to="/services" className="hover:text-white transition-colors">AI Integration</Link></li>
-                 <li><Link to="/services" className="hover:text-white transition-colors">Growth Design</Link></li>
+                 <li><Link to="/wave-check" className="hover:text-white transition-colors">Free AI Wave Check</Link></li>
+                 <li><Link to="/services" className="hover:text-white transition-colors">Services</Link></li>
+                 <li><Link to="/pricing" className="hover:text-white transition-colors">Pricing</Link></li>
                  <li><Link to="/about" className="hover:text-white transition-colors">About AI SURFER</Link></li>
+                 <li><Link to="/toolkit" className="hover:text-white transition-colors">AI Wave Check Toolkit</Link></li>
               </ul>
            </div>
            <div>
               <h4 className="text-white font-black uppercase tracking-widest text-xs mb-6">Contact</h4>
               <ul className="flex flex-col gap-4 text-xs font-bold text-white/90">
                  <li className="flex items-center gap-2"><MapPin className="w-3 h-3 text-cyan-400" /> Charleston, SC 29414</li>
-                 <li><a href="mailto:oceantidedropaisurf@gmail.com" className="hover:text-white transition-colors">oceantidedropaisurf@gmail.com</a></li>
+                 <li><a href="mailto:oceantidedropservice@gmail.com" className="hover:text-white transition-colors">oceantidedropservice@gmail.com</a></li>
                  <li className="pt-4"><Link to="/contact" className="inline-block px-6 py-3 bg-cyan-500/10 border border-cyan-400 text-cyan-400 font-black uppercase text-[10px] tracking-widest hover:bg-cyan-400 hover:text-black transition-all">Start Your Project</Link></li>
                  <li className="pt-4 mt-4 border-t border-white/5 flex flex-col gap-2">
                     <Link to="/services" className="hover:text-white transition-colors">Services & Support</Link>
@@ -329,7 +328,7 @@ export default function PageWrapper({
            </div>
         </div>
         <div className="pt-12 border-t border-white/5 font-black uppercase tracking-[0.2em] text-[10px] text-white">
-          © {new Date().getFullYear()} AI Surfer Marketing Agency — Peak Frequency.
+          © {new Date().getFullYear()} Ocean Tide Drop AI SURFER. Charleston, SC.
         </div>
       </footer>
       <AIAssistant />

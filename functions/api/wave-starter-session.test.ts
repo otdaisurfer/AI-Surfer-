@@ -5,7 +5,7 @@ const env = { STRIPE_SECRET_KEY: "sk_live_test_only" };
 
 function request(sessionId = "cs_live_abc123") {
   return new Request(
-    `https://otdaisurfer.surf/api/wave-starter-session?session_id=${sessionId}`,
+    `https://aisurfer.surf/api/wave-starter-session?session_id=${sessionId}`,
   );
 }
 

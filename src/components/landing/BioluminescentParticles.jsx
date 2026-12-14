@@ -1,7 +1,15 @@
 import { motion } from "framer-motion";
+import { createStableRandom } from "../../lib/stableRandom";
 
 export default function BioluminescentParticles() {
-  const particles = Array.from({ length: 25 });
+  const random = createStableRandom(0x5f3759df);
+  const particles = Array.from({ length: 25 }, (_, index) => ({
+    index,
+    left: `${random() * 100}%`,
+    top: `${random() * 100}%`,
+    duration: 4 + random() * 5,
+    delay: random() * 5,
+  }));
 
   return (
     <div
@@ -13,9 +21,9 @@ export default function BioluminescentParticles() {
         z-0
       "
     >
-      {particles.map((_, index) => (
+      {particles.map((particle) => (
         <motion.div
-          key={index}
+          key={particle.index}
           className="
             absolute
             w-2
@@ -25,8 +33,8 @@ export default function BioluminescentParticles() {
             blur-sm
           "
           style={{
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
+            left: particle.left,
+            top: particle.top,
           }}
           animate={{
             y: [0, -40, 0],
@@ -34,9 +42,9 @@ export default function BioluminescentParticles() {
             scale: [1, 1.5, 1],
           }}
           transition={{
-            duration: 4 + Math.random() * 5,
+            duration: particle.duration,
             repeat: Infinity,
-            delay: Math.random() * 5,
+            delay: particle.delay,
             ease: "easeInOut",
           }}
         />

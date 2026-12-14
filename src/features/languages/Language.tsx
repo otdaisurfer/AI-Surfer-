@@ -17,19 +17,25 @@ function valid(value: string | null): value is Language {
 }
 
 export function useLanguage() {
-  const [language, setLanguage] = useState<Language>(() => {
-    if (typeof window === "undefined") return "en";
-    const url = new URL(location.href).searchParams.get("lang");
-    if (valid(url)) return url;
-    try {
-      const saved = localStorage.getItem(key);
-      if (valid(saved)) return saved;
-    } catch { /* Storage may be disabled. */ }
-    return "en";
-  });
+  // The first render stays English so prerendered HTML matches hydration.
+  // A saved or URL language is applied after mount.
+  const [language, setLanguage] = useState<Language>("en");
+  const [ready, setReady] = useState(false);
   useEffect(() => {
+    const url = new URL(location.href).searchParams.get("lang");
+    if (valid(url)) setLanguage(url);
+    else {
+      try {
+        const saved = localStorage.getItem(key);
+        if (valid(saved)) setLanguage(saved);
+      } catch { /* Storage may be disabled. */ }
+    }
+    setReady(true);
+  }, []);
+  useEffect(() => {
+    if (!ready) return;
     try { localStorage.setItem(key, language); } catch { /* Storage may be disabled. */ }
-  }, [language]);
+  }, [language, ready]);
 
   function choose(value: Language) {
     setLanguage(value);

@@ -12,6 +12,7 @@ import { saveWaveAuditLead } from "../../features/wave-audit/leadCapture";
 import type { WaveAuditAnswers } from "../../features/wave-audit/types";
 import { trackSavedWaveCheck } from "../../lib/funnelAnalytics";
 import FullWaveReport from "./FullWaveReport";
+import ToolkitUpsell from "../toolkit/ToolkitUpsell";
 
 type Question = {
   key: keyof WaveAuditAnswers;
@@ -201,6 +202,7 @@ export default function WaveAudit() {
               {saveError && <p role="alert" className="mt-4 rounded-2xl border border-amber-300/25 bg-amber-300/10 px-4 py-3 text-sm font-semibold text-amber-100">{saveError}</p>}
               <p className="mt-4 text-xs text-slate-500">Your full report opens after we confirm your Wave Check is saved securely.</p>
             </div>
+            <ToolkitUpsell />
           </section>
         )}
       </div>

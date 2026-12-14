@@ -8,7 +8,7 @@ const env = {
 };
 
 function makeRequest(overrides: Record<string, unknown> = {}) {
-  return new Request("https://otdaisurfer.surf/api/wave-starter-intake", {
+  return new Request("https://aisurfer.surf/api/wave-starter-intake", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({

@@ -21,7 +21,7 @@
     "links": [
       {
         "label": "Main Website",
-        "href": "https://otdaisurfer.surf/"
+        "href": "https://aisurfer.surf/"
       },
       {
         "type": "github",
@@ -31,12 +31,12 @@
     "primary": {
       "type": "button",
       "label": "Free AI Wave Check",
-      "href": "https://otdaisurfer.surf/wave-check"
+      "href": "https://aisurfer.surf/wave-check"
     }
   },
   "footer": {
     "socials": {
-      "website": "https://otdaisurfer.surf/",
+      "website": "https://aisurfer.surf/",
       "github": "https://github.com/otdaisurfer/AI-Surfer-"
     },
     "links": [
@@ -45,11 +45,11 @@
         "items": [
           {
             "label": "Main Website",
-            "href": "https://otdaisurfer.surf/"
+            "href": "https://aisurfer.surf/"
           },
           {
             "label": "Free AI Wave Check",
-            "href": "https://otdaisurfer.surf/wave-check"
+            "href": "https://aisurfer.surf/wave-check"
           }
         ]
       },

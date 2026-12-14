@@ -1,7 +1,7 @@
 import { campaignLinks, LanguagePicker, useLanguage } from "../../features/languages/Language";
 import { translate } from "../../features/languages/copy";
 import WaveHandlerVisual from "../../components/WaveHandlerVisual";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import "./SitesLanding.css";
 
 const revenueFunnel = ["LAND", "CAPTURE", "AUDIT", "RESULTS", "SELL", "IMPLEMENT", "RETAIN"];
@@ -46,10 +46,14 @@ export default function SitesLanding() {
   const { language } = locale;
   const t = (value: string) => translate(language, value);
 
-  const showBlackFriday = Date.now() >= Date.parse("2026-11-25T00:00:00-05:00")
-    && Date.now() < Date.parse("2026-11-28T00:00:00-05:00");
+  const [showBlackFriday, setShowBlackFriday] = useState(false);
+  useEffect(() => {
+    const now = Date.now();
+    setShowBlackFriday(now >= Date.parse("2026-11-25T00:00:00-05:00")
+      && now < Date.parse("2026-11-28T00:00:00-05:00"));
+  }, []);
   const saleCheckout = import.meta.env.VITE_BLACK_FRIDAY_PAYMENT_LINK;
-  const saleEmail = "mailto:admin@otdaisurfer.surf?subject=AUDIT%20%E2%80%94%20Black%20Friday&body=My%20service%3A%20%0AMy%20town%3A%20%0AMy%20website%3A%20";
+  const saleEmail = "mailto:admin@aisurfer.surf?subject=AUDIT%20%E2%80%94%20Black%20Friday&body=My%20service%3A%20%0AMy%20town%3A%20%0AMy%20website%3A%20";
   const [leadLeakOpen, setLeadLeakOpen] = useState(false);
   const [leadLeakComplete, setLeadLeakComplete] = useState(false);
   const [leadLeakAnswers, setLeadLeakAnswers] = useState({
@@ -109,11 +113,9 @@ export default function SitesLanding() {
       <a className="landing-logo-link" href="#top" aria-label="Ocean Tide Drop AI SURFER home">
         <img
           className="landing-logo"
-          src="/images/brand/ai-surfer-wide.webp"
-          srcSet="/images/brand/ai-surfer-wide-280.webp 280w, /images/brand/ai-surfer-wide-560.webp 560w"
-          sizes="(max-width: 238px) calc(100vw - 28px), (max-width: 720px) 210px, 270px"
-          width={1536}
-          height={838}
+          src="/images/brand/ai-surfer-christmas.svg"
+          width={720}
+          height={720}
           alt=""
           aria-hidden="true"
           data-homepage-logo="true"
@@ -132,8 +134,6 @@ export default function SitesLanding() {
               <img
                 className="wave-check-hero-image"
                 src="/images/christmas/wave-check-1240.webp"
-                srcSet="/images/christmas/wave-check-480.webp 480w, /images/christmas/wave-check-768.webp 768w, /images/christmas/wave-check-1240.webp 1240w"
-                sizes="(max-width: 720px) calc(100vw - 18px), 620px"
                 width={1240}
                 height={1240}
                 alt={t("A customer asks a coastal gift shop whether it is open on Christmas Eve.")}
@@ -151,6 +151,7 @@ export default function SitesLanding() {
           <a href="#product-wave">{t("Products")}</a>
           <a href="/pricing#packages">{t("Packages")}</a>
           {language === "en" ? <a href="/wave-check">Free Wave Check</a> : <a href={campaignLinks[language].wave}>{t("Free AI Wave Check")}</a>}
+          <a href="/toolkit">Toolkit</a>
           <a href="#lead-leak-finder">Lead Leak Finder</a>
           <a href="/blog/">{t("Our Journey")}</a>
           <a className="nav-button" href="/members">{t("Members")}</a>
@@ -416,8 +417,6 @@ export default function SitesLanding() {
         <div className="founder-journey-art">
           <img
             src="/images/journey/christmas-420.webp"
-            srcSet="/images/journey/christmas-420.webp 420w, /images/journey/christmas-840.webp 840w"
-            sizes="(max-width: 392px) calc(100vw - 82px), (max-width: 720px) 310px, 360px"
             width={420}
             height={525}
             alt="AI Fin in a red scarf surfing past Christmas lights on the Charleston waterfront"
@@ -471,10 +470,10 @@ export default function SitesLanding() {
         </div>
         <div className="footer-links">
           <a href={campaignLinks[language].wave}>{t("Free AI Wave Check")}</a>
+          <a href="/toolkit">AI Wave Check Toolkit</a>
           <a href="/pricing">Pricing</a>
           <a href="/blog/">{t("Our Journey")}</a>
           <a href="/members">{t("Members")}</a>
-          <a href="https://aisurferotd.pages.dev/">Full Website</a>
           <a href="tel:8438704590">Call/Text (843) 870-4590</a>
         </div>
         <p>© 2026 Ocean Tide Drop AI SURFER. Built for the next wave.</p>

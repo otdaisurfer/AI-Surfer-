@@ -1,16 +1,26 @@
 {
   "version": 1,
-  "include": [
-    "/*"
-  ],
+  "include": ["/*"],
   "exclude": [
     "/assets/*",
     "/images/*",
     "/icons/*",
     "/packages/*",
     "/product-icons/*",
-    "/videos/*",
     "/christmas/*",
-    "/wave-audit"
+    "/episodes/media/*",
+    "/*.png",
+    "/*.jpg",
+    "/*.jpeg",
+    "/*.webp",
+    "/*.svg",
+    "/*.ico",
+    "/*.js",
+    "/*.css",
+    "/*.map",
+    "/*.woff",
+    "/*.woff2",
+    "/*.mp4",
+    "/*.webm"
   ]
 }

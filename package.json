@@ -7,7 +7,7 @@
   "homepage": "https://aisurfer.surf",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/build-page-metadata.mjs && node scripts/render-pricing.mjs",
+    "build": "vite build && node scripts/prerender-public-pages.mjs",
     "check:indexing": "node --test scripts/check-page-metadata.mjs",
     "preview": "vite preview",
     "lint": "eslint .",

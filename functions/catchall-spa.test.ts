@@ -2,11 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 import { onRequest } from "./[[path]]";
 
 function request(path: string) {
-  return new Request(`https://otdaisurfer.surf${path}`);
+  return new Request(`https://aisurfer.surf${path}`);
 }
 
 describe("Pages catch-all SPA fallback", () => {
-  it.each(["/wave-audit", "/audit/checkout"])(
+  it.each(["/wave-audit", "/audit/checkout", "/toolkit", "/toolkit-access"])(
     "serves the app shell when known React route %s misses the static asset server",
     async (path) => {
       const next = vi.fn(async () => new Response("asset not found", { status: 404 }));
@@ -29,7 +29,7 @@ describe("Pages catch-all SPA fallback", () => {
 
       const input = assetFetch.mock.calls[0]?.[0];
       const shellUrl = input instanceof Request ? input.url : String(input);
-      expect(new URL(shellUrl).pathname).toBe("/");
+      expect(new URL(shellUrl).pathname).toBe("/_shell.html");
     },
   );
 });
