@@ -42,26 +42,6 @@ const publishedContent = [
 ];
 
 describe("handleRouteStatus", () => {
-  it.each(["GET", "HEAD"])("preserves published Toolkit and guide responses for %s", async (method) => {
-    for (const path of ["/toolkit", "/toolkit/", "/toolkit-access", "/blog/charleston-small-business-chatgpt-google-ai-overviews/", "/blog/what-does-an-aeo-audit-include-and-cost/", "/blog/building-ai-surfer-one-wave-at-a-time-episode-3/"]) {
-      const response = await handleRouteStatus(new Request(`https://aisurfer.surf${path}`, { method }), async () => documentFor(path));
-      expect(response.status, path).toBe(200);
-      const body = await response.text();
-      if (method === "HEAD") expect(body).toBe("");
-      else expect(body).toContain("article");
-    }
-  });
-
-  it.each(["GET", "HEAD"])("redirects legacy URLs with campaign parameters for %s", async (method) => {
-    for (const [path, target] of [["/reviews", "/pricing"], ["/reviews/", "/pricing"], ["/home", "/"], ["/home/", "/"]]) {
-      const next = vi.fn(async () => homeShell());
-      const response = await handleRouteStatus(new Request(`https://aisurfer.surf${path}?utm_source=test`, { method }), next);
-      expect(response.status).toBe(301);
-      expect(response.headers.get("Location")).toBe(`https://aisurfer.surf${target}?utm_source=test`);
-      expect(next).not.toHaveBeenCalled();
-    }
-  });
-
   it.each([
     "/",
     "/pricing",

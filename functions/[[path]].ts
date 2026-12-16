@@ -28,5 +28,5 @@ export const onRequest = (context: PagesContext): Promise<Response> =>
     context.request,
     context.next,
     () => fetchSpaShell(context),
-    () => context.env.ASSETS.fetch(new Request(context.request, { method: "GET" })),
+    () => context.env.ASSETS.fetch(new Request(context.request.url, { method: "GET" })),
   );

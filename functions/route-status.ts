@@ -40,11 +40,7 @@ export async function handleRouteStatus(
     return Response.redirect(url.toString(), 301);
   }
 
-  // HEAD asset responses have no body to validate; inspect the corresponding
-  // GET document, then strip its body before returning the HEAD response.
-  const response = method === "HEAD" && fetchHeadDocument
-    ? await fetchHeadDocument()
-    : await next();
+  let response = await next();
   const finish = (result: Response) => {
     if (method !== "HEAD") return result;
     return new Response(null, {
@@ -56,6 +52,11 @@ export async function handleRouteStatus(
 
   if (isStaticAssetPath(pathname)) {
     return finish(response.status === 404 ? notFoundResponse() : response);
+  }
+
+  // A successful HEAD has no body. Read the static GET document before checking for a fallback shell.
+  if (method === "HEAD" && response.status === 200 && fetchHeadDocument) {
+    response = await fetchHeadDocument();
   }
 
   if (response.status === 200) {
