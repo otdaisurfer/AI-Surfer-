@@ -26,13 +26,14 @@ export async function handleRouteStatus(
   request: Request,
   next: Next,
   spaFallback?: SpaFallback,
+  fetchHeadDocument?: Next,
 ): Promise<Response> {
   const pathname = new URL(request.url).pathname;
   const method = request.method.toUpperCase();
   if (method !== "GET" && method !== "HEAD") return next();
   if (pathname === "/api" || pathname.startsWith("/api/")) return next();
 
-  const response = await next();
+  let response = await next();
   const finish = (result: Response) => {
     if (method !== "HEAD") return result;
     return new Response(null, {
@@ -44,6 +45,11 @@ export async function handleRouteStatus(
 
   if (isStaticAssetPath(pathname)) {
     return finish(response.status === 404 ? notFoundResponse() : response);
+  }
+
+  // A successful HEAD has no body. Read the static GET document before checking for a fallback shell.
+  if (method === "HEAD" && response.status === 200 && fetchHeadDocument) {
+    response = await fetchHeadDocument();
   }
 
   if (response.status === 200) {
