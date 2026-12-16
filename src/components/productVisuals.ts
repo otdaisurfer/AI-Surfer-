@@ -13,8 +13,8 @@ export const PRODUCT_VISUALS = [
   },
   {
     "slug": "aeo-geo-wave-audit",
-    "name": "AEO + GEO Wave Audit",
-    "description": "Discover your AI visibility gaps.",
+    "name": "AEO Wave Audit",
+    "description": "Discover gaps across AI answers and generative search.",
     "href": "/members/pricing"
   },
   {

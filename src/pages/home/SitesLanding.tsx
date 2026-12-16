@@ -2,6 +2,7 @@ import { campaignLinks, LanguagePicker, useLanguage } from "../../features/langu
 import { translate } from "../../features/languages/copy";
 import WaveHandlerVisual from "../../components/WaveHandlerVisual";
 import { FormEvent, useEffect, useState } from "react";
+import { homepageFaqs } from "./homepageFaq";
 import "./SitesLanding.css";
 
 const revenueFunnel = ["LAND", "CAPTURE", "AUDIT", "RESULTS", "SELL", "IMPLEMENT", "RETAIN"];
@@ -411,6 +412,25 @@ export default function SitesLanding() {
         <a className="button button-secondary" href="/pricing">
           See Implementation Options →
         </a>
+      </section>
+
+      <section className="homepage-faq" id="faq" aria-labelledby="homepage-faq-title">
+        <div className="section-heading">
+          <p className="eyebrow">COMMON QUESTIONS</p>
+          <h2 id="homepage-faq-title">Questions small businesses ask</h2>
+        </div>
+        <div className="homepage-faq-list">
+          {homepageFaqs.map((item) => (
+            <article key={item.question}>
+              <h3>{item.question}</h3>
+              <p>{item.answer}</p>
+            </article>
+          ))}
+        </div>
+        <p className="homepage-faq-links">
+          <a href="/wave-check">Start the free AI Wave Check</a>
+          <a href="/services#aeo-wave-audit">See the $97 AEO Wave Audit</a>
+        </p>
       </section>
 
       <section className="founder-journey" id="our-journey" aria-labelledby="founder-journey-title">

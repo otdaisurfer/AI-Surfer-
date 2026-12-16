@@ -96,12 +96,12 @@ test("the Journey feed updates article links without changing any existing item 
 });
 
 const visibleCopy = {
-  "/": ["Free AI Wave Check", "biggest AI opportunity", "Charleston"],
+  "/": ["Free AI Wave Check", "biggest AI opportunity", "Charleston", "What is AEO (Answer Engine Optimization)?"],
   "/services": ["Services & Payments", "AEO Wave Audit", "$17"],
-  "/pricing": ["Choose Your AI Wave", "$97", "$497", "$1,997", "$3,997"],
+  "/pricing": ["Choose Your AI Wave", "AEO Wave Audit", "$97", "$497", "$1,997", "$3,997"],
   "/wave-check": ["What type of business do you run?", "Free AI Wave Check"],
   "/products": ["AI Surfer Products", "$97"],
-  "/about": ["About AI Surfer", "Charleston", "South Carolina"],
+  "/about": ["About AI Surfer", "Charleston", "South Carolina", "not affiliated with the AISurf surf-forecast app"],
   "/contact": ["Get in Touch", "Charleston, South Carolina"],
   "/toolkit": ["AI Wave Check Toolkit", "$67"],
 };
@@ -124,6 +124,51 @@ for (const [pathname, phrases] of Object.entries(visibleCopy)) {
     dom.window.close();
   });
 }
+
+test("homepage FAQ text matches the FAQPage JSON-LD and the specific description", async () => {
+  const html = await load("index.html");
+  const dom = new JSDOM(html);
+  const { document } = dom.window;
+  const visible = [...document.querySelectorAll("#faq article")].map((article) => ({
+    question: article.querySelector("h3")?.textContent ?? "",
+    answer: article.querySelector("p")?.textContent ?? "",
+  }));
+  assert.ok(visible.length >= 4 && visible.length <= 5, `expected 4 or 5 FAQs, found ${visible.length}`);
+  const blocks = [...document.querySelectorAll('script[type="application/ld+json"]')].map((node) => JSON.parse(node.textContent));
+  const faq = blocks.find((data) => data["@type"] === "FAQPage");
+  assert.ok(faq, "homepage is missing FAQPage JSON-LD");
+  assert.deepEqual(faq.mainEntity.map((item) => ({ question: item.name, answer: item.acceptedAnswer.text })), visible);
+  for (const item of visible) {
+    const words = item.answer.trim().split(/\s+/).length;
+    assert.ok(words >= 40 && words <= 60, `${item.question} has ${words} words`);
+  }
+  const description = "Ocean Tide Drop AI SURFER helps Charleston, SC small businesses get found in ChatGPT and Google AI Overviews, starting with a $97 AEO Wave Audit.";
+  assert.equal(document.querySelector('meta[name="description"]')?.getAttribute("content"), description);
+  assert.equal(document.querySelector('meta[property="og:description"]')?.getAttribute("content"), description);
+  assert.equal(document.querySelector('meta[name="twitter:description"]')?.getAttribute("content"), description);
+  assert.match(document.querySelector("title")?.textContent ?? "", /Charleston/);
+  const organization = blocks.find((data) => Array.isArray(data["@type"]) && data["@type"].includes("ProfessionalService"));
+  assert.deepEqual(organization.sameAs, ["https://github.com/otdaisurfer/AI-Surfer-"]);
+  dom.window.close();
+});
+
+test("every sitemap URL has a lastmod date", async () => {
+  const sitemap = new JSDOM(await load("sitemap.xml"), { contentType: "text/xml" });
+  const urls = [...sitemap.window.document.querySelectorAll("url")];
+  assert.equal(urls.length, paths.length);
+  for (const url of urls) {
+    assert.match(url.querySelector("lastmod")?.textContent ?? "", /^\d{4}-\d{2}-\d{2}$/);
+  }
+  sitemap.window.close();
+});
+
+test("the $97 audit keeps one name on public pages and in llms.txt", async () => {
+  for (const file of ["index.html", "pricing.html", "about.html", "services.html", "llms.txt", "blog/what-does-an-aeo-audit-include-and-cost/index.html"]) {
+    const html = await load(file);
+    assert.match(html, /AEO Wave Audit/);
+    assert.doesNotMatch(html, /AEO \+ GEO/);
+  }
+});
 
 for (const [file, heading] of [["privacy.html", "Privacy Policy"], ["terms.html", "Terms of Service"]]) {
   test(`raw HTML for /${file.replace(".html", "")} includes ${heading}`, async () => {

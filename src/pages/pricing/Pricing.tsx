@@ -3,7 +3,7 @@ import WaveHandlerVisual from "../../components/WaveHandlerVisual";
 import { useEffect } from "react";
 import { MEMBERSHIP } from "../members/serviceOffers";
 
-const AEO_GEO_AUDIT_URL = "https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a";
+const AEO_WAVE_AUDIT_URL = "https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a";
 const WAVE_STARTER_URL = "https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b";
 const STRATEGY_CALL_URL = "https://calendly.com/oceantidedrop/ai-surfer-business-ai-consultation";
 const STRATEGY_EMAIL = "mailto:oceantidedropservice@gmail.com?subject=AI%20Surfer%20Strategy%20Call";
@@ -25,12 +25,12 @@ function trackFunnelEvent(detail: FunnelEvent) {
 
 const offers = [
   {
-    title: "AEO + GEO Wave Audit",
+    title: "AEO Wave Audit",
     price: "$97",
     priceValue: 97,
     text: "See how your business appears across AI answers, generative search, and traditional search—and get the clearest visibility fixes to make first.",
-    cta: "Get My AEO + GEO Audit",
-    href: AEO_GEO_AUDIT_URL,
+    cta: "Get My AEO Wave Audit",
+    href: AEO_WAVE_AUDIT_URL,
     kind: "checkout" as const,
     featured: true,
   },
@@ -90,7 +90,7 @@ export default function Pricing() {
           <p className="text-xs font-black uppercase tracking-[0.2em] text-cyan-300">Ocean Tide Drop AI SURFER</p>
           <h1 className="mt-3 text-5xl font-black md:text-6xl">Choose Your AI Wave 🌊</h1>
           <p className="mx-auto mt-5 max-w-3xl text-lg leading-8 text-slate-300">
-            Start with the $97 AEO + GEO Wave Audit to see where your business is missing from AI answers, then choose the implementation wave that fits the opportunity.
+            Start with the $97 AEO Wave Audit to see where your business is missing from AI answers, generative search, and traditional search, then choose the implementation wave that fits the opportunity.
           </p>
         </div>
 
