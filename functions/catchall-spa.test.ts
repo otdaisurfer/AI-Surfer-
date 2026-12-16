@@ -6,7 +6,7 @@ function request(path: string) {
 }
 
 describe("Pages catch-all SPA fallback", () => {
-  it.each(["/wave-audit", "/audit/checkout", "/toolkit", "/toolkit-access"])(
+  it.each(["/wave-audit", "/audit/checkout", "/toolkit", "/toolkit-access", "/toolkit-download"])(
     "serves the app shell when known React route %s misses the static asset server",
     async (path) => {
       const next = vi.fn(async () => new Response("asset not found", { status: 404 }));

@@ -45,11 +45,13 @@ for (const path of paths) {
 }
 
 test("the post-purchase toolkit page stays out of search results", async () => {
-  const html = await load("toolkit-access.html");
-  assert.match(html, /<meta name="robots" content="noindex, nofollow"\s*\/>/);
   const sitemap = new JSDOM(await load("sitemap.xml"), { contentType: "text/xml" });
   const urls = [...sitemap.window.document.querySelectorAll("loc")].map((el) => el.textContent);
-  assert.equal(urls.includes(`${site}/toolkit-access`), false);
+  for (const slug of ["toolkit-access", "toolkit-download"]) {
+    const html = await load(`${slug}.html`);
+    assert.match(html, /<meta name="robots" content="noindex, nofollow"\s*\/>/);
+    assert.equal(urls.includes(`${site}/${slug}`), false);
+  }
   sitemap.window.close();
 });
 

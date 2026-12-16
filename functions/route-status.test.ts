@@ -52,6 +52,7 @@ describe("handleRouteStatus", () => {
     "/wave-audit",
     "/toolkit",
     "/toolkit-access",
+    "/toolkit-download",
     "/audit/success?session_id=test",
     "/audit/intake?session_id=test",
     "/audit/report/test-order",
@@ -67,6 +68,7 @@ describe("handleRouteStatus", () => {
     "/wave-audit",
     "/toolkit",
     "/toolkit-access",
+    "/toolkit-download",
     "/privacy",
     "/terms",
     "/audit/success?session_id=test",
@@ -198,10 +200,13 @@ describe("handleRouteStatus", () => {
     expect(await missingResponse.text()).not.toContain('rel="canonical"');
   });
 
-  it("does not replace a missing toolkit download with the app shell", async () => {
+  it.each([
+    "/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf",
+    "/downloads/AI-Wave-Check-Toolkit.pdf",
+  ])("does not replace a missing toolkit download %s with the app shell", async (path) => {
     const fallback = vi.fn(async () => new Response("app shell"));
     const response = await handleRouteStatus(
-      request("/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf"),
+      request(path),
       async () => new Response("missing", { status: 404 }),
       fallback,
     );
