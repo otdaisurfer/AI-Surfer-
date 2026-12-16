@@ -3,23 +3,11 @@ function PremiumSubscriptionLock() {
   return (
     <div className="p-8 rounded-xl border border-slate-800 bg-[#111625] text-center max-w-2xl mx-auto shadow-2xl">
       <div className="text-3xl mb-3">🌊</div>
-      <h3 className="text-2xl font-bold mb-2 text-white">Unlock Full AI Surfer Access</h3>
-      <p className="text-slate-400 mb-6 max-w-md mx-auto text-sm leading-relaxed">
-        Ready to paddle out into deep water? Gain full access to the interactive canvas, advanced generation modules, and real-time automation streams.
+      <h3 className="text-2xl font-bold mb-2 text-white">Member workspace access</h3>
+      <p className="text-slate-400 mb-6 text-sm leading-relaxed">
+        Workspace access depends on your assigned tier. Contact AI SURFER if you need help with existing access.
       </p>
-      
-      <div className="p-5 rounded-lg bg-[#0A0E1A] border border-[#00F5FF]/20 shadow-[0_0_15px_rgba(0,245,255,0.02)] max-w-sm mx-auto mb-6">
-        <h4 className="font-bold text-white text-base mb-1">Premium Membership</h4>
-        <div className="flex items-baseline justify-center gap-1 text-white">
-          <span className="text-3xl font-black text-[#00F5FF]">$17</span>
-          <span className="text-xs text-slate-500 font-medium">/ month</span>
-        </div>
-        <p className="text-xs text-slate-400 mt-2">Cancel anytime • Includes all active dashboard tools</p>
-      </div>
-
-      <button className="w-full max-w-sm bg-[#00F5FF] hover:bg-cyan-400 text-[#0A0E1A] font-bold py-3 px-6 rounded-lg transition shadow-[0_0_15px_rgba(0,245,255,0.2)]">
-        Subscribe for $17/mo
-      </button>
+      <a href="/services" className="font-bold text-cyan-300">View current services &amp; optional support</a>
     </div>
   );
 }
@@ -33,7 +21,7 @@ function MainView({ view }) {
           <h2 className="text-2xl font-extrabold tracking-wide text-white">AI Tools Suite</h2>
         </div>
         
-        {/* FeatureGate now falls back directly to the clean monthly subscription lock */}
+        {/* FeatureGate now falls back directly to the existing access information */}
         <FeatureGate fallback={<PremiumSubscriptionLock />}>
           <ToolsGrid />
         </FeatureGate>

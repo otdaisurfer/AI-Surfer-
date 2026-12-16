@@ -96,7 +96,7 @@ test("the Journey feed updates article links without changing any existing item 
 
 const visibleCopy = {
   "/": ["Free AI Wave Check", "biggest AI opportunity", "Charleston"],
-  "/services": ["Services & Payments", "AEO Wave Audit", "$17"],
+  "/services": ["Services & Payments", "AEO Wave Audit", "$197"],
   "/pricing": ["Choose Your AI Wave", "$97", "$497", "$1,997", "$3,997"],
   "/wave-check": ["What type of business do you run?", "Free AI Wave Check"],
   "/products": ["AI Surfer Products", "$97"],
@@ -143,6 +143,6 @@ test("pricing initial HTML includes the public audit offer and unchanged Stripe 
   assert.match(root.textContent, /Start with the \$97 AEO \+ GEO Wave Audit/);
   assert.ok(root.querySelector('a[href="https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a"]'));
   assert.ok(root.querySelector('a[href="https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b"]'));
-  assert.ok(root.querySelector('a[href="https://buy.stripe.com/cNi00j5BFcFAcDg7RR4gg03"]'));
+  assert.equal(root.querySelector('a[href="https://buy.stripe.com/cNi00j5BFcFAcDg7RR4gg03"]'), null);
   dom.window.close();
 });

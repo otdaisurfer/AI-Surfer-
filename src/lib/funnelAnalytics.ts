@@ -1,9 +1,8 @@
-import { MEMBERSHIP, SERVICE_OFFERS } from "../pages/members/serviceOffers";
+import { SERVICE_OFFERS } from "../pages/members/serviceOffers";
 
 import { sendGaEvent } from "./ga4";
 
 const items = [
-  MEMBERSHIP,
   ...SERVICE_OFFERS.flatMap(offer => [
     offer,
     { ...offer.support, name: offer.name + " monthly support" },

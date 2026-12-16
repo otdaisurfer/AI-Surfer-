@@ -22,7 +22,7 @@ async function renderMembersRoute(element: ReactNode) {
 }
 
 describe("members route", () => {
-  it("opens pricing with distinct membership, service, and optional support checkouts", async () => {
+  it("opens pricing with service and optional support checkouts without the retired membership", async () => {
     const html = await renderMembersRoute(
       <MemoryRouter initialEntries={["/members/pricing"]}><RouterApp /></MemoryRouter>,
     );
@@ -30,12 +30,11 @@ describe("members route", () => {
     container.innerHTML = html;
     const links = [...container.querySelectorAll<HTMLAnchorElement>('a[href^="https://buy.stripe.com/"]')];
     expect(container.textContent).toContain("Members Pricing & Payments");
-    expect(container.textContent).toContain("$17");
-    expect(container.textContent).toContain("they do not change your workspace tier");
+    expect(container.textContent).not.toContain("$17");
     expect(container.textContent).toContain("renews monthly until cancelled");
-    expect(links).toHaveLength(25);
-    expect(new Set(links.map((link) => link.href)).size).toBe(25);
-    expect(links.find((link) => link.textContent?.includes("Join AI SURFER"))?.href).toBe("https://buy.stripe.com/cNi00j5BFcFAcDg7RR4gg03");
+    expect(links).toHaveLength(24);
+    expect(new Set(links.map((link) => link.href)).size).toBe(24);
+    expect(links.some((link) => link.href === "https://buy.stripe.com/cNi00j5BFcFAcDg7RR4gg03")).toBe(false);
     expect(links.filter((link) => link.textContent?.startsWith("Subscribe to"))).toHaveLength(12);
     expect(container.textContent).toContain("Free AI Wave Check — $0");
   });
