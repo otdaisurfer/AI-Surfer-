@@ -19,6 +19,7 @@ export default function PageWrapper({
 }) {
   const { user, loading, loginWithGoogle, logout } = useAuth();
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [navOpen, setNavOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const location = useLocation();
@@ -63,6 +64,10 @@ export default function PageWrapper({
     }
   }, [isSearchOpen]);
 
+  useEffect(() => {
+    setNavOpen(false);
+  }, [location.pathname]);
+
   const isActive = (path: string) => {
     if (path === "/" && location.pathname !== "/") return false;
     return location.pathname.startsWith(path);
@@ -81,10 +86,20 @@ export default function PageWrapper({
   ];
 
   return (
-    <div className="min-h-screen bg-transparent text-white flex flex-col relative overflow-x-hidden">
+    <div className="min-h-screen bg-[#060c18] text-white flex flex-col relative overflow-x-hidden">
       <SparklesOverlay />
-      {/* SIDEBAR (Always on side) */}
-      <aside className="flex flex-col w-64 lg:w-72 fixed top-0 left-0 bottom-0 bg-black/95 border-r border-white/10 backdrop-blur-2xl z-50 p-4 lg:p-6 justify-between select-none overflow-y-auto">
+      <button
+        type="button"
+        className="lg:hidden fixed top-3 right-3 z-[60] rounded-full border border-cyan-200/40 bg-[#060c18] px-4 py-2 text-xs font-black uppercase tracking-widest text-white"
+        aria-expanded={navOpen}
+        onClick={() => setNavOpen((open) => !open)}
+      >
+        {navOpen ? "Close" : "Menu"}
+      </button>
+      {navOpen && (
+        <button type="button" className="lg:hidden fixed inset-0 z-40 bg-black/70" aria-label="Close menu" onClick={() => setNavOpen(false)} />
+      )}
+      <aside className={`${navOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0 flex flex-col w-64 lg:w-72 fixed top-0 left-0 bottom-0 bg-[#060c18] border-r border-white/10 z-50 p-4 lg:p-6 justify-between select-none overflow-y-auto transition-transform`}>
         
         {/* TOP CLUSTER: Logo & Status */}
         <div className="flex flex-col gap-6">
@@ -98,16 +113,13 @@ export default function PageWrapper({
           </Link>
 
           {/* Status Indicator */}
-          <div className="flex items-center gap-2 px-3 py-1.5 bg-emerald-950/30 border border-emerald-500/20 rounded-full" title="System Matrix Online">
-            <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
-            <span className="text-[9px] font-black uppercase tracking-widest text-emerald-400">All Systems Nominal</span>
-          </div>
+          <p className="px-3 text-xs font-semibold text-cyan-100">Charleston, SC</p>
 
           {/* Search Button Stacked */}
           <button onClick={() => setIsSearchOpen(true)} className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-zinc-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer" title="Search (Cmd+K)">
             <div className="flex items-center gap-3">
               <Search className="w-3.5 h-3.5" />
-              <span className="text-[10px] font-bold uppercase tracking-widest">Search Matrix</span>
+              <span className="text-[10px] font-bold uppercase tracking-widest">Search</span>
             </div>
             <kbd className="flex items-center gap-1 font-mono text-[9px] bg-black/50 px-1.5 py-0.5 rounded opacity-70">
               <Command className="w-2.5 h-2.5" />K
@@ -252,7 +264,7 @@ export default function PageWrapper({
       </AnimatePresence>
 
       {/* CONTENT */}
-      <main className="flex-1 pt-12 pb-20 relative flex flex-col items-center fade-in pl-64 lg:pl-72 w-full">
+      <main className="flex-1 pt-16 pb-28 lg:pt-12 lg:pb-20 relative flex flex-col items-center fade-in lg:pl-72 w-full bg-[#060c18]">
         <div className={`relative ${maxWidth} mx-auto px-6 z-10 w-full`}>
           {showLargeLogo && (
             <div className="flex flex-col items-center mb-16 select-none text-center animate-in fade-in slide-in-from-top-4 duration-1000">
@@ -260,7 +272,7 @@ export default function PageWrapper({
                 <img 
                   src="/images/brand/ai-surfer-round.webp"
                   alt="OceanTideDrop AI Surfer" 
-                  className="w-64 h-64 sm:w-80 sm:h-80 md:w-96 md:h-96 object-contain rounded-2xl drop-shadow-[0_0_30px_rgba(34,211,238,0.25)] hover:drop-shadow-[0_0_50px_rgba(34,211,238,0.55)] transition-all duration-500 hover:scale-[1.03]"
+                  className="w-20 h-20 object-contain rounded-2xl"
                   referrerPolicy="no-referrer"
                 />
               </div>
@@ -277,7 +289,7 @@ export default function PageWrapper({
       </main>
 
       {/* FOOTER */}
-      <footer className="relative pt-32 pb-20 text-center text-cyan-200/90 text-sm z-10 shrink-0 mt-auto bg-black pl-64 lg:pl-72 w-full">
+      <footer className="relative pt-32 pb-20 text-center text-cyan-200/90 text-sm z-10 shrink-0 mt-auto bg-[#060c18] lg:pl-72 w-full">
         {/* WAVE DIVIDER */}
         <div className="absolute top-0 left-0 w-full overflow-hidden leading-none transform -translate-y-full">
             <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none" className="w-[calc(100%+1.3px)] h-[50px] relative block">
@@ -318,6 +330,8 @@ export default function PageWrapper({
               <ul className="flex flex-col gap-4 text-xs font-bold text-white/90">
                  <li className="flex items-center gap-2"><MapPin className="w-3 h-3 text-cyan-400" /> Charleston, SC 29414</li>
                  <li><a href="mailto:oceantidedropservice@gmail.com" className="hover:text-white transition-colors">oceantidedropservice@gmail.com</a></li>
+                 <li><a href="tel:8438704590" className="hover:text-white transition-colors">Call/Text (843) 870-4590</a></li>
+                 <li><Link to="/contact" className="hover:text-white transition-colors">Contact</Link></li>
                  <li className="pt-4"><Link to="/contact" className="inline-block px-6 py-3 bg-cyan-500/10 border border-cyan-400 text-cyan-400 font-black uppercase text-[10px] tracking-widest hover:bg-cyan-400 hover:text-black transition-all">Start Your Project</Link></li>
                  <li className="pt-4 mt-4 border-t border-white/5 flex flex-col gap-2">
                     <Link to="/services" className="hover:text-white transition-colors">Services & Support</Link>

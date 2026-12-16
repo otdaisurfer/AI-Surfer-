@@ -23,9 +23,18 @@ function fetchSpaShell(context: PagesContext): Promise<Response> {
   return context.env.ASSETS.fetch(new Request(shellUrl.toString(), { method: "GET" }));
 }
 
-export const onRequest = (context: PagesContext): Promise<Response> =>
-  handleRouteStatus(
+export const onRequest = (context: PagesContext): Promise<Response> => {
+  const method = context.request.method.toUpperCase();
+  const next = (incoming?: Request) => {
+    if (method === "HEAD" && incoming?.method === "GET") {
+      return context.env.ASSETS.fetch(incoming);
+    }
+    return context.next();
+  };
+
+  return handleRouteStatus(
     context.request,
-    context.next,
+    next,
     () => fetchSpaShell(context),
   );
+};

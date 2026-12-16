@@ -6,7 +6,7 @@ import {
 } from "./app-routes";
 import { notFoundResponse } from "./not-found-page";
 
-type Next = () => Promise<Response>;
+type Next = (request?: Request) => Promise<Response>;
 type SpaFallback = () => Promise<Response>;
 
 function isServedDocument(html: string): boolean {
@@ -31,6 +31,20 @@ export async function handleRouteStatus(
   const method = request.method.toUpperCase();
   if (method !== "GET" && method !== "HEAD") return next();
   if (pathname === "/api" || pathname.startsWith("/api/")) return next();
+
+  // Cloudflare Pages serves HEAD with an empty body. Classify that request with
+  // the same GET document so /blog and /episodes do not become 404s.
+  if (method === "HEAD") {
+    const getRequest = new Request(request.url, { method: "GET", headers: request.headers });
+    const probed = await handleRouteStatus(getRequest, () => next(getRequest), spaFallback);
+    const headers = new Headers(probed.headers);
+    headers.delete("content-length");
+    return new Response(null, {
+      status: probed.status,
+      statusText: probed.statusText,
+      headers,
+    });
+  }
 
   const response = await next();
   const finish = (result: Response) => {

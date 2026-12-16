@@ -9,8 +9,8 @@ export const publicPages = {
   products: ["AI SURFER Products", "Explore AI SURFER tools and resources for small businesses."],
   "wave-check": [
     "Free AI Wave Check",
-    "Run a free 5-question AI Wave Check to spot AEO and AI visibility gaps, uncover missed leads, and see where practical AI can grow your small business.",
-    "Free AI Wave Check: AEO & AI Visibility Audit | AI Surfer",
+    "Free 5-question AI Wave Check for small businesses. Get your AI opportunity score, your biggest visibility or follow-up gap, and a clear first step in about 2 minutes.",
+    "Free AI Wave Check: 5-Question AEO & AI Visibility Checker | AI SURFER",
   ],
   about: ["About AI SURFER", "Meet Ocean Tide Drop AI SURFER and learn how we help small businesses put AI to work."],
   contact: ["Contact AI SURFER", "Contact Ocean Tide Drop AI SURFER about AI, search visibility and workflows for your small business."],
@@ -35,6 +35,8 @@ const markers = {
   shareTitle: /(<meta property="og:title" content=")[^"]+(")/,
   description: /(<meta name="description" content=")[^"]+(")/,
   shareDescription: /(<meta property="og:description" content=")[^"]+(")/,
+  twitterTitle: /(<meta name="twitter:title" content=")[^"]+(")/,
+  twitterDescription: /(<meta name="twitter:description" content=")[^"]+(")/,
 };
 
 const viewport = '<meta name="viewport" content="width=device-width, initial-scale=1.0" />';
@@ -54,6 +56,7 @@ export function applyPageHead(html, slug, label, description, robots, fullTitle)
   description = escapeAttr(description);
   for (const [key, value] of Object.entries({
     canonical: url, shareUrl: url, title, shareTitle: title, description, shareDescription: description,
+    twitterTitle: title, twitterDescription: description,
   })) {
     const marker = markers[key];
     if (!marker.test(html)) throw new Error(`Cannot generate /${slug}: missing ${key} in built index.html`);

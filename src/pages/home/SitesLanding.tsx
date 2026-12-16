@@ -1,8 +1,14 @@
 import { campaignLinks, LanguagePicker, useLanguage } from "../../features/languages/Language";
 import { translate } from "../../features/languages/copy";
 import WaveHandlerVisual from "../../components/WaveHandlerVisual";
+import { PUBLIC_LEAD_FALLBACK, submitPublicLead } from "../../features/contact/submitPublicLead";
+import { formatLeadLeakSummary, readLeadLeak } from "../../features/lead-leak/readLeadLeak";
+import { sendGaEvent } from "../../lib/ga4";
 import { FormEvent, useEffect, useState } from "react";
 import "./SitesLanding.css";
+
+const STRATEGY_CALL_URL = "https://calendly.com/oceantidedrop/ai-surfer-business-ai-consultation";
+const LEAD_LEAK_REVIEW_URL = "https://buy.stripe.com/cNi4gz1lp9to46K2xx4gg0c";
 
 const revenueFunnel = ["LAND", "CAPTURE", "AUDIT", "RESULTS", "SELL", "IMPLEMENT", "RETAIN"];
 
@@ -63,6 +69,10 @@ export default function SitesLanding() {
     followUps: "",
     conversion: "",
   });
+  const [leadLeakEmail, setLeadLeakEmail] = useState("");
+  const [leadLeakConsent, setLeadLeakConsent] = useState(false);
+  const [leadLeakEmailState, setLeadLeakEmailState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const leadLeakRead = leadLeakComplete ? readLeadLeak(leadLeakAnswers) : null;
 
   const updateLeadLeakAnswer = (field: keyof typeof leadLeakAnswers, value: string) => {
     setLeadLeakAnswers((current) => ({ ...current, [field]: value }));
@@ -74,9 +84,42 @@ export default function SitesLanding() {
     setLeadLeakComplete(true);
   };
 
+  const sendLeadLeakSummary = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!leadLeakRead || !leadLeakConsent || leadLeakEmailState === "sending") return;
+    setLeadLeakEmailState("sending");
+    const saved = await submitPublicLead({
+      name: "Lead Leak summary",
+      email: leadLeakEmail,
+      business: leadLeakAnswers.owner.trim() || "Small business",
+      message: formatLeadLeakSummary(leadLeakAnswers, leadLeakRead),
+      source: "lead-leak-finder",
+    });
+    if (saved.ok) {
+      sendGaEvent("generate_lead", { lead_source: "lead-leak-finder" });
+      setLeadLeakEmailState("sent");
+    } else {
+      setLeadLeakEmailState("error");
+    }
+  };
+
   return (
     <main className="sites-landing">
-      <div style={{padding:"8px 12px", textAlign:"right"}}><LanguagePicker {...locale} /></div>
+      <header className="landing-header">
+        <a className="landing-logo-link" href="#top" aria-label="Ocean Tide Drop AI SURFER home">
+          <img
+            className="landing-logo"
+            src="/images/brand/ai-surfer-christmas.svg"
+            width={720}
+            height={720}
+            alt=""
+            aria-hidden="true"
+            data-homepage-logo="true"
+            decoding="async"
+          />
+        </a>
+        <LanguagePicker {...locale} />
+      </header>
       <style>{`
         @keyframes landingWaveFloat {
           0%, 100% { transform: translateY(0); }
@@ -110,18 +153,47 @@ export default function SitesLanding() {
       </div>
       )}
 
-      <a className="landing-logo-link" href="#top" aria-label="Ocean Tide Drop AI SURFER home">
-        <img
-          className="landing-logo"
-          src="/images/brand/ai-surfer-christmas.svg"
-          width={720}
-          height={720}
-          alt=""
-          aria-hidden="true"
-          data-homepage-logo="true"
-          decoding="async"
-        />
-      </a>
+      <nav className="nav-shell" aria-label="Main navigation">
+        <div className="nav-links" lang={language}>
+          <a href={campaignLinks[language].episodes}>{t("Episodes")}</a>
+          <a href="#wave-check-steps">{t("How It Works")}</a>
+          <a href="/pricing">{t("Pricing")}</a>
+          <a href="/blog/">{t("Blog")}</a>
+          <a href="/contact">{t("Contact")}</a>
+          <a href="tel:8438704590">{t("Call/Text (843) 870-4590")}</a>
+          <a className="nav-button" href={campaignLinks[language].wave} data-funnel-cta="nav-wave-check">{t("Free Wave Check")}</a>
+        </div>
+      </nav>
+
+      <section className="wave-check-hero" id="top">
+        <div className="wave-check-hero-glow wave-check-hero-glow-one" />
+        <div className="wave-check-hero-glow wave-check-hero-glow-two" />
+        <div className="wave-check-hero-inner">
+          <p className="eyebrow">{t("Free AI Wave Check")}</p>
+          <h1 lang={language}>{t("Stop losing customers to slow follow-up and missed AI searches.")}</h1>
+          <p className="wave-check-hero-lead" lang={language}>{t("Free 5-question AI Wave Check for small businesses. See where leads slip away and the one fix to make first. Takes about 2 minutes.")}</p>
+          <div className="hero-actions">
+            <a
+              className="button button-primary wave-check-hero-cta"
+              href={campaignLinks[language].wave}
+              data-funnel-cta="hero-wave-check"
+            >
+              {t("Get My Free AI Wave Check →")}
+            </a>
+            <a
+              className="button button-secondary"
+              href={STRATEGY_CALL_URL}
+              data-funnel-cta="strategy-call"
+              onClick={() => sendGaEvent("strategy_call_click", { offer_name: "Free 15-minute call", link_url: STRATEGY_CALL_URL })}
+            >
+              {t("Book a Free 15-Minute Call")}
+            </a>
+          </div>
+          <p className="wave-check-hero-footnote">{t("No credit card. Results on screen right away.")}</p>
+          <p className="trust-line">{t("Charleston, SC · Call or text (843) 870-4590")}</p>
+          <p className="founder-note">{t("Shannon, based in Charleston, SC, is building AI SURFER to give small businesses a practical first step with AI.")}</p>
+        </div>
+      </section>
 
       <div className="homepage-top-artwork">
           <a
@@ -145,49 +217,7 @@ export default function SitesLanding() {
           </a>
       </div>
 
-      <nav className="nav-shell" aria-label="Main navigation">
-        <div className="nav-links" lang={language}>
-          <a href={campaignLinks[language].episodes}>{t("Episodes")}</a>
-          <a href="#product-wave">{t("Products")}</a>
-          <a href="/pricing#packages">{t("Packages")}</a>
-          {language === "en" ? <a href="/wave-check">Free Wave Check</a> : <a href={campaignLinks[language].wave}>{t("Free AI Wave Check")}</a>}
-          <a href="/toolkit">Toolkit</a>
-          <a href="#lead-leak-finder">Lead Leak Finder</a>
-          <a href="/blog/">{t("Our Journey")}</a>
-          <a className="nav-button" href="/members">{t("Members")}</a>
-        </div>
-      </nav>
-
-      <section className="wave-check-hero" id="top">
-        <div className="wave-check-hero-glow wave-check-hero-glow-one" />
-        <div className="wave-check-hero-glow wave-check-hero-glow-two" />
-        <div className="wave-check-hero-inner">
-          <p className="eyebrow">{language === "en" ? "START HERE: FREE AI WAVE CHECK" : t("Free AI Wave Check")}</p>
-          <h1 lang={language}>{language === "en" ? <>Find your business&apos;s<span> biggest AI opportunity.</span></> : t("Find your biggest AI opportunity.")}</h1>
-          <p className="wave-check-hero-lead" lang={language}>{t("Holiday questions piling up? Answer five quick questions to find where AI could help your business this Christmas.")}</p>
-          <div className="hero-actions">
-            <a
-              className="button button-primary wave-check-hero-cta"
-              href={campaignLinks[language].wave}
-              data-funnel-cta="hero-wave-check"
-            >
-              {language === "en" ? "Start My Free AI Wave Check™" : t("Take the Free AI Wave Check")}
-            </a>
-          </div>
-          <a
-            className="wave-check-secondary-link"
-            href="#lead-leak-finder"
-            data-funnel-cta="hero-lead-leak"
-          >
-            Already know follow-up is the problem? Try the Lead Leak Finder →
-          </a>
-          <p className="wave-check-hero-footnote">
-            Free to start. Clear next step. No giant AI project required.
-          </p>
-        </div>
-      </section>
-
-      <section className="wave-check-steps" aria-labelledby="wave-check-steps-title">
+      <section className="wave-check-steps" id="wave-check-steps" aria-labelledby="wave-check-steps-title">
         <div className="section-heading">
           <p className="eyebrow">START WITH THE RIGHT WAVE</p>
           <h2 id="wave-check-steps-title">How the Wave Check works</h2>
@@ -249,18 +279,20 @@ export default function SitesLanding() {
                 Open My Lead Leak Finder →
               </button>
             )}
+            {!leadLeakComplete && (
             <div>
               <p className="lead-leak-description">
                 Want a hands-on review? Get written findings and a 30-minute video consultation for a one-time $197.
               </p>
               <a
                 className="button button-secondary lead-leak-cta"
-                href="https://buy.stripe.com/cNi4gz1lp9to46K2xx4gg0c"
+                href={LEAD_LEAK_REVIEW_URL}
                 data-funnel-cta="lead-leak-paid-review"
               >
                 Get My $197 Lead Leak Review →
               </a>
             </div>
+            )}
           </div>
         </div>
 
@@ -306,17 +338,36 @@ export default function SitesLanding() {
           </form>
         )}
 
-        {leadLeakComplete && (
+        {leadLeakComplete && leadLeakRead && (
           <div className="lead-leak-result" role="status">
             <span aria-hidden="true">🌊</span>
             <div>
-              <h3>Your Lead Leak Finder has started.</h3>
-              <p>
-                Your answers are saved for this visit. Continue to the free AI Wave Check to connect
-                your response time, follow-up ownership, and conversion goal to the clearest automation opportunity.
-              </p>
+              <h3>{leadLeakRead.headline}</h3>
+              <p>{leadLeakRead.summary}</p>
+              <ul>
+                {leadLeakRead.suggestions.map((suggestion) => <li key={suggestion}>{suggestion}</li>)}
+              </ul>
             </div>
-            <a className="button button-primary" href={campaignLinks[language].wave}>Continue to My AI Wave Check →</a>
+            <a className="button button-primary" href={campaignLinks[language].wave} data-funnel-cta="lead-leak-full-wave-check">Get My Free Full Wave Check →</a>
+            <a className="button button-secondary" href={LEAD_LEAK_REVIEW_URL} data-funnel-cta="lead-leak-paid-review">Get My $197 Lead Leak Review →</a>
+            {leadLeakEmailState === "sent" ? (
+              <p>Your Lead Leak summary is on its way.</p>
+            ) : (
+              <form className="lead-leak-email" onSubmit={sendLeadLeakSummary}>
+                <label>
+                  Email me my Lead Leak summary
+                  <input type="email" required autoComplete="email" value={leadLeakEmail} onChange={(event) => setLeadLeakEmail(event.target.value)} placeholder="you@yourbusiness.com" />
+                </label>
+                <label className="lead-leak-consent">
+                  <input type="checkbox" checked={leadLeakConsent} onChange={(event) => setLeadLeakConsent(event.target.checked)} />
+                  <span>I agree to let Ocean Tide Drop AI SURFER email me this summary.</span>
+                </label>
+                <button className="button button-secondary" type="submit" disabled={leadLeakEmailState === "sending" || !leadLeakConsent}>
+                  {leadLeakEmailState === "sending" ? "Sending…" : "Email me my Lead Leak summary"}
+                </button>
+                {leadLeakEmailState === "error" && <p role="alert">{PUBLIC_LEAD_FALLBACK}</p>}
+              </form>
+            )}
           </div>
         )}
 
@@ -472,9 +523,10 @@ export default function SitesLanding() {
           <a href={campaignLinks[language].wave}>{t("Free AI Wave Check")}</a>
           <a href="/toolkit">AI Wave Check Toolkit</a>
           <a href="/pricing">Pricing</a>
-          <a href="/blog/">{t("Our Journey")}</a>
-          <a href="/members">{t("Members")}</a>
-          <a href="tel:8438704590">Call/Text (843) 870-4590</a>
+          <a href="/blog/">{t("Blog")}</a>
+          <a href="/contact">{t("Contact")}</a>
+          <a href="/members" data-funnel-cta="members">{t("Members")}</a>
+          <a href="tel:8438704590">{t("Call/Text (843) 870-4590")}</a>
         </div>
         <p>© 2026 Ocean Tide Drop AI SURFER. Built for the next wave.</p>
       </footer>

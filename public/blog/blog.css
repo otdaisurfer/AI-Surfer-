@@ -33,6 +33,24 @@
   background: #061522;
 }
 
+.wave-cta {
+  margin: 28px 0;
+  padding: clamp(18px, 4vw, 28px);
+  border: 1px solid #8debf1;
+  border-radius: 20px;
+  background: #0c3144;
+}
+.wave-cta p { margin: 0 0 14px; color: #f4fbff; font-size: 1.05rem; }
+.wave-cta-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+.wave-cta .button-secondary {
+  background: transparent;
+  color: #8debf1;
+  border: 2px solid #8debf1;
+}
+@media (max-width: 640px) {
+  .wave-cta .button, .wave-cta .button-secondary { display: block; text-align: center; }
+}
+
 @media (max-width: 640px) {
   .journey-feature {
     grid-template-columns: minmax(0, 1fr);

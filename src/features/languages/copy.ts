@@ -401,6 +401,102 @@ const copy: Record<string, Record<Exclude<Language,"en">,string>> = {
     "fr": "Plusieurs domaines pourraient en bénéficier",
     "pt-BR": "Várias áreas podem se beneficiar de uma vez",
     "de": "Mehrere Bereiche könnten gleichzeitig profitieren"
+  },
+  "Stop losing customers to slow follow-up and missed AI searches.": {
+    "es": "Deja de perder clientes por un seguimiento lento y por búsquedas de IA que no te encuentran.",
+    "fr": "Arrêtez de perdre des clients à cause d’un suivi trop lent et de recherches IA qui vous manquent.",
+    "pt-BR": "Pare de perder clientes por um retorno lento e por buscas de IA que não encontram você.",
+    "de": "Verliere keine Kunden mehr durch langsame Nachfassaktionen und verpasste KI-Suchen."
+  },
+  "Free 5-question AI Wave Check for small businesses. See where leads slip away and the one fix to make first. Takes about 2 minutes.": {
+    "es": "AI Wave Check gratuito de 5 preguntas para pequeños negocios. Mira por dónde se escapan los clientes y qué arreglar primero. Unos 2 minutos.",
+    "fr": "Bilan IA gratuit en 5 questions pour les petites entreprises. Voyez où les prospects s’échappent et le premier correctif à faire. Environ 2 minutes.",
+    "pt-BR": "AI Wave Check grátis de 5 perguntas para pequenos negócios. Veja por onde os contatos escapam e o primeiro ajuste a fazer. Cerca de 2 minutos.",
+    "de": "Kostenloser AI Wave Check mit 5 Fragen für kleine Unternehmen. Sieh, wo Anfragen verloren gehen, und den ersten Schritt. Etwa 2 Minuten."
+  },
+  "Get My Free AI Wave Check →": {
+    "es": "Quiero mi AI Wave Check gratis →",
+    "fr": "Recevoir mon bilan IA gratuit →",
+    "pt-BR": "Quero meu AI Wave Check grátis →",
+    "de": "Meinen kostenlosen AI Wave Check starten →"
+  },
+  "Book a Free 15-Minute Call": {
+    "es": "Reservar una llamada gratis de 15 minutos",
+    "fr": "Réserver un appel gratuit de 15 minutes",
+    "pt-BR": "Agendar uma ligação grátis de 15 minutos",
+    "de": "Kostenloses 15-Minuten-Gespräch buchen"
+  },
+  "No credit card. Results on screen right away.": {
+    "es": "Sin tarjeta. Los resultados aparecen enseguida.",
+    "fr": "Sans carte bancaire. Les résultats s’affichent tout de suite.",
+    "pt-BR": "Sem cartão. Os resultados aparecem na hora.",
+    "de": "Keine Kreditkarte. Das Ergebnis siehst du sofort."
+  },
+  "How It Works": {
+    "es": "Cómo funciona",
+    "fr": "Comment ça marche",
+    "pt-BR": "Como funciona",
+    "de": "So funktioniert’s"
+  },
+  "Pricing": {
+    "es": "Precios",
+    "fr": "Tarifs",
+    "pt-BR": "Preços",
+    "de": "Preise"
+  },
+  "Blog": {
+    "es": "Blog",
+    "fr": "Blog",
+    "pt-BR": "Blog",
+    "de": "Blog"
+  },
+  "Contact": {
+    "es": "Contacto",
+    "fr": "Contact",
+    "pt-BR": "Contato",
+    "de": "Kontakt"
+  },
+  "Free Wave Check": {
+    "es": "Wave Check gratis",
+    "fr": "Bilan gratuit",
+    "pt-BR": "Wave Check grátis",
+    "de": "Kostenloser Wave Check"
+  },
+  "Call/Text (843) 870-4590": {
+    "es": "Llama o escribe al (843) 870-4590",
+    "fr": "Appelez ou textez le (843) 870-4590",
+    "pt-BR": "Ligue ou envie mensagem: (843) 870-4590",
+    "de": "Anrufen oder schreiben: (843) 870-4590"
+  },
+  "Charleston, SC · Call or text (843) 870-4590": {
+    "es": "Charleston, SC · Llama o escribe al (843) 870-4590",
+    "fr": "Charleston, SC · Appelez ou textez le (843) 870-4590",
+    "pt-BR": "Charleston, SC · Ligue ou envie mensagem: (843) 870-4590",
+    "de": "Charleston, SC · Anrufen oder schreiben: (843) 870-4590"
+  },
+  "Shannon, based in Charleston, SC, is building AI SURFER to give small businesses a practical first step with AI.": {
+    "es": "Shannon, en Charleston, SC, está creando AI SURFER para dar a los pequeños negocios un primer paso práctico con la IA.",
+    "fr": "Shannon, à Charleston (Caroline du Sud), construit AI SURFER pour offrir aux petites entreprises un premier pas concret avec l’IA.",
+    "pt-BR": "Shannon, em Charleston, SC, está construindo o AI SURFER para dar aos pequenos negócios um primeiro passo prático com IA.",
+    "de": "Shannon aus Charleston, SC, baut AI SURFER, damit kleine Unternehmen einen praktischen ersten Schritt mit KI machen können."
+  },
+  "Where should we send your full AI Wave Report?": {
+    "es": "¿Adónde enviamos tu informe completo de AI Wave?",
+    "fr": "Où devons-nous envoyer votre rapport AI Wave complet ?",
+    "pt-BR": "Para onde enviamos seu relatório completo do AI Wave?",
+    "de": "Wohin sollen wir deinen vollständigen AI-Wave-Bericht schicken?"
+  },
+  "Email Me My Full Report": {
+    "es": "Enviadme el informe completo",
+    "fr": "Recevoir mon rapport complet",
+    "pt-BR": "Receber meu relatório completo",
+    "de": "Vollständigen Bericht per E-Mail senden"
+  },
+  "We'll email your 30-day Wave Plan. No spam, unsubscribe anytime.": {
+    "es": "Te enviaremos tu plan de 30 días. Sin spam. Puedes darte de baja cuando quieras.",
+    "fr": "Nous vous enverrons votre plan de 30 jours. Pas de spam, désinscription à tout moment.",
+    "pt-BR": "Enviaremos seu plano de 30 dias. Sem spam. Cancele quando quiser.",
+    "de": "Wir schicken dir deinen 30-Tage-Plan. Kein Spam, Abmeldung jederzeit."
   }
 };
 export function translate(language: Language, value: string) {

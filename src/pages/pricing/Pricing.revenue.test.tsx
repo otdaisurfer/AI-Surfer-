@@ -27,7 +27,7 @@ describe("launch revenue conversion path", () => {
     expect(names).toContain("Free AI Wave Check");
     expect(names).toContain("AEO + GEO Wave Audit");
     expect(names).not.toContain("AI Wave Audit");
-    const audit = [...container.querySelectorAll("a")].find((a) => a.textContent?.trim() === "Get My AEO + GEO Audit");
+    const audit = [...container.querySelectorAll("a")].find((a) => a.textContent?.trim() === "Get My Audit");
     expect(audit?.getAttribute("href")).toBe("https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a");
     act(() => root.unmount());
   });
@@ -56,8 +56,9 @@ describe("launch revenue conversion path", () => {
   it("routes high-ticket inquiries to the live strategy-call booking flow", () => {
     const { container, root } = renderPricing();
     const anchors = Array.from(container.querySelectorAll("a"));
-    const builder = anchors.find((a) => a.textContent?.includes("Request a Strategy Call"));
-    const tsunami = anchors.find((a) => a.textContent?.includes("Talk With AI Surfer"));
+    const strategyCalls = anchors.filter((a) => a.textContent?.includes("Book a Strategy Call"));
+    const builder = strategyCalls[0];
+    const tsunami = strategyCalls[1];
     const fallback = anchors.find((a) => a.getAttribute("href")?.startsWith("mailto:"));
 
     expect(builder?.getAttribute("href")).toBe("https://calendly.com/oceantidedrop/ai-surfer-business-ai-consultation");
@@ -76,8 +77,8 @@ describe("launch revenue conversion path", () => {
 
     const { container, root } = renderPricing();
     const anchors = Array.from(container.querySelectorAll("a"));
-    const starter = anchors.find((a) => a.textContent?.includes("Buy Wave Starter"));
-    const builder = anchors.find((a) => a.textContent?.includes("Request a Strategy Call"));
+    const starter = anchors.find((a) => a.textContent?.includes("Start My Build"));
+    const builder = anchors.find((a) => a.textContent?.includes("Book a Strategy Call"));
     const waveCheck = anchors.find((a) => a.textContent?.includes("Start the free AI Wave Check"));
 
     act(() => starter?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })));

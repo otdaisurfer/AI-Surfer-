@@ -198,6 +198,32 @@ describe("handleRouteStatus", () => {
     expect(await missingResponse.text()).not.toContain('rel="canonical"');
   });
 
+  it.each(["/blog/", "/blog/christmas-edition/", "/episodes/"])(
+    "matches GET status for an empty HEAD body on %s",
+    async (path) => {
+      const head = new Request(`https://aisurfer.surf${path}`, { method: "HEAD" });
+      const next = vi.fn(async (incoming?: Request) => {
+        if (!incoming || incoming.method === "HEAD") {
+          return new Response(null, { status: 200, headers: { "Content-Type": "text/html" } });
+        }
+        return documentFor(path);
+      });
+
+      const response = await handleRouteStatus(head, next);
+
+      expect(response.status).toBe(200);
+      expect(await response.text()).toBe("");
+      expect(next).toHaveBeenCalledWith(expect.objectContaining({ method: "GET" }));
+    },
+  );
+
+  it("returns 404 for HEAD when GET would be the wrong shell", async () => {
+    const head = new Request("https://aisurfer.surf/blog/missing/", { method: "HEAD" });
+    const response = await handleRouteStatus(head, async () => homeShell());
+    expect(response.status).toBe(404);
+    expect(await response.text()).toBe("");
+  });
+
   it("does not replace a missing toolkit download with the app shell", async () => {
     const fallback = vi.fn(async () => new Response("app shell"));
     const response = await handleRouteStatus(

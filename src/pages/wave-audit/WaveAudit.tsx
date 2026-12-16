@@ -6,7 +6,6 @@ import { ArrowLeft, ArrowRight, Check, Loader2, Sparkles } from "lucide-react";
 import OceanBackground from "../../components/landing/OceanBackground";
 import SunriseGlow from "../../components/landing/SunriseGlow";
 import BioluminescentParticles from "../../components/landing/BioluminescentParticles";
-import Navbar from "../../components/landing/Navbar";
 import { calculateWaveAuditResult } from "../../features/wave-audit/scoring";
 import { saveWaveAuditLead } from "../../features/wave-audit/leadCapture";
 import { sendWaveCheckComplete } from "../../lib/ga4";
@@ -135,8 +134,7 @@ export default function WaveAudit() {
       <OceanBackground />
       <SunriseGlow />
       <BioluminescentParticles />
-      <Navbar />
-      <div className="relative z-10 mx-auto max-w-6xl px-5 pb-20 pt-32 md:px-8">
+      <div className="relative z-10 mx-auto max-w-6xl px-5 pb-20 pt-6 md:px-8">
         <div className="mb-10 text-center" lang={language}>
           <div className="mb-4"><LanguagePicker {...locale} /></div>
           <div className="inline-flex items-center gap-2 rounded-full border border-cyan-300/25 bg-cyan-300/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-cyan-200 backdrop-blur"><Sparkles size={14} /> {t("Free AI Wave Check")}</div>
@@ -186,17 +184,15 @@ export default function WaveAudit() {
               Not sure which wave fits? <a href="/pricing" className="font-bold text-cyan-300 hover:text-white">Compare the packages on the pricing page →</a>
             </p>
             <div className="mt-6 rounded-[2rem] border border-white/10 bg-slate-900/80 p-7 shadow-2xl backdrop-blur-xl md:p-9">
-              <div className="text-xs font-bold uppercase tracking-[0.18em] text-amber-200">Unlock the full report</div>
-              <h2 className="mt-2 text-3xl font-black">Open my full AI Wave Report</h2>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400">Enter your email to open the complete report immediately, including your 30-day Wave Plan, practical first move, and the AI Surfer service that fits your biggest opportunity.</p>
+              <h2 className="text-3xl font-black">{t("Where should we send your full AI Wave Report?")}</h2>
               {language !== "en" && <p lang={language}>{t("Your full report is in English.")}</p>}
               <form onSubmit={submitLead} className="mt-6 flex flex-col gap-3 sm:flex-row">
                 <label className="sr-only" htmlFor="wave-audit-email">{t("Email address")}</label>
                 <input id="wave-audit-email" name="email" type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@yourbusiness.com" className="min-w-0 flex-1 rounded-full border border-white/15 bg-slate-950/70 px-5 py-4 text-white outline-none transition focus:border-cyan-300" />
-                <button disabled={submitting} type="submit" className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-300 to-teal-300 px-6 py-4 font-black text-slate-950 disabled:cursor-not-allowed disabled:opacity-70">{submitting ? <Loader2 size={18} className="animate-spin" /> : <ArrowRight size={18} />}{t(submitting ? "Saving..." : "Open My Full AI Wave Report")}</button>
+                <button disabled={submitting} type="submit" className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-300 to-teal-300 px-6 py-4 font-black text-slate-950 disabled:cursor-not-allowed disabled:opacity-70">{submitting ? <Loader2 size={18} className="animate-spin" /> : <ArrowRight size={18} />}{t(submitting ? "Saving..." : "Email Me My Full Report")}</button>
               </form>
               {saveError && <p role="alert" className="mt-4 rounded-2xl border border-amber-300/25 bg-amber-300/10 px-4 py-3 text-sm font-semibold text-amber-100">{saveError}</p>}
-              <p className="mt-4 text-xs text-slate-500">Your full report opens after we confirm your Wave Check is saved securely.</p>
+              <p className="mt-4 text-sm text-slate-200">{t("We'll email your 30-day Wave Plan. No spam, unsubscribe anytime.")}</p>
             </div>
             <ToolkitUpsell />
           </section>

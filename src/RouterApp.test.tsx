@@ -24,15 +24,13 @@ describe("shared site branding", () => {
 
   it("renders the approved AI Surfer landing page at the site root", () => {
     const html = renderToStaticMarkup(<MemoryRouter initialEntries={["/"]}><AuthProvider><RouterApp /></AuthProvider></MemoryRouter>);
-    expect(html).toContain("Find your business");
-    expect(html).toContain("biggest AI opportunity.");
+    expect(html).toContain("Stop losing customers to slow follow-up and missed AI searches.");
     expect(html).toContain("THE AI SURFER PRODUCT WAVE");
     expect(html).toContain('aria-label="Ocean Tide Drop AI SURFER home"');
     expect(html).toContain('data-homepage-logo="true"');
     expect(html).toContain('src="/images/brand/ai-surfer-christmas.svg"');
     expect(html).not.toContain('aria-label="Ocean Tide Drop AI Surfer brand"');
-    expect(html).toContain("START HERE: FREE AI WAVE CHECK");
-    expect(html).toContain("Start My Free AI Wave Check™");
+    expect(html).toContain("Get My Free AI Wave Check");
   });
 
   it("keeps the seven-step revenue funnel and colored product actions on the landing page", () => {
@@ -57,7 +55,7 @@ describe("shared site branding", () => {
       </MemoryRouter>,
     );
 
-    expect(html).toContain("Start My Free AI Wave Check™");
+    expect(html).toContain("Get My Free AI Wave Check");
     expect(html).toContain('data-funnel-cta="hero-wave-check"');
     expect(html).toContain('href="/wave-check"');
     expect(html).not.toContain('href="https://otdaisurfer.surf/wave-check"');

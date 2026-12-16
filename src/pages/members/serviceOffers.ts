@@ -35,7 +35,7 @@ export const SERVICE_OFFERS: ServiceOffer[] = [
   },
   {
     "slug": "ai-lead-leak-finder",
-    "name": "AI Lead Leak Finder",
+    "name": "Lead Leak Review",
     "description": "Identify gaps in website lead capture, responses, and follow-up, with recommendations on what to fix first.",
     "price": 197,
     "priceId": "price_1UO6TkEx9w41hLckH84cwbnn",

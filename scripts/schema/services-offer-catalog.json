@@ -2,7 +2,7 @@
   "@context": "https://schema.org",
   "@type": "OfferCatalog",
   "@id": "https://aisurfer.surf/services#catalog",
-  "name": "Ocean Tide Drop AI SURFER — Services & Optional Support",
+  "name": "Ocean Tide Drop AI SURFER — AI Services for Small Businesses",
   "url": "https://aisurfer.surf/services",
   "provider": {
     "@id": "https://aisurfer.surf/#organization"
@@ -34,7 +34,7 @@
     },
     {
       "@type": "Offer",
-      "name": "AI Lead Leak Finder",
+      "name": "Lead Leak Review",
       "price": "197",
       "priceCurrency": "USD",
       "url": "https://aisurfer.surf/services#ai-lead-leak-finder",
