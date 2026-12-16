@@ -469,6 +469,12 @@ export default function SitesLanding() {
           </div>
         </div>
         <div className="footer-links">
+          <a
+            href="https://surferai.surf/?utm_source=aisurfer.surf&utm_medium=referral&utm_campaign=charleston_wave"
+            data-funnel-cta="ai-fin-experience"
+          >
+            Meet AI Fin on surferai.surf →
+          </a>
           <a href={campaignLinks[language].wave}>{t("Free AI Wave Check")}</a>
           <a href="/toolkit">AI Wave Check Toolkit</a>
           <a href="/pricing">Pricing</a>
