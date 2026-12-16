@@ -41,6 +41,7 @@
   </url>
 
   <url><loc>https://aisurfer.surf/blog/</loc><priority>0.7</priority></url>
+  <url><loc>https://aisurfer.surf/blog/what-is-an-aeo-check/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
   <url><loc>https://aisurfer.surf/blog/charleston-small-business-chatgpt-google-ai-overviews/</loc><lastmod>2026-12-13</lastmod><priority>0.8</priority></url>
   <url><loc>https://aisurfer.surf/blog/what-does-an-aeo-audit-include-and-cost/</loc><lastmod>2026-12-13</lastmod><priority>0.8</priority></url>
   <url><loc>https://aisurfer.surf/blog/christmas-edition/</loc><priority>0.7</priority></url>
@@ -50,4 +51,20 @@
   <url>
     <loc>https://aisurfer.surf/episodes/</loc>
   </url>
+  <url><loc>https://aisurfer.surf/episodes/ai-fin-on-the-job/</loc></url>
+  <url><loc>https://aisurfer.surf/episodes/ocean-tide-drop/</loc></url>
+  <url><loc>https://aisurfer.surf/episodes/ai-fin-cartoon/</loc></url>
+  <url><loc>https://aisurfer.surf/episodes/lead-leaks/</loc></url>
+  <url><loc>https://aisurfer.surf/episodes/wave-check/</loc></url>
+  <url><loc>https://aisurfer.surf/episodes/offer-ladder/</loc></url>
+  <url><loc>https://aisurfer.surf/episodes/busy-shop/</loc></url>
+  <url><loc>https://aisurfer.surf/episodes/business-owner/</loc></url>
+  <url><loc>https://aisurfer.surf/episodes/starter-kit/</loc></url>
+  <url><loc>https://aisurfer.surf/episodes/day-15/</loc></url>
+  <url><loc>https://aisurfer.surf/episodes/black-friday/</loc></url>
+  <url><loc>https://aisurfer.surf/episodes/ai-visibility/</loc></url>
+  <url><loc>https://aisurfer.surf/episodes/big-kahuna/</loc></url>
+  <url><loc>https://aisurfer.surf/episodes/product-ladder/</loc></url>
+  <url><loc>https://aisurfer.surf/episodes/christmas-short/</loc></url>
+  <url><loc>https://aisurfer.surf/episodes/winter-wave/</loc></url>
 </urlset>

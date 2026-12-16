@@ -14,6 +14,7 @@
 
 ## Guides
 
+- [What is an AEO check? How to see if ChatGPT and AI search can find your small business](https://aisurfer.surf/blog/what-is-an-aeo-check/): Seven things a small business can check so AI search can find it, then the free five-question Wave Check.
 - [How can a small business in Charleston get recommended by ChatGPT and Google AI Overviews?](https://aisurfer.surf/blog/charleston-small-business-chatgpt-google-ai-overviews/): A practical AEO playbook for Charleston small businesses covering crawlable pages, consistent local details, answer-first content, and local reviews.
 - [What does an AEO audit include, and what does it cost?](https://aisurfer.surf/blog/what-does-an-aeo-audit-include-and-cost/): What an AEO audit checks for a small business, what affects AEO audit cost, and what the $97 AEO Wave Audit includes.
 
