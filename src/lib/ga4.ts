@@ -1,7 +1,7 @@
 // GA4 helpers. The site loads gtag.js directly (no GTM container), so events must be sent
 // through gtag('event', ...). A plain dataLayer.push({ event: ... }) never reaches GA4 without GTM.
 
-type GtagParams = Record<string, string | number | boolean | undefined>;
+type GtagParams = Record<string, unknown>;
 
 declare global {
   interface Window {

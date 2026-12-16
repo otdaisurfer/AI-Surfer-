@@ -1,7 +1,6 @@
 import ProductVisualCatalog from "../../components/ProductVisualCatalog";
 import WaveHandlerVisual from "../../components/WaveHandlerVisual";
 import { useEffect } from "react";
-import { MEMBERSHIP } from "../members/serviceOffers";
 
 const AEO_GEO_AUDIT_URL = "https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a";
 const WAVE_STARTER_URL = "https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b";
@@ -84,7 +83,7 @@ export default function Pricing() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-950 px-5 py-16 text-white">
+    <main className="christmas-offers min-h-screen bg-slate-950 px-5 py-16 text-white">
       <section className="mx-auto max-w-6xl">
         <div className="text-center">
           <p className="text-xs font-black uppercase tracking-[0.2em] text-cyan-300">Ocean Tide Drop AI SURFER</p>
@@ -122,10 +121,8 @@ export default function Pricing() {
         </section>
 
         <section className="mt-10 rounded-3xl border border-pink-200/40 bg-white/[0.04] p-7">
-          <h2 className="text-2xl font-black">AI SURFER Membership — ${MEMBERSHIP.price}/month</h2>
-          <p className="mt-3 leading-7 text-slate-300">Bronze membership includes Builder Access to the member workspaces assigned to that tier. Done-for-you services and optional monthly support are purchased separately.</p>
-          <a href={MEMBERSHIP.checkoutUrl} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex rounded-full bg-cyan-300 px-6 py-3 font-black text-slate-950">Join AI SURFER — $17/month</a>
-          <p className="mt-4 text-sm text-slate-300">Use your member account email at checkout. Renews monthly until cancelled.</p>
+          <h2 className="text-2xl font-black">Services & Optional Support</h2>
+          <p className="mt-3 leading-7 text-slate-300">Choose a focused service for your business. Optional monthly support is priced separately.</p>
           <a href="/services" className="mt-4 inline-flex font-bold text-pink-200">View all services & optional support →</a>
         </section>
 
