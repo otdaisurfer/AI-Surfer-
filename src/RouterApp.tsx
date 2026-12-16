@@ -20,6 +20,7 @@ import Contact from "./pages/contact/Contact";
 import WaveAudit from "./pages/wave-audit/WaveAudit";
 import SiteLogoHeader from "./components/SiteLogoHeader";
 import AiFinChat from "./features/ai-fin/AiFinChat";
+import GaTracker from "./components/GaTracker";
 
 const MembersLayout = lazy(() => import("./components/members/MembersLayout"));
 const MembersDashboard = lazy(() => import("./pages/members/MembersDashboard"));
@@ -85,6 +86,7 @@ export default function RouterApp() {
         </Suspense>
       </div>
       <PublicAiFinLauncher />
+      <GaTracker />
     </>
   );
 }

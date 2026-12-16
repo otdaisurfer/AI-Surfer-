@@ -140,8 +140,9 @@ test("pricing initial HTML includes the public audit offer and unchanged Stripe 
   const dom = new JSDOM(await load("pricing.html"));
   const root = dom.window.document.querySelector("#root");
   assert.match(root.textContent, /\$97/);
-  assert.match(root.textContent, /Charleston-area/);
+  assert.match(root.textContent, /Start with the \$97 AEO \+ GEO Wave Audit/);
   assert.ok(root.querySelector('a[href="https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a"]'));
   assert.ok(root.querySelector('a[href="https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b"]'));
+  assert.ok(root.querySelector('a[href="https://buy.stripe.com/cNi00j5BFcFAcDg7RR4gg03"]'));
   dom.window.close();
 });

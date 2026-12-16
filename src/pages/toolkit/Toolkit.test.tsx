@@ -88,10 +88,29 @@ describe("toolkit delivery page", () => {
     const headers = readFileSync("public/_headers", "utf8");
     const policies = headers.match(/Content-Security-Policy:[^\n]+/g) ?? [];
 
-    expect(policies.length).toBeGreaterThan(0);
+    expect(policies).toHaveLength(1);
     for (const policy of policies) {
       expect(policy).toMatch(/frame-src [^;]*https:\/\/fossil-carob-411\.notion\.site/);
     }
     expect(headers).not.toContain("app.notion.com");
+  });
+
+  it("sends one CSP that allows GA4 collect hosts and the Cloudflare beacon", () => {
+    const headers = readFileSync("public/_headers", "utf8");
+    const policies = headers.match(/Content-Security-Policy:[^\n]+/g) ?? [];
+    expect(policies).toHaveLength(1);
+
+    const policy = policies[0];
+    const connect = policy.match(/connect-src [^;]+/)?.[0] ?? "";
+    const script = policy.match(/script-src [^;]+/)?.[0] ?? "";
+
+    expect(connect).toContain("https://*.google-analytics.com");
+    expect(connect).toContain("https://*.analytics.google.com");
+    expect(connect).toContain("https://*.googletagmanager.com");
+    expect(connect).toContain("https://analytics.google.com");
+    expect(connect).toContain("https://www.google.com");
+    expect(connect).toContain("https://stats.g.doubleclick.net");
+    expect(connect).toContain("https://cloudflareinsights.com");
+    expect(script).toContain("https://static.cloudflareinsights.com");
   });
 });

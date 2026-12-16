@@ -7,10 +7,6 @@ import { AuthProvider } from "./context/AuthContext";
 import "./index.css";
 import "./pages/home/SitesLandingFunnel.css";
 
-import { trackFunnelLink } from "./lib/funnelAnalytics";
-
-document.addEventListener("click", trackFunnelLink);
-
 const container = document.getElementById("root");
 if (!container) throw new Error("Root element #root was not found");
 

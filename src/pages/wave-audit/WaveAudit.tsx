@@ -1,6 +1,6 @@
 import { LanguagePicker, useLanguage } from "../../features/languages/Language";
 import { translate } from "../../features/languages/copy";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, Loader2, Sparkles } from "lucide-react";
 import OceanBackground from "../../components/landing/OceanBackground";
@@ -9,8 +9,8 @@ import BioluminescentParticles from "../../components/landing/BioluminescentPart
 import Navbar from "../../components/landing/Navbar";
 import { calculateWaveAuditResult } from "../../features/wave-audit/scoring";
 import { saveWaveAuditLead } from "../../features/wave-audit/leadCapture";
+import { sendWaveCheckComplete } from "../../lib/ga4";
 import type { WaveAuditAnswers } from "../../features/wave-audit/types";
-import { trackSavedWaveCheck } from "../../lib/funnelAnalytics";
 import FullWaveReport from "./FullWaveReport";
 import ToolkitUpsell from "../toolkit/ToolkitUpsell";
 
@@ -69,16 +69,14 @@ export default function WaveAudit() {
   const [submissionId, setSubmissionId] = useState("");
   const [saveStatus, setSaveStatus] = useState<"saving" | "saved" | "uncertain">("saving");
   const [saveError, setSaveError] = useState("");
-
-  const reportedReceipt = useRef("");
-  useEffect(() => {
-    if (submitted && saveStatus === "saved" && submissionId && reportedReceipt.current !== submissionId) {
-      reportedReceipt.current = submissionId;
-      trackSavedWaveCheck();
-    }
-  }, [submitted, saveStatus, submissionId]);
+  const reportedReceipts = useRef(new Set<string>());
 
   const result = useMemo(() => Object.values(answers).every(Boolean) ? calculateWaveAuditResult(answers) : null, [answers]);
+  const reportSavedReceipt = (receipt: string) => {
+    if (!result || !receipt || reportedReceipts.current.has(receipt)) return;
+    reportedReceipts.current.add(receipt);
+    sendWaveCheckComplete(result);
+  };
   const currentQuestion = QUESTIONS[step];
   const selectedValue = answers[currentQuestion.key];
 
@@ -120,6 +118,7 @@ export default function WaveAudit() {
     if (saved.status === "saved") {
       setSaveError("");
       setSubmitted(true);
+      reportSavedReceipt(receipt);
     } else {
       setSaveError("We couldn't confirm your report was saved. Please try again so we don't lose your Wave Check.");
     }
@@ -130,7 +129,10 @@ export default function WaveAudit() {
     if (!submissionId) return;
     setSubmitting(true);
     const saved = await persistLead(submissionId);
-    if (saved) setSubmitted(true);
+    if (saved) {
+      setSubmitted(true);
+      reportSavedReceipt(submissionId);
+    }
     setSubmitting(false);
   };
 
