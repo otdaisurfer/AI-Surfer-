@@ -205,4 +205,119 @@ describe("handleWaveCheckSubmit", () => {
     );
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+
+});
+
+describe("Zapier drip handoff", () => {
+  const hookUrl = "https://hooks.example.test/wave-check";
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  function zapierCalls(fetchMock: ReturnType<typeof vi.fn>) {
+    return fetchMock.mock.calls.filter(([url]) => url === hookUrl);
+  }
+
+  it("posts the saved lead to the Zapier hook after HubSpot handling", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 201 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const pending: Promise<unknown>[] = [];
+
+    const response = await handleWaveCheckSubmit(
+      request(), undefined, 3000, undefined, undefined,
+      { hookUrl, waitUntil: (p) => { pending.push(p); } },
+    );
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ status: "saved" });
+    await Promise.all(pending);
+    expect(pending).toHaveLength(1);
+
+    const calls = zapierCalls(fetchMock);
+    expect(calls).toHaveLength(1);
+    const [, init] = calls[0] as [string, RequestInit];
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(String(init.body))).toMatchObject({
+      email: "surfer@example.com",
+      first_name: null,
+      business_name: null,
+      submission_id: submission.submission_id,
+      score: 93,
+      top_category: "Lead & Sales Follow-Up",
+      opportunities: ["Follow up faster"],
+      recommended_agent: "Sales Rider",
+      confidence_label: "High opportunity",
+      answers: { businessType: "service" },
+    });
+    // Zapier is called after the Supabase save.
+    expect(fetchMock.mock.calls.findIndex(([url]) => url === hookUrl)).toBeGreaterThan(0);
+  });
+
+  it("skips the Zapier call when the hook URL is not configured", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 201 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const waitUntil = vi.fn();
+
+    const response = await handleWaveCheckSubmit(
+      request(), undefined, 3000, undefined, undefined,
+      { hookUrl: "  ", waitUntil },
+    );
+
+    expect(response.status).toBe(200);
+    expect(waitUntil).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not re-send a duplicate submission to Zapier", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ code: "23505" }), { status: 409 }))
+      .mockResolvedValue(new Response(null, { status: 201 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const waitUntil = vi.fn();
+
+    const response = await handleWaveCheckSubmit(
+      request(), undefined, 3000, undefined, undefined,
+      { hookUrl, waitUntil },
+    );
+
+    expect(response.status).toBe(200);
+    expect(waitUntil).not.toHaveBeenCalled();
+    expect(zapierCalls(fetchMock)).toHaveLength(0);
+  });
+
+  it("still returns the saved response when the Zapier hook errors", async () => {
+    const fetchMock = vi.fn().mockImplementation((url: string) =>
+      url === hookUrl
+        ? Promise.reject(new Error("network down"))
+        : Promise.resolve(new Response(null, { status: 201 })),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const pending: Promise<unknown>[] = [];
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const response = await handleWaveCheckSubmit(
+      request(), undefined, 3000, undefined, undefined,
+      { hookUrl, waitUntil: (p) => { pending.push(p); } },
+    );
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ status: "saved" });
+    await expect(Promise.all(pending)).resolves.toEqual([false]);
+  });
+
+  it("does not call Zapier when the Supabase save fails", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response("boom", { status: 500 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const waitUntil = vi.fn();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const response = await handleWaveCheckSubmit(
+      request(), undefined, 3000, undefined, undefined,
+      { hookUrl, waitUntil },
+    );
+
+    expect(response.status).toBe(502);
+    expect(waitUntil).not.toHaveBeenCalled();
+  });
 });
