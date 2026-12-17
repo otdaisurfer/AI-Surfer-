@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
+import { trackFunnelLink } from "../lib/funnelAnalytics";
 import { sendFunnelCtaClick, sendFunnelEventToGa, sendGaPageView, type FunnelDetail } from "../lib/ga4";
 
 // Bridges the site's funnel events to GA4 and reports SPA page views.
@@ -20,9 +21,11 @@ export default function GaTracker() {
     const onClick = (event: MouseEvent) => sendFunnelCtaClick(event.target);
     window.addEventListener("ai-surfer:funnel", onFunnel);
     document.addEventListener("click", onClick, true);
+    document.addEventListener("click", trackFunnelLink);
     return () => {
       window.removeEventListener("ai-surfer:funnel", onFunnel);
       document.removeEventListener("click", onClick, true);
+      document.removeEventListener("click", trackFunnelLink);
     };
   }, []);
 

@@ -41,7 +41,7 @@
   </url>
   <url>
     <loc>https://aisurfer.surf/blog/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -77,5 +77,10 @@
   <url>
     <loc>https://aisurfer.surf/episodes/</loc>
     <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://aisurfer.surf/blog/building-ai-surfer-one-wave-at-a-time-episode-3/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.7</priority>
   </url>
 </urlset>

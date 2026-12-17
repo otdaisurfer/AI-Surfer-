@@ -41,7 +41,8 @@ describe('AI Fin safe fallback', () => {
     for (const name of ['AI Lead Leak Finder', 'AI Opportunity Report', 'AEO Blueprint', 'Automation Blueprint', 'Wave Scout', 'Sales Rider', 'Content Creator', 'Customer Care Cove', 'Automation Architect', 'Big Kahuna', 'AI SURFER Membership', 'Prompt Architect', 'Content Factory']) {
       expect(response.answer).toContain(name);
     }
-    expect(response.answer).toContain('$17/month');
+    expect(response.answer).not.toContain('$17/month');
+    expect(response.answer).toContain('offer is retired');
     expect(response.leadSaved).toBe(false);
   });
 

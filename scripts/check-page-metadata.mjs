@@ -10,7 +10,8 @@ const guideArticles = [
 ];
 const archivedArticles = ["our-story", "building-ai-surfer-one-wave-at-a-time-episode-1", "building-ai-surfer-one-wave-at-a-time-episode-2"];
 const christmasArticle = "christmas-edition";
-const articles = [...guideArticles, christmasArticle, ...archivedArticles];
+const episodeThree = "building-ai-surfer-one-wave-at-a-time-episode-3";
+const articles = [...guideArticles, christmasArticle, episodeThree, ...archivedArticles];
 const slugs = ["services", "pricing", "products", "wave-check", "about", "contact", "toolkit"];
 const paths = ["/", "/episodes/", ...slugs.map((slug) => "/" + slug), "/blog/", ...articles.map((slug) => `/blog/${slug}/`)];
 const load = (file) => readFile(`dist/${file}`, "utf8");
@@ -91,13 +92,13 @@ test("the Journey feed updates article links without changing any existing item 
   assert.deepEqual(items.map((item) => guidText(item, "true")).filter(Boolean).sort(),
     [...guideArticles, christmasArticle].map((slug) => `${site}/blog/${slug}/`).sort());
   assert.deepEqual(items.map((item) => guidText(item, "false")).filter(Boolean).sort(),
-    archivedArticles.map((slug) => `https://aisurferotd.pages.dev/blog/${slug}/`).sort());
+    [...archivedArticles.map((slug) => `https://aisurferotd.pages.dev/blog/${slug}/`), `${site}/blog/${episodeThree}/`].sort());
   dom.window.close();
 });
 
 const visibleCopy = {
   "/": ["Free AI Wave Check", "biggest AI opportunity", "Charleston", "What is AEO (Answer Engine Optimization)?"],
-  "/services": ["Services & Payments", "AEO Wave Audit", "$17"],
+  "/services": ["Services & Payments", "AEO Wave Audit", "$197"],
   "/pricing": ["Choose Your AI Wave", "AEO Wave Audit", "$97", "$497", "$1,997", "$3,997"],
   "/wave-check": ["What type of business do you run?", "Free AI Wave Check"],
   "/products": ["AI Surfer Products", "$97"],
@@ -181,3 +182,14 @@ for (const [file, heading] of [["privacy.html", "Privacy Policy"], ["terms.html"
     dom.window.close();
   });
 }
+
+test("pricing initial HTML includes the public audit offer and unchanged Stripe destination", async () => {
+  const dom = new JSDOM(await load("pricing.html"));
+  const root = dom.window.document.querySelector("#root");
+  assert.match(root.textContent, /\$97/);
+  assert.match(root.textContent, /Start with the \$97 AEO Wave Audit/);
+  assert.ok(root.querySelector('a[href="https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a"]'));
+  assert.ok(root.querySelector('a[href="https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b"]'));
+  assert.equal(root.querySelector('a[href="https://buy.stripe.com/cNi00j5BFcFAcDg7RR4gg03"]'), null);
+  dom.window.close();
+});

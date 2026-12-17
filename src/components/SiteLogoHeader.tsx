@@ -29,7 +29,7 @@ const styles: Record<string, React.CSSProperties> = {
     width: "100%",
     padding: "10px 16px 8px",
     boxSizing: "border-box",
-    background: "#020305",
+    background: "var(--christmas-header, #020305)",
     borderBottom: "1px solid rgba(103, 232, 249, .22)",
   },
   link: {

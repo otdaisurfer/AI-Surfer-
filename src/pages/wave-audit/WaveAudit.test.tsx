@@ -17,6 +17,7 @@ vi.mock("../../context/AuthContext", () => ({
 afterEach(() => {
   vi.useRealTimers();
   saveWaveAuditLead.mockReset();
+  delete window.gtag;
 });
 
 describe("WaveAudit", () => {
@@ -36,6 +37,8 @@ describe("WaveAudit", () => {
   });
 
   it("unlocks the full report and routes into the paid implementation ladder after the audit is saved", async () => {
+    const gtag = vi.fn();
+    window.gtag = gtag;
     vi.useFakeTimers();
     saveWaveAuditLead.mockResolvedValueOnce({
       status: "saved",
@@ -105,12 +108,16 @@ describe("WaveAudit", () => {
       email: "surfer@example.com",
       submissionId: expect.any(String),
     }));
+    expect(gtag.mock.calls.filter(([, name]) => name === "generate_lead")).toHaveLength(1);
+    expect(gtag.mock.calls.filter(([, name]) => name === "wave_check_complete")).toHaveLength(1);
 
     await act(async () => root.unmount());
     container.remove();
   });
 
   it("keeps the report locked while save confirmation is pending", async () => {
+    const gtag = vi.fn();
+    window.gtag = gtag;
     vi.useFakeTimers();
     saveWaveAuditLead.mockReturnValueOnce(new Promise(() => undefined));
     const container = document.createElement("div");
@@ -141,6 +148,7 @@ describe("WaveAudit", () => {
 
     expect(container.textContent).not.toContain("Your Full AI Wave Report");
     expect(container.textContent).toContain("Saving...");
+    expect(gtag).not.toHaveBeenCalled();
 
     await act(async () => root.unmount());
     container.remove();

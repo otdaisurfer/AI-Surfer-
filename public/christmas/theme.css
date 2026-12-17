@@ -1,0 +1,94 @@
+.christmas-site {
+  --christmas-night: #071b20;
+  --christmas-green: #103a35;
+  --christmas-cranberry: #651e36;
+  --christmas-gold: #ffdda0;
+  --christmas-line: #98754c;
+  --christmas-header: linear-gradient(110deg, #102d2a, #071b20 58%, #3c192a);
+  --christmas-backdrop:
+    radial-gradient(ellipse at 14% 8%, #19433d, transparent 50rem),
+    radial-gradient(ellipse at 98% 22%, #391b2c, transparent 42rem),
+    var(--christmas-night);
+  background: var(--christmas-backdrop);
+}
+
+.christmas-site #root > header,
+.christmas-site .announcement,
+.christmas-editorial body > header {
+  border-bottom: 2px solid var(--christmas-line);
+}
+
+.christmas-editorial body,
+.christmas-site [data-site-route-content] > main.bg-slate-950,
+.christmas-site .sites-landing {
+  background: var(--christmas-backdrop);
+}
+
+.christmas-site .sites-landing {
+  --cyan: #a6ece2;
+  --gold: var(--christmas-gold);
+}
+
+.christmas-site .sites-landing::before {
+  position: absolute;
+  z-index: 0;
+  opacity: .32;
+  background-image:
+    radial-gradient(circle, #fff6e3 0 1px, transparent 1.6px),
+    radial-gradient(circle, #ffe1a4 0 1px, transparent 1.7px);
+  background-size: 123px 163px, 211px 191px;
+  animation: none;
+}
+
+.christmas-site .sites-landing .announcement {
+  color: #fff4dc;
+  background: linear-gradient(105deg, var(--christmas-cranberry), #40182a 50%, var(--christmas-green));
+}
+
+.christmas-site .sites-landing .nav-shell,
+.christmas-site .sites-landing footer,
+.christmas-editorial body > header,
+.christmas-editorial body > footer {
+  background: var(--christmas-header);
+  border-color: var(--christmas-line);
+}
+
+.christmas-site .sites-landing .wave-check-hero,
+.christmas-site .sites-landing .lead-leak-finder,
+.christmas-site .sites-landing .founder-journey,
+.christmas-site .sites-landing .membership,
+.christmas-site .sites-landing .implementation-path {
+  background: linear-gradient(130deg, #123833, #11272d 55%, #331e2c);
+  border-color: #98754c;
+}
+
+.christmas-site .sites-landing .wave-check-step-card,
+.christmas-site .sites-landing .product-card,
+.christmas-site .christmas-offers :is(article, section.rounded-3xl),
+.christmas-editorial :is(.card, .callout, .feature) {
+  background: linear-gradient(145deg, #173c36, #11272a 62%, #321e2a);
+  border-color: #8b7352;
+}
+
+.christmas-site .sites-landing .homepage-top-artwork figcaption,
+.christmas-site .sites-landing .button-primary,
+.christmas-site .christmas-offers :is(a, button).bg-cyan-300,
+.christmas-editorial :is(.cta, .button) {
+  color: #261814;
+  background: var(--christmas-gold);
+}
+
+.christmas-site .christmas-offers :is(.text-cyan-300, .text-cyan-200),
+.christmas-editorial :is(a, .eyebrow, em, small),
+.christmas-editorial #number {
+  color: var(--christmas-gold);
+}
+
+.christmas-editorial :is(.cta, .button) {
+  color: #261814;
+}
+
+.christmas-site :is(a, button, select, input):focus-visible {
+  outline: 2px solid var(--christmas-gold);
+  outline-offset: 3px;
+}
