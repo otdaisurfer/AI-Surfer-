@@ -257,7 +257,7 @@ export function buildAiFinFallbackResponse(
   } else if (/visibility|seo|aeo|geo|search|google|citation|answer engine/.test(message)) {
     recommendedProductId = 'aeo-wave-audit';
     answer =
-      'I can check how clearly your business is understood across search, AI answers, and recommendation systems, then identify the highest-priority entity, content, technical, and citation gaps. The AEO + GEO Wave Audit is the focused diagnostic for that problem.';
+      'I can check how clearly your business is understood across search, AI answers, generative search, and recommendation systems, then identify the highest-priority entity, content, technical, and citation gaps. The AEO Wave Audit is the focused diagnostic for that problem.';
   } else if (/automat|workflow|repetitive|manual|operations/.test(message)) {
     recommendedProductId = 'wave-builder';
     answer =

@@ -25,9 +25,10 @@ describe("launch revenue conversion path", () => {
     const cards = [...container.querySelectorAll(".product-visual-card")];
     const names = cards.map((card) => card.querySelector("h3")?.textContent);
     expect(names).toContain("Free AI Wave Check");
-    expect(names).toContain("AEO + GEO Wave Audit");
+    expect(names).toContain("AEO Wave Audit");
+    expect(names).not.toContain("AEO + GEO Wave Audit");
     expect(names).not.toContain("AI Wave Audit");
-    const audit = [...container.querySelectorAll("a")].find((a) => a.textContent?.trim() === "Get My AEO + GEO Audit");
+    const audit = [...container.querySelectorAll("a")].find((a) => a.textContent?.trim() === "Get My AEO Wave Audit");
     expect(audit?.getAttribute("href")).toBe("https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a");
     act(() => root.unmount());
   });
