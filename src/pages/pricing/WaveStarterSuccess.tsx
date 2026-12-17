@@ -7,6 +7,7 @@ const SUPPORT_HREF = `mailto:${SUPPORT_EMAIL}?subject=Wave%20Starter%20Handoff`;
 type VerificationState =
   | { status: "checking" }
   | { status: "verified"; amount: number; currency: string }
+  | { status: "checkout_received" }
   | { status: "pending" }
   | { status: "error"; message: string };
 
@@ -20,6 +21,21 @@ type IntakeState = {
   systemsUsed: string;
   notes: string;
 };
+
+function intakeMailto(intake: IntakeState) {
+  const body = [
+    "Wave Starter kickoff",
+    `Name: ${intake.contactName}`,
+    `Email: ${intake.email}`,
+    `Business: ${intake.businessName}`,
+    `Website: ${intake.website}`,
+    `Main goal: ${intake.primaryGoal}`,
+    `Biggest bottleneck: ${intake.biggestBottleneck}`,
+    `Systems: ${intake.systemsUsed}`,
+    `Notes: ${intake.notes}`,
+  ].join("\n");
+  return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Wave Starter Handoff")}&body=${encodeURIComponent(body)}`;
+}
 
 const EMPTY_INTAKE: IntakeState = {
   contactName: "",
@@ -37,7 +53,7 @@ export default function WaveStarterSuccess() {
   const [verification, setVerification] = useState<VerificationState>({ status: "checking" });
   const [intake, setIntake] = useState<IntakeState>(EMPTY_INTAKE);
   const [submitting, setSubmitting] = useState(false);
-  const [intakeStatus, setIntakeStatus] = useState<"idle" | "success" | "error">("idle");
+  const [intakeStatus, setIntakeStatus] = useState<"idle" | "success" | "error" | "email">("idle");
   const [intakeMessage, setIntakeMessage] = useState("");
   const sessionId = searchParams.get("session_id");
 
@@ -62,15 +78,23 @@ export default function WaveStarterSuccess() {
           verified?: boolean;
           amount?: number;
           currency?: string;
+          code?: string;
           error?: string;
         };
 
         if (!active) return;
 
+        if (response.status === 503 && body.code === "not_configured") {
+          setVerification({ status: "checkout_received" });
+          return;
+        }
+
         if (!response.ok) {
           setVerification({
             status: "error",
-            message: body.error || "We could not verify this checkout session yet.",
+            message: body.code === "not_configured"
+              ? "Stripe brought you back after checkout. Keep the receipt Stripe emailed you, and contact us before paying again."
+              : body.error || "We could not verify this checkout session yet.",
           });
           return;
         }
@@ -129,7 +153,12 @@ export default function WaveStarterSuccess() {
         }),
       });
 
-      const body = await response.json() as { ok?: boolean; error?: string };
+      const body = await response.json() as { ok?: boolean; error?: string; code?: string };
+      if (response.status === 503 && body.code === "not_configured") {
+        setIntakeStatus("email");
+        setIntakeMessage("We couldn’t file this form automatically yet. Email the details below and attach your Stripe receipt. You do not need to pay again.");
+        return;
+      }
       if (!response.ok || body.ok !== true) {
         throw new Error(body.error || "We could not save your kickoff intake yet.");
       }
@@ -193,15 +222,23 @@ export default function WaveStarterSuccess() {
     );
   }
 
+  const checkoutReceived = verification.status === "checkout_received";
+
   return (
     <main className="min-h-screen bg-slate-950 px-5 py-16 text-white">
       <section className="mx-auto max-w-2xl rounded-[2rem] border border-cyan-300/25 bg-slate-900/80 p-8 shadow-2xl">
         <div className="text-center">
           <div className="text-5xl" aria-hidden="true">🌊</div>
-          <p className="mt-5 text-xs font-black uppercase tracking-[0.2em] text-cyan-300">Payment verified</p>
-          <h1 className="mt-3 text-4xl font-black">Wave Starter Payment Received</h1>
+          <p className="mt-5 text-xs font-black uppercase tracking-[0.2em] text-cyan-300">
+            {checkoutReceived ? "Checkout received" : "Payment verified"}
+          </p>
+          <h1 className="mt-3 text-4xl font-black">
+            {checkoutReceived ? "Thanks — your Wave Starter checkout is in" : "Wave Starter Payment Received"}
+          </h1>
           <p className="mx-auto mt-4 max-w-xl leading-7 text-slate-300">
-            Stripe confirmed your {verification.currency} ${verification.amount} Wave Starter purchase. Ocean Tide Drop AI SURFER will use the business details and checkout email you provided to prepare your handoff.
+            {checkoutReceived
+              ? "Stripe brought you back to AI Surfer after checkout. Keep the receipt Stripe emailed you. We’ll follow up at the email you used to pay. You do not need to pay again."
+              : `Stripe confirmed your ${verification.currency} $${verification.amount} Wave Starter purchase. Ocean Tide Drop AI SURFER will use the business details and checkout email you provided to prepare your handoff.`}
           </p>
         </div>
 
@@ -316,6 +353,15 @@ export default function WaveStarterSuccess() {
                 {submitting ? "Sending kickoff intake..." : "Send kickoff intake"}
               </button>
 
+              {intakeStatus === "email" && (
+                <div className="rounded-xl border border-cyan-300/25 bg-cyan-300/10 p-3 text-sm text-slate-100">
+                  <p>{intakeMessage}</p>
+                  <a href={intakeMailto(intake)} className="mt-3 inline-flex font-black text-cyan-200">
+                    Email these details
+                  </a>
+                </div>
+              )}
+
               {intakeStatus === "error" && (
                 <p className="rounded-xl border border-rose-300/25 bg-rose-300/10 p-3 text-sm text-rose-100" role="alert">
                   {intakeMessage}
@@ -328,7 +374,7 @@ export default function WaveStarterSuccess() {
         <div className="mt-8 rounded-3xl border border-white/10 bg-white/[0.04] p-6">
           <h2 className="text-2xl font-black">What happens next</h2>
           <ol className="mt-4 space-y-3 leading-7 text-slate-300">
-            <li><strong className="text-white">1.</strong> Your payment is recorded and verified.</li>
+            <li><strong className="text-white">1.</strong> {checkoutReceived ? "Your Stripe receipt is the record of this checkout." : "Your payment is recorded and verified."}</li>
             <li><strong className="text-white">2.</strong> Your kickoff intake is attached to the Wave Starter handoff.</li>
             <li><strong className="text-white">3.</strong> We review your goal, systems, and bottleneck.</li>
             <li><strong className="text-white">4.</strong> We contact you at your checkout email to confirm scope and kickoff details.</li>

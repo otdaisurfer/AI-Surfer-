@@ -12,6 +12,7 @@ import ToolkitDownload, {
   TOOLKIT_DOWNLOAD_PDF_HREF,
   TOOLKIT_DOWNLOAD_PDF_NAME,
 } from "./ToolkitDownload";
+import { TOOLKIT_PDF_ASSET_PATH, TOOLKIT_PDF_PUBLIC_PATH } from "./toolkitPdfAccess";
 
 const TOOLKIT_PDF_SHA256 = "ce72e0c83ba011fae6c0733cee77e59990669a4170586a990384676ddbba4969";
 
@@ -26,9 +27,14 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 describe("AI Wave Check Toolkit download page", () => {
-  it("bundles the exact 20-page toolkit PDF", () => {
-    const path = `public${TOOLKIT_DOWNLOAD_PDF_HREF}`;
+  it("bundles the exact 20-page toolkit PDF outside the public download URL", () => {
+    expect(existsSync(`public${TOOLKIT_PDF_PUBLIC_PATH}`)).toBe(false);
+    const path = `public${TOOLKIT_PDF_ASSET_PATH}`;
     expect(existsSync(path)).toBe(true);
     const bytes = readFileSync(path);
     expect(createHash("sha256").update(bytes).digest("hex")).toBe(TOOLKIT_PDF_SHA256);
@@ -41,9 +47,11 @@ describe("AI Wave Check Toolkit download page", () => {
     expect(html).toContain("No giant AI project required.");
     expect(html).toMatch(
       new RegExp(
-        `<a(?=[^>]*href="${TOOLKIT_DOWNLOAD_PDF_HREF}")(?=[^>]*download="${TOOLKIT_DOWNLOAD_PDF_NAME}")[^>]*>`,
+        `<a(?=[^>]*href="${escapeRegExp(TOOLKIT_DOWNLOAD_PDF_HREF)}")(?=[^>]*download="${TOOLKIT_DOWNLOAD_PDF_NAME}")[^>]*>`,
       ),
     );
+    expect(html).not.toContain(`href="${TOOLKIT_PDF_PUBLIC_PATH}"`);
+    expect(html).not.toContain(TOOLKIT_PDF_ASSET_PATH);
     expect(html).toContain("Download the 20-Page Toolkit PDF");
     expect(html).toContain(`href="${TOOLKIT_DOWNLOAD_NOTION_HREF}"`);
     expect(html).toContain('target="_blank"');

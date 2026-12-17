@@ -5,6 +5,7 @@ import {
   samePath,
 } from "./app-routes";
 import { notFoundResponse } from "./not-found-page";
+import { isBlockedPaidToolkitPdf } from "../src/pages/toolkit/toolkitPdfAccess";
 
 type Next = () => Promise<Response>;
 type SpaFallback = () => Promise<Response>;
@@ -33,14 +34,6 @@ export async function handleRouteStatus(
   if (method !== "GET" && method !== "HEAD") return next();
   if (pathname === "/api" || pathname.startsWith("/api/")) return next();
 
-  const url = new URL(request.url);
-  const legacyPath = pathname.replace(/\/$/, "");
-  if (legacyPath === "/reviews" || legacyPath === "/home") {
-    url.pathname = legacyPath === "/reviews" ? "/pricing" : "/";
-    return Response.redirect(url.toString(), 301);
-  }
-
-  let response = await next();
   const finish = (result: Response) => {
     if (method !== "HEAD") return result;
     return new Response(null, {
@@ -49,6 +42,17 @@ export async function handleRouteStatus(
       headers: result.headers,
     });
   };
+
+  if (isBlockedPaidToolkitPdf(pathname)) return finish(notFoundResponse());
+
+  const url = new URL(request.url);
+  const legacyPath = pathname.replace(/\/$/, "");
+  if (legacyPath === "/reviews" || legacyPath === "/home") {
+    url.pathname = legacyPath === "/reviews" ? "/pricing" : "/";
+    return Response.redirect(url.toString(), 301);
+  }
+
+  let response = await next();
 
   if (isStaticAssetPath(pathname)) {
     return finish(response.status === 404 ? notFoundResponse() : response);
