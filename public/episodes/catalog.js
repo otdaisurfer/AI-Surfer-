@@ -226,5 +226,89 @@ export const episodes = [
       "de": "/christmas/Winter-Wave-DE.mp4"
     },
     "poster": "/episodes/media/winter-wave.webp"
+  },
+  {
+    "slug": "lead-leaks-nov",
+    "title": [
+      "Lead Leaks",
+      "Fugas de clientes potenciales",
+      "Fuites de prospects",
+      "Vazamentos de contatos",
+      "Anfragenlecks"
+    ],
+    "video": {
+      "en": "/episodes/media/lead-leaks-nov.mp4"
+    },
+    "poster": "/episodes/media/lead-leaks-nov.webp"
+  },
+  {
+    "slug": "holiday-dms",
+    "title": [
+      "Holiday DMs Piling Up?",
+      "¿Se acumulan los DMs de las fiestas?",
+      "Les DM des fêtes s’accumulent ?",
+      "As DMs de fim de ano estão se acumulando?",
+      "Stapeln sich die Feiertags-DMs?"
+    ],
+    "video": {
+      "en": "/episodes/media/holiday-dms.mp4"
+    },
+    "poster": "/episodes/media/holiday-dms.webp"
+  },
+  {
+    "slug": "christmas-lead-leak-finder",
+    "title": [
+      "Christmas Special: $197 Lead Leak Finder",
+      "Especial de Navidad: Lead Leak Finder por $197",
+      "Spécial Noël : Lead Leak Finder à 197 $",
+      "Especial de Natal: Lead Leak Finder por $197",
+      "Weihnachtsspecial: Lead Leak Finder für 197 $"
+    ],
+    "video": {
+      "en": "/episodes/media/christmas-lead-leak-finder.mp4"
+    },
+    "poster": "/episodes/media/christmas-lead-leak-finder.webp"
+  },
+  {
+    "slug": "christmas-wave",
+    "title": [
+      "Catch the Ocean Tide Drop Christmas Wave",
+      "Atrapa la ola navideña de Ocean Tide Drop",
+      "Attrapez la vague de Noël d’Ocean Tide Drop",
+      "Pegue a onda de Natal da Ocean Tide Drop",
+      "Fang die Weihnachtswelle von Ocean Tide Drop"
+    ],
+    "video": {
+      "en": "/episodes/media/christmas-wave.mp4"
+    },
+    "poster": "/episodes/media/christmas-wave.webp"
+  },
+  {
+    "slug": "bot-menu-kite",
+    "title": [
+      "Bot Menu Kite",
+      "Bot Menu Kite",
+      "Bot Menu Kite",
+      "Bot Menu Kite",
+      "Bot Menu Kite"
+    ],
+    "video": {
+      "en": "/episodes/media/bot-menu-kite.mp4"
+    },
+    "poster": "/episodes/media/bot-menu-kite.webp"
+  },
+  {
+    "slug": "holiday-wave-check",
+    "title": [
+      "FREE Holiday Wave Check",
+      "El Wave Check festivo gratuito",
+      "Le Wave Check des fêtes gratuit",
+      "O Wave Check de fim de ano grátis",
+      "Der kostenlose Feiertags-Wave Check"
+    ],
+    "video": {
+      "en": "/episodes/media/holiday-wave-check.mp4"
+    },
+    "poster": "/episodes/media/holiday-wave-check.webp"
   }
 ];
