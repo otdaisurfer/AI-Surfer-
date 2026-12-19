@@ -36,27 +36,83 @@ export function parseByteRange(header: string, size: number): { start: number; e
   return { start, end: Math.min(requestedEnd, size - 1) };
 }
 
-export function buildRangedMediaResponse(request: Request, bytes: Uint8Array, contentType: string): Response {
+export function mediaHeaders(contentType: string, extra?: HeadersInit): Headers {
   const headers = new Headers(VIDEO_SECURITY_HEADERS);
   headers.set("Accept-Ranges", "bytes");
   headers.set("Content-Type", contentType);
   headers.set("Cache-Control", "public, max-age=3600");
+  if (extra) new Headers(extra).forEach((value, name) => headers.set(name, value));
+  return headers;
+}
 
-  const size = bytes.byteLength;
+export async function readByteRange(body: ReadableStream<Uint8Array>, start: number, end: number): Promise<Uint8Array> {
+  const reader = body.getReader();
+  const length = end - start + 1;
+  const out = new Uint8Array(length);
+  let filled = 0;
+  let position = 0;
+
+  try {
+    while (filled < length) {
+      const { done, value } = await reader.read();
+      if (done || !value) break;
+      const chunkStart = position;
+      position += value.byteLength;
+      const takeFrom = Math.max(chunkStart, start);
+      const takeTo = Math.min(position, end + 1);
+      if (takeTo > takeFrom) {
+        const localFrom = takeFrom - chunkStart;
+        const localTo = takeTo - chunkStart;
+        out.set(value.subarray(localFrom, localTo), filled);
+        filled += localTo - localFrom;
+      }
+      if (position > end) break;
+    }
+  } finally {
+    await reader.cancel().catch(() => undefined);
+  }
+
+  return out.subarray(0, filled);
+}
+
+export async function buildRangedMediaResponse(
+  request: Request,
+  asset: Response,
+  contentType: string,
+): Promise<Response> {
+  const method = request.method.toUpperCase();
+  const sizeHeader = Number(asset.headers.get("content-length") ?? "");
+  const size = Number.isInteger(sizeHeader) && sizeHeader >= 0 ? sizeHeader : null;
   const range = request.headers.get("Range");
-  if (!range) {
-    headers.set("Content-Length", String(size));
-    return new Response(request.method === "HEAD" ? null : bytes, { status: 200, headers });
+
+  if (!range || size === null) {
+    if (method === "HEAD") await asset.body?.cancel().catch(() => undefined);
+    const headers = mediaHeaders(contentType);
+    if (size !== null) headers.set("Content-Length", String(size));
+    return new Response(method === "HEAD" ? null : asset.body, { status: asset.status, headers });
   }
 
   const parsed = parseByteRange(range, size);
   if (!parsed) {
-    headers.set("Content-Range", `bytes */${size}`);
+    await asset.body?.cancel().catch(() => undefined);
+    const headers = mediaHeaders(contentType, { "Content-Range": `bytes */${size}` });
     return new Response(null, { status: 416, headers });
   }
 
-  const slice = bytes.subarray(parsed.start, parsed.end + 1);
-  headers.set("Content-Range", `bytes ${parsed.start}-${parsed.end}/${size}`);
+  const headers = mediaHeaders(contentType, {
+    "Content-Range": `bytes ${parsed.start}-${parsed.end}/${size}`,
+    "Content-Length": String(parsed.end - parsed.start + 1),
+  });
+  if (method === "HEAD" || !asset.body) {
+    await asset.body?.cancel().catch(() => undefined);
+    return new Response(null, { status: 206, headers });
+  }
+
+  if (parsed.start === 0 && parsed.end === size - 1) {
+    return new Response(asset.body, { status: 206, headers });
+  }
+
+  const slice = await readByteRange(asset.body, parsed.start, parsed.end);
   headers.set("Content-Length", String(slice.byteLength));
-  return new Response(request.method === "HEAD" ? null : slice, { status: 206, headers });
+  return new Response(slice, { status: 206, headers });
 }
