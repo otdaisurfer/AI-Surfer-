@@ -15,6 +15,7 @@ const labels = [
   ["Episódios","Episódio","AI Wave Check grátis","Vídeo em inglês"],
   ["Folgen","Folge","Kostenloser AI Wave Check","Video auf Englisch"]
 ];
+const refreshedMedia = new Set(["ocean-tide-drop","lead-leaks","offer-ladder","busy-shop","business-owner","day-15","black-friday"]);
 const el = id => document.getElementById(id);
 const picker = el("language");
 const player = el("player");
@@ -39,7 +40,8 @@ function render() {
   el("wave").href = destinations[lang].wave;
   player.poster = active.poster;
   player.setAttribute("aria-label", active.title[i]);
-  player.src = active.video[lang] ?? active.video.en;
+  const src = active.video[lang] ?? active.video.en;
+  player.src = refreshedMedia.has(active.slug) ? src+"?v=20261219" : src;
   player.replaceChildren();
   if (active.slug === "winter-wave" && lang === "en") {
     const track = document.createElement("track");

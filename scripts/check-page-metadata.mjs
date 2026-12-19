@@ -36,7 +36,7 @@ for (const path of paths) {
     assert.deepEqual(canonical, [site + path]);
     assert.deepEqual(shareUrl, [site + path]);
     if (!path.startsWith("/blog/")) {
-      const entry = document.querySelector('script[type="module"]').getAttribute("src");
+      const entry = document.querySelector('script[type="module"]').getAttribute("src").split("?")[0];
       if (path === "/episodes/") assert.equal(entry, "/episodes/series.js");
       else assert.match(entry, /^\/assets\//);
       await load(entry.slice(1));
