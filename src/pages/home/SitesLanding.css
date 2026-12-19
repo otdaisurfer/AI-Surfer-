@@ -1172,6 +1172,7 @@
     "eyebrow media"
     "title media"
     "lead media"
+    "video video"
     "cta media"
     "footnote media";
   column-gap: clamp(42px,6vw,86px);
@@ -1181,6 +1182,7 @@
 .sites-landing .wave-check-hero-inner > .eyebrow { grid-area: eyebrow; }
 .sites-landing .wave-check-hero-inner > h1 { grid-area: title; }
 .sites-landing .wave-check-hero-lead { grid-area: lead; margin-left: 0; }
+.sites-landing .wave-check-hero-inner > .explainer-video { grid-area: video; justify-self: stretch; width: 100%; }
 .sites-landing .wave-check-hero-cta { grid-area: cta; }
 .sites-landing .wave-check-hero-media-link {
   grid-area: media;
@@ -1211,6 +1213,7 @@
       "eyebrow"
       "title"
       "lead"
+      "video"
       "cta"
       "media"
       "footnote";
@@ -1535,6 +1538,7 @@
     "eyebrow"
     "title"
     "lead"
+    "video"
     "cta"
     "footnote";
   justify-content: center;

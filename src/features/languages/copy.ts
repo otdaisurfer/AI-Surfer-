@@ -492,6 +492,12 @@ const copy: Record<string, Record<Exclude<Language,"en">,string>> = {
     "pt-BR": "Receber meu relatório completo",
     "de": "Vollständigen Bericht per E-Mail senden"
   },
+  "See how it works (45 sec)": {
+    "es": "Mira cómo funciona (45 s)",
+    "fr": "Voyez comment ça marche (45 s)",
+    "pt-BR": "Veja como funciona (45 s)",
+    "de": "So funktioniert’s (45 Sek.)"
+  },
   "We'll email your 30-day Wave Plan. No spam, unsubscribe anytime.": {
     "es": "Te enviaremos tu plan de 30 días. Sin spam. Puedes darte de baja cuando quieras.",
     "fr": "Nous vous enverrons votre plan de 30 jours. Pas de spam, désinscription à tout moment.",

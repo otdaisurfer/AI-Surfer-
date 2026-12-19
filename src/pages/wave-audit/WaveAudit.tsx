@@ -8,6 +8,7 @@ import SunriseGlow from "../../components/landing/SunriseGlow";
 import BioluminescentParticles from "../../components/landing/BioluminescentParticles";
 import { calculateWaveAuditResult } from "../../features/wave-audit/scoring";
 import { saveWaveAuditLead } from "../../features/wave-audit/leadCapture";
+import ExplainerVideo from "../../components/ExplainerVideo";
 import { sendWaveCheckComplete } from "../../lib/ga4";
 import type { WaveAuditAnswers } from "../../features/wave-audit/types";
 import FullWaveReport from "./FullWaveReport";
@@ -146,6 +147,7 @@ export default function WaveAudit() {
           <div className="inline-flex items-center gap-2 rounded-full border border-cyan-300/25 bg-cyan-300/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-cyan-200 backdrop-blur"><Sparkles size={14} /> {t("Free AI Wave Check")}</div>
           <h1 className="mx-auto mt-5 max-w-4xl text-4xl font-black tracking-tight md:text-6xl">{t("Find your biggest AI opportunity.")}</h1>
           <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-300 md:text-lg">{t("Answer five questions to see your score and first recommendation.")}</p>
+          <ExplainerVideo slug="wave-check" heading={t("See how it works (45 sec)")} />
         </div>
 
         {!result ? (

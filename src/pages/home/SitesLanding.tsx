@@ -3,6 +3,7 @@ import { translate } from "../../features/languages/copy";
 import WaveHandlerVisual from "../../components/WaveHandlerVisual";
 import { PUBLIC_LEAD_FALLBACK, submitPublicLead } from "../../features/contact/submitPublicLead";
 import { formatLeadLeakSummary, readLeadLeak } from "../../features/lead-leak/readLeadLeak";
+import ExplainerVideo from "../../components/ExplainerVideo";
 import { sendGaEvent } from "../../lib/ga4";
 import { FormEvent, useEffect, useState } from "react";
 import { homepageFaqs } from "./homepageFaq";
@@ -173,6 +174,7 @@ export default function SitesLanding() {
           <p className="eyebrow">{t("Free AI Wave Check")}</p>
           <h1 lang={language}>{t("Stop losing customers to slow follow-up and missed AI searches.")}</h1>
           <p className="wave-check-hero-lead" lang={language}>{t("Free 5-question AI Wave Check for small businesses. See where leads slip away and the one fix to make first. Takes about 2 minutes.")}</p>
+          <ExplainerVideo slug="homepage" heading={t("See how it works (45 sec)")} />
           <div className="hero-actions">
             <a
               className="button button-primary wave-check-hero-cta"
@@ -274,6 +276,7 @@ export default function SitesLanding() {
             AI SURFER traces the path from first inquiry to sale, spots where prospects drift away,
             and identifies the first follow-up automation worth building.
           </p>
+          <ExplainerVideo slug="lead-leak-finder" heading={t("See how it works (45 sec)")} />
           <div style={{ display: "grid", gap: 12, justifyItems: "start" }}>
             {!leadLeakOpen && (
               <button className="button button-primary lead-leak-cta" type="button" onClick={() => setLeadLeakOpen(true)}>
