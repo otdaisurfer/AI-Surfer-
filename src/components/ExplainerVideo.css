@@ -13,11 +13,31 @@
 }
 
 .explainer-video-frame {
+  position: relative;
   aspect-ratio: 16 / 9;
   width: 100%;
   overflow: hidden;
   border-radius: 16px;
   background: #041018;
+}
+
+.explainer-sound {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 2;
+  transform: translateX(-50%);
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 16px;
+  background: #f6cf8d;
+  color: #082e33;
+  font: 800 0.95rem/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.explainer-sound[hidden] {
+  display: none;
 }
 
 .explainer-video-frame video {
