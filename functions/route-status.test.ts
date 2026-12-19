@@ -52,6 +52,7 @@ describe("handleRouteStatus", () => {
     "/wave-audit",
     "/toolkit",
     "/toolkit-access",
+    "/toolkit-download",
     "/audit/success?session_id=test",
     "/audit/intake?session_id=test",
     "/audit/report/test-order",
@@ -67,6 +68,7 @@ describe("handleRouteStatus", () => {
     "/wave-audit",
     "/toolkit",
     "/toolkit-access",
+    "/toolkit-download",
     "/privacy",
     "/terms",
     "/audit/success?session_id=test",
@@ -202,32 +204,36 @@ describe("handleRouteStatus", () => {
     "matches GET status for an empty HEAD body on %s",
     async (path) => {
       const head = new Request(`https://aisurfer.surf${path}`, { method: "HEAD" });
-      const next = vi.fn(async (incoming?: Request) => {
-        if (!incoming || incoming.method === "HEAD") {
-          return new Response(null, { status: 200, headers: { "Content-Type": "text/html" } });
-        }
-        return documentFor(path);
-      });
+      const next = vi.fn(async () => new Response(null, { status: 200, headers: { "Content-Type": "text/html" } }));
+      const fetchHeadDocument = vi.fn(async () => documentFor(path));
 
-      const response = await handleRouteStatus(head, next);
+      const response = await handleRouteStatus(head, next, undefined, fetchHeadDocument);
 
       expect(response.status).toBe(200);
       expect(await response.text()).toBe("");
-      expect(next).toHaveBeenCalledWith(expect.objectContaining({ method: "GET" }));
+      expect(fetchHeadDocument).toHaveBeenCalledOnce();
     },
   );
 
   it("returns 404 for HEAD when GET would be the wrong shell", async () => {
     const head = new Request("https://aisurfer.surf/blog/missing/", { method: "HEAD" });
-    const response = await handleRouteStatus(head, async () => homeShell());
+    const response = await handleRouteStatus(
+      head,
+      async () => new Response(null, { status: 200 }),
+      undefined,
+      async () => homeShell(),
+    );
     expect(response.status).toBe(404);
     expect(await response.text()).toBe("");
   });
 
-  it("does not replace a missing toolkit download with the app shell", async () => {
+  it.each([
+    "/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf",
+    "/downloads/AI-Wave-Check-Toolkit.pdf",
+  ])("does not replace a missing toolkit download %s with the app shell", async (path) => {
     const fallback = vi.fn(async () => new Response("app shell"));
     const response = await handleRouteStatus(
-      request("/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf"),
+      request(path),
       async () => new Response("missing", { status: 404 }),
       fallback,
     );

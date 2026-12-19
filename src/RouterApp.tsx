@@ -16,6 +16,7 @@ import AuditCheckout from "./pages/audit/AuditCheckout";
 import AuditSuccess from "./pages/audit/AuditSuccess";
 import Toolkit from "./pages/toolkit/Toolkit";
 import ToolkitAccess from "./pages/toolkit/ToolkitAccess";
+import ToolkitDownload from "./pages/toolkit/ToolkitDownload";
 import Contact from "./pages/contact/Contact";
 import WaveAudit from "./pages/wave-audit/WaveAudit";
 import SiteLogoHeader from "./components/SiteLogoHeader";
@@ -63,6 +64,7 @@ export default function RouterApp() {
             <Route path="/wave-check" element={<WaveAudit />} />
             <Route path="/toolkit" element={<Toolkit />} />
             <Route path="/toolkit-access" element={<ToolkitAccess />} />
+            <Route path="/toolkit-download" element={<ToolkitDownload />} />
             <Route path="/login" element={<Login />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/audit/success" element={<AuditSuccess />} />

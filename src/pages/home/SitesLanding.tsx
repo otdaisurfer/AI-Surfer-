@@ -5,6 +5,7 @@ import { PUBLIC_LEAD_FALLBACK, submitPublicLead } from "../../features/contact/s
 import { formatLeadLeakSummary, readLeadLeak } from "../../features/lead-leak/readLeadLeak";
 import { sendGaEvent } from "../../lib/ga4";
 import { FormEvent, useEffect, useState } from "react";
+import { homepageFaqs } from "./homepageFaq";
 import "./SitesLanding.css";
 
 const STRATEGY_CALL_URL = "https://calendly.com/oceantidedrop/ai-surfer-business-ai-consultation";
@@ -462,6 +463,25 @@ export default function SitesLanding() {
         <a className="button button-secondary" href="/pricing">
           See Implementation Options →
         </a>
+      </section>
+
+      <section className="homepage-faq" id="faq" aria-labelledby="homepage-faq-title">
+        <div className="section-heading">
+          <p className="eyebrow">COMMON QUESTIONS</p>
+          <h2 id="homepage-faq-title">Questions small businesses ask</h2>
+        </div>
+        <div className="homepage-faq-list">
+          {homepageFaqs.map((item) => (
+            <article key={item.question}>
+              <h3>{item.question}</h3>
+              <p>{item.answer}</p>
+            </article>
+          ))}
+        </div>
+        <p className="homepage-faq-links">
+          <a href="/wave-check">Start the free AI Wave Check</a>
+          <a href="/services#aeo-wave-audit">See the $97 AEO Wave Audit</a>
+        </p>
       </section>
 
       <section className="founder-journey" id="our-journey" aria-labelledby="founder-journey-title">

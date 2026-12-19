@@ -1,4 +1,4 @@
-import { MEMBERSHIP, SERVICE_OFFERS, SUPPORT_TERMS } from '../../pages/members/serviceOffers';
+import { SERVICE_OFFERS, SUPPORT_TERMS } from '../../pages/members/serviceOffers';
 import { memberTools } from '../../pages/members/memberTools';
 
 const money = (price: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(price);
@@ -8,7 +8,7 @@ export function describeService(offer: (typeof SERVICE_OFFERS)[number]): string 
 }
 
 export function describeMembership(): string {
-  return `${MEMBERSHIP.name}: ${money(MEMBERSHIP.price)}/month for Bronze Builder Access to the workspaces assigned to that tier. Done-for-you services and support are separate. Tools include AI SURFER Prompt Architect and ${memberTools.map(tool => tool.name).join(', ')}. Tool access depends on your tier; membership is not unlimited done-for-you implementation.`;
+  return `The previous AI SURFER Membership offer is retired and is not available for new purchases. Existing member access depends on your assigned tier. Tools include AI SURFER Prompt Architect and ${memberTools.map(tool => tool.name).join(', ')}. Contact AI SURFER for access questions; services and optional support are separate.`;
 }
 
 export function serviceCatalogKnowledge(): string {
@@ -16,7 +16,7 @@ export function serviceCatalogKnowledge(): string {
 }
 
 export function productOverview(): string {
-  return `We offer the Free AI Wave Check; diagnostics and planning services including ${SERVICE_OFFERS.filter(offer => /audit|finder|report|blueprint/.test(offer.slug)).map(offer => offer.name).join(', ')}; and six AI services: Wave Scout (lead discovery), Sales Rider (sales follow-up), Content Creator (content), Customer Care Cove (customer support), Automation Architect (workflows), and Big Kahuna (strategy). AI SURFER Membership is ${money(MEMBERSHIP.price)}/month, with tools such as AI SURFER Prompt Architect and AI Surfer Content Factory; access depends on your tier. Wave Starter, Wave Builder, and Tsunami Growth are implementation packages. Monthly support is optional and purchased separately. What would you like to improve first?`;
+  return `We offer the Free AI Wave Check; diagnostics and planning services including ${SERVICE_OFFERS.filter(offer => /audit|finder|report|blueprint/.test(offer.slug)).map(offer => offer.name).join(', ')}; and six AI services: Wave Scout (lead discovery), Sales Rider (sales follow-up), Content Creator (content), Customer Care Cove (customer support), Automation Architect (workflows), and Big Kahuna (strategy). Member tools include AI SURFER Prompt Architect and AI Surfer Content Factory; existing access depends on your assigned tier. The previous AI SURFER Membership offer is retired. Wave Starter, Wave Builder, and Tsunami Growth are implementation packages. Monthly support is optional and purchased separately. What would you like to improve first?`;
 }
 
 export function namedServiceAnswer(message: string): string | null {
@@ -28,5 +28,5 @@ export function namedServiceAnswer(message: string): string | null {
 }
 
 export function servicePricingOverview(): string {
-  return `${SERVICE_OFFERS.map(offer => `${offer.name}: ${money(offer.price)} one-time; optional support ${money(offer.support.price)}/month.`).join("\n")}\n${MEMBERSHIP.name}: ${money(MEMBERSHIP.price)}/month. Free AI Wave Check: $0. ${SUPPORT_TERMS} Confirm scope before purchasing.`;
+  return `${SERVICE_OFFERS.map(offer => `${offer.name}: ${money(offer.price)} one-time; optional support ${money(offer.support.price)}/month.`).join("\n")}\nThe previous membership offer is retired; no new membership price is advertised. Free AI Wave Check: $0. ${SUPPORT_TERMS} Confirm scope before purchasing.`;
 }

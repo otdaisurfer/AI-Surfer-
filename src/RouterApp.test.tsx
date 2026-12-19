@@ -131,6 +131,13 @@ describe("shared site branding", () => {
     const delivery = renderToStaticMarkup(<MemoryRouter initialEntries={["/toolkit-access"]}><AuthProvider><RouterApp /></AuthProvider></MemoryRouter>);
     expect(delivery).toContain("Your AI Wave Check Toolkit is ready!");
     expect(delivery).toContain("/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf");
+
+    const instant = renderToStaticMarkup(<MemoryRouter initialEntries={["/toolkit-download"]}><AuthProvider><RouterApp /></AuthProvider></MemoryRouter>);
+    expect(instant).toContain("your AI Wave Check Toolkit");
+    expect(instant).toContain('href="/downloads/AI-Wave-Check-Toolkit.pdf"');
+    expect(instant).toContain('download="AI-Wave-Check-Toolkit.pdf"');
+    expect(instant).toContain('href="https://app.notion.com/p/4353390315fe81ac87e0e77e88964c35"');
+    expect(instant).toContain('href="https://buy.stripe.com/cNi4gz1lp9to46K2xx4gg0c"');
   });
 
   it("renders audit success", () => {

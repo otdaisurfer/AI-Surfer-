@@ -1,6 +1,6 @@
 import { LanguagePicker, useLanguage } from "../../features/languages/Language";
 import { translate } from "../../features/languages/copy";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, Loader2, Sparkles } from "lucide-react";
 import OceanBackground from "../../components/landing/OceanBackground";
@@ -68,8 +68,14 @@ export default function WaveAudit() {
   const [submissionId, setSubmissionId] = useState("");
   const [saveStatus, setSaveStatus] = useState<"saving" | "saved" | "uncertain">("saving");
   const [saveError, setSaveError] = useState("");
+  const reportedReceipts = useRef(new Set<string>());
 
   const result = useMemo(() => Object.values(answers).every(Boolean) ? calculateWaveAuditResult(answers) : null, [answers]);
+  const reportSavedReceipt = (receipt: string) => {
+    if (!result || !receipt || reportedReceipts.current.has(receipt)) return;
+    reportedReceipts.current.add(receipt);
+    sendWaveCheckComplete(result);
+  };
   const currentQuestion = QUESTIONS[step];
   const selectedValue = answers[currentQuestion.key];
 
@@ -111,7 +117,7 @@ export default function WaveAudit() {
     if (saved.status === "saved") {
       setSaveError("");
       setSubmitted(true);
-      sendWaveCheckComplete(result);
+      reportSavedReceipt(receipt);
     } else {
       setSaveError("We couldn't confirm your report was saved. Please try again so we don't lose your Wave Check.");
     }
@@ -124,7 +130,7 @@ export default function WaveAudit() {
     const saved = await persistLead(submissionId);
     if (saved) {
       setSubmitted(true);
-      if (result) sendWaveCheckComplete(result);
+      reportSavedReceipt(submissionId);
     }
     setSubmitting(false);
   };

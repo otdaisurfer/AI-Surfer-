@@ -1,6 +1,6 @@
 import { act, StrictMode } from "react";
 import { flushSync } from "react-dom";
-import { createRoot, type Root } from "react-dom/client";
+import { createRoot, hydrateRoot, type Root } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { afterEach, describe, expect, it } from "vitest";
 import { AuthProvider } from "../context/AuthContext";
@@ -70,4 +70,32 @@ describe("prerendered public pages", () => {
       expect(textOf(rendered.body)).toBe(clientText.get(pathname));
     }
   }, 60_000);
+
+  it("hydrates the homepage without warnings", async () => {
+    const rendered = renderPublicPage("/");
+    expect(rendered.body).toContain("What is AEO (Answer Engine Optimization)?");
+    const host = document.createElement("div");
+    host.innerHTML = rendered.body;
+    document.body.appendChild(host);
+    window.history.pushState({}, "", "/");
+    const errors: string[] = [];
+    const original = console.error;
+    console.error = (...args: unknown[]) => {
+      errors.push(args.map((item) => String(item)).join(" "));
+    };
+    let root: Root | undefined;
+    try {
+      await act(async () => {
+        root = hydrateRoot(host, app());
+      });
+    } finally {
+      console.error = original;
+      if (root) {
+        await act(async () => {
+          root?.unmount();
+        });
+      }
+    }
+    expect(errors.filter((message) => /hydrat|did not match|server rendered/i.test(message))).toEqual([]);
+  });
 });

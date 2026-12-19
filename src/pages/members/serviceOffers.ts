@@ -8,14 +8,7 @@ export type ServiceOffer = {
   support: { price: number; priceId: string; checkoutUrl: string; scope: string; minutes?: number };
 };
 
-// Verified live Stripe USD prices and hosted payment links, October 7, 2026.
-export const MEMBERSHIP = {
-  name: "AI SURFER Membership",
-  price: 17,
-  priceId: "price_1TwQIREx9w41hLck2OvXcsCv",
-  checkoutUrl: "https://buy.stripe.com/cNi00j5BFcFAcDg7RR4gg03",
-};
-
+// Service prices and payment destinations are independent of retired membership offers.
 export const SUPPORT_TERMS = "Support is optional and renews monthly until cancelled. Agree the support scope before subscribing; cancel before the next renewal. New builds, full repeat audits, major changes, and third-party subscriptions or usage are separate.";
 export const SERVICE_OFFERS: ServiceOffer[] = [
   {
