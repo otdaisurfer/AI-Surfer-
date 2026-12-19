@@ -44,7 +44,7 @@ export default async function handler(req: any, res: any) {
       ],
 
       success_url: `${process.env.NEXT_PUBLIC_SITE_URL}/success`,
-      cancel_url: `${process.env.NEXT_PUBLIC_SITE_URL}/pricing`,
+      cancel_url: "https://aisurfer.surf/pricing",
 
       // 🌊 CRITICAL: THIS CONNECTS TO YOUR WEBHOOK
       metadata: {

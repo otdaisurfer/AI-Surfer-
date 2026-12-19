@@ -139,6 +139,9 @@ export default function Pricing() {
           <p className="mt-5 text-sm text-slate-400">
             Prefer email? <a href={STRATEGY_EMAIL} className="font-semibold text-cyan-300">Contact Ocean Tide Drop AI SURFER</a>.
           </p>
+          <p className="mt-3 text-sm text-slate-400">
+            Questions about a charge, a refund, or a download? <a href="/support" className="font-semibold text-cyan-300">Visit support</a>.
+          </p>
         </div>
       </section>
     </main>

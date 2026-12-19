@@ -45,7 +45,7 @@ app.post("/api/create-checkout-session", async (req, res) => {
       ],
 
       success_url: "http://localhost:5173/success",
-      cancel_url: "http://localhost:5173/cancel",
+      cancel_url: "https://aisurfer.surf/pricing",
     });
 
     res.json({ id: session.id });

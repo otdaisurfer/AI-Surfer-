@@ -92,7 +92,7 @@ export default async function handler(req, res) {
         },
 
         success_url: `${process.env.NEXT_PUBLIC_URL}/dashboard?success=1`,
-        cancel_url: `${process.env.NEXT_PUBLIC_URL}/pricing?canceled=1`,
+        cancel_url: "https://aisurfer.surf/pricing",
 
         client_reference_id: userId,
       },
