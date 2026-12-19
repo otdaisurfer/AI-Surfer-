@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { handleContactSubmit } from "./contact";
+import { CONTACT_MAX_BODY_BYTES, CONTACT_RATE_LIMIT, handleContactSubmit, resetContactRateLimitsForTests } from "./contact";
 
 const env = {
   SUPABASE_URL: "https://example.supabase.co",
@@ -18,16 +18,17 @@ const payload = {
   source: "contact",
 };
 
-function request(body: unknown = payload) {
+function request(body: unknown = payload, headers: Record<string, string> = {}) {
   return new Request("https://aisurfer.surf/api/contact", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+    headers: { "Content-Type": "application/json", ...headers },
+    body: typeof body === "string" ? body : JSON.stringify(body),
   });
 }
 
 describe("handleContactSubmit", () => {
   afterEach(() => {
+    resetContactRateLimitsForTests();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -66,5 +67,94 @@ describe("handleContactSubmit", () => {
     const response = await handleContactSubmit(request({ ...payload, phone: undefined, source: "lead-leak-finder" }), env, save);
     expect(response.status).toBe(502);
     expect(save.mock.calls[0][3]).toBe("lead-leak-finder");
+  });
+
+  it("rejects a browser origin that is not this site", async () => {
+    const save = vi.fn();
+    const response = await handleContactSubmit(request(payload, { origin: "https://attacker.example" }), env, save);
+    expect(response.status).toBe(403);
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it("accepts the production site, the Pages preview, and a configured extra origin", async () => {
+    const save = vi.fn().mockResolvedValue({ id: "lead-1" });
+    const origins = [
+      "https://aisurfer.surf",
+      "https://www.aisurfer.surf",
+      "https://conversion-fixes.aisurferotd.pages.dev",
+      "https://17a4a0f7.aisurferotd.pages.dev",
+      "http://localhost:5173",
+    ];
+
+    for (const [index, origin] of origins.entries()) {
+      const response = await handleContactSubmit(
+        request(payload, { origin, "cf-connecting-ip": `203.0.113.${index + 1}` }),
+        origin === "http://localhost:5173" ? { ...env, AI_FIN_ALLOWED_ORIGINS: "https://preview.example" } : env,
+        save,
+      );
+      expect(response.status, origin).toBe(200);
+    }
+
+    const configured = await handleContactSubmit(
+      request(payload, { origin: "https://preview.example", "cf-connecting-ip": "203.0.113.20" }),
+      { ...env, AI_FIN_ALLOWED_ORIGINS: "https://preview.example" },
+      save,
+    );
+    expect(configured.status).toBe(200);
+    expect(save).toHaveBeenCalledTimes(origins.length + 1);
+  });
+
+  it("rejects an oversized content-length before saving", async () => {
+    const save = vi.fn();
+    const response = await handleContactSubmit(
+      request("{}", { "content-length": String(CONTACT_MAX_BODY_BYTES + 1), "cf-connecting-ip": "203.0.113.30" }),
+      env,
+      save,
+    );
+    expect(response.status).toBe(413);
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it("rejects a body larger than the cap when content-length is missing", async () => {
+    const save = vi.fn();
+    const chunk = new TextEncoder().encode("x".repeat(CONTACT_MAX_BODY_BYTES + 1));
+    const body = new ReadableStream({
+      start(controller) {
+        controller.enqueue(chunk);
+        controller.close();
+      },
+    });
+    const oversized = new Request("https://aisurfer.surf/api/contact", {
+      method: "POST",
+      headers: { "cf-connecting-ip": "203.0.113.31" },
+      body,
+      duplex: "half",
+    });
+
+    const response = await handleContactSubmit(oversized, env, save);
+    expect(response.status).toBe(413);
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it("throttles repeated posts from the same IP", async () => {
+    const save = vi.fn().mockResolvedValue({ id: "lead-1" });
+    const headers = { "cf-connecting-ip": "203.0.113.40", origin: "https://aisurfer.surf" };
+
+    for (let attempt = 0; attempt < CONTACT_RATE_LIMIT; attempt += 1) {
+      const response = await handleContactSubmit(request(payload, headers), env, save);
+      expect(response.status).toBe(200);
+    }
+
+    const limited = await handleContactSubmit(request(payload, headers), env, save);
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get("retry-after")).toBeTruthy();
+    expect(save).toHaveBeenCalledTimes(CONTACT_RATE_LIMIT);
+
+    const otherIp = await handleContactSubmit(
+      request(payload, { ...headers, "cf-connecting-ip": "203.0.113.41" }),
+      env,
+      save,
+    );
+    expect(otherIp.status).toBe(200);
   });
 });

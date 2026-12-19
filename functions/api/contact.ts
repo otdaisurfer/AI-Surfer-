@@ -16,6 +16,7 @@ const ContactSchema = z.object({
 
 type ContactEnv = AiFinEnv & {
   HUBSPOT_ACCESS_TOKEN?: string;
+  AI_FIN_ALLOWED_ORIGINS?: string;
 };
 
 type SaveLead = (
@@ -25,14 +26,150 @@ type SaveLead = (
   source?: string,
 ) => Promise<{ id: string }>;
 
-function json(body: unknown, status = 200) {
+export const CONTACT_MAX_BODY_BYTES = 32 * 1024;
+export const CONTACT_RATE_LIMIT = 8;
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+
+const PRODUCTION_ORIGINS = new Set([
+  "https://aisurfer.surf",
+  "https://www.aisurfer.surf",
+  "https://aisurferotd.pages.dev",
+]);
+
+const PAGES_PREVIEW_HOST = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.aisurferotd\.pages\.dev$/i;
+
+interface RateBucket {
+  count: number;
+  resetAt: number;
+}
+
+const rateBuckets = new Map<string, RateBucket>();
+
+class ContactRequestError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = "ContactRequestError";
+  }
+}
+
+export function resetContactRateLimitsForTests() {
+  rateBuckets.clear();
+}
+
+function json(body: unknown, status = 200, extraHeaders?: HeadersInit) {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
+      ...Object.fromEntries(new Headers(extraHeaders).entries()),
     },
   });
+}
+
+function configuredOrigins(env: Partial<ContactEnv>): Set<string> {
+  return new Set(
+    (env.AI_FIN_ALLOWED_ORIGINS ?? "")
+      .split(",")
+      .map((value) => value.trim())
+      .filter(Boolean),
+  );
+}
+
+function isOriginAllowed(request: Request, env: Partial<ContactEnv>): boolean {
+  const origin = request.headers.get("origin");
+  if (!origin) return true;
+  if (PRODUCTION_ORIGINS.has(origin) || configuredOrigins(env).has(origin)) return true;
+
+  try {
+    const url = new URL(origin);
+    if (url.username || url.password) return false;
+    if (url.protocol === "https:" && PAGES_PREVIEW_HOST.test(url.hostname)) return true;
+    if (url.protocol === "http:" && (url.hostname === "localhost" || url.hostname === "127.0.0.1")) return true;
+  } catch {
+    return false;
+  }
+
+  return false;
+}
+
+function rateKey(request: Request): string {
+  return (
+    request.headers.get("cf-connecting-ip") ||
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    "unknown"
+  );
+}
+
+function consumeRateLimit(request: Request, now = Date.now()): { allowed: boolean; retryAfter: number } {
+  if (rateBuckets.size > 500) {
+    for (const [key, bucket] of rateBuckets) {
+      if (now >= bucket.resetAt) rateBuckets.delete(key);
+    }
+  }
+
+  const key = rateKey(request);
+  const existing = rateBuckets.get(key);
+  if (!existing || now >= existing.resetAt) {
+    rateBuckets.set(key, { count: 1, resetAt: now + RATE_WINDOW_MS });
+    return { allowed: true, retryAfter: Math.ceil(RATE_WINDOW_MS / 1000) };
+  }
+
+  if (existing.count >= CONTACT_RATE_LIMIT) {
+    return { allowed: false, retryAfter: Math.max(1, Math.ceil((existing.resetAt - now) / 1000)) };
+  }
+
+  existing.count += 1;
+  return { allowed: true, retryAfter: Math.max(1, Math.ceil((existing.resetAt - now) / 1000)) };
+}
+
+async function readLimitedBody(request: Request): Promise<string> {
+  const declared = Number(request.headers.get("content-length") ?? "");
+  if (Number.isFinite(declared) && declared > CONTACT_MAX_BODY_BYTES) {
+    throw new ContactRequestError("Message is too large.", 413);
+  }
+
+  if (!request.body) return "";
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      total += value.byteLength;
+      if (total > CONTACT_MAX_BODY_BYTES) {
+        await reader.cancel().catch(() => undefined);
+        throw new ContactRequestError("Message is too large.", 413);
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+async function readPayload(request: Request): Promise<unknown> {
+  const raw = await readLimitedBody(request);
+  try {
+    return JSON.parse(raw);
+  } catch {
+    throw new ContactRequestError("Invalid JSON.", 400);
+  }
 }
 
 export async function handleContactSubmit(
@@ -42,10 +179,24 @@ export async function handleContactSubmit(
 ): Promise<Response> {
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
 
+  if (!isOriginAllowed(request, env)) {
+    return json({ error: "Origin not allowed." }, 403);
+  }
+
+  const limit = consumeRateLimit(request);
+  if (!limit.allowed) {
+    return json(
+      { error: "Too many messages. Please try again shortly." },
+      429,
+      { "Retry-After": String(limit.retryAfter) },
+    );
+  }
+
   let payload: unknown;
   try {
-    payload = await request.json();
-  } catch {
+    payload = await readPayload(request);
+  } catch (error) {
+    if (error instanceof ContactRequestError) return json({ error: error.message }, error.status);
     return json({ error: "Invalid JSON." }, 400);
   }
 
