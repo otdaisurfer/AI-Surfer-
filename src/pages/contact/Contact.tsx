@@ -1,5 +1,6 @@
 import { FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
+import ExplainerVideo from "../../components/ExplainerVideo";
 import PageWrapper from "../../components/PageWrapper";
 import { PUBLIC_LEAD_FALLBACK, submitPublicLead } from "../../features/contact/submitPublicLead";
 import { sendGaEvent } from "../../lib/ga4";
@@ -47,6 +48,7 @@ export default function Contact() {
         <p className="mt-4 max-w-2xl text-lg leading-8 text-slate-100">
           Tell us what&apos;s slowing your business down. We&apos;ll reply within 1 business day, or call/text <a className="font-bold text-cyan-200 underline" href="tel:8438704590">(843) 870-4590</a>.
         </p>
+        <ExplainerVideo slug="contact" />
 
         {status === "sent" ? (
           <p role="status" className="mt-8 rounded-2xl border border-emerald-300/40 bg-emerald-400/10 px-5 py-4 text-lg font-semibold text-emerald-100">

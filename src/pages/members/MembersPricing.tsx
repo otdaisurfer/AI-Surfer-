@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import ExplainerVideo from "../../components/ExplainerVideo";
 import { SERVICE_OFFERS } from "./serviceOffers";
 import ServiceCheckout from "./ServiceCheckout";
 
@@ -10,6 +11,7 @@ export default function MembersPricing({ publicView = false }: { publicView?: bo
         <p className="text-xs font-black uppercase tracking-widest text-cyan-200">Ocean Tide Drop AI SURFER</p>
         <h1 className="mt-3 text-3xl font-black text-white md:text-5xl">{publicView ? "AI Services for Small Businesses" : "Members Pricing & Payments"}</h1>
         <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-100">{publicView ? "Start with the free AI Wave Check. Paid services are separate, and optional monthly support stays collapsed until you ask for it." : "Choose a focused service or optional monthly support. Each option has its own Stripe checkout."}</p>
+        {publicView && <ExplainerVideo slug="services" />}
       </header>
       {publicView && (
         <section className="mb-8 rounded-3xl border border-cyan-300/40 bg-slate-950 p-7">

@@ -1,3 +1,4 @@
+import ExplainerVideo from "../../components/ExplainerVideo";
 import ProductVisualCatalog from "../../components/ProductVisualCatalog";
 import WaveHandlerVisual from "../../components/WaveHandlerVisual";
 import { useEffect } from "react";
@@ -91,6 +92,7 @@ export default function Pricing() {
           <p className="mx-auto mt-4 max-w-3xl text-base leading-7 text-slate-100 md:text-lg">
             The free AI Wave Check comes first. Start with the $97 AEO Wave Audit when you want a deeper look at where your business is missing from AI answers.
           </p>
+          <ExplainerVideo slug="pricing" />
         </div>
 
         <div id="packages" className="mt-8 scroll-mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
