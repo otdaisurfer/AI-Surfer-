@@ -19,10 +19,12 @@ interface RateBucket {
 }
 
 const rateBuckets = new Map<string, RateBucket>();
+const knownSizes = new Map<string, number>();
 let inFlight = 0;
 
 export function resetVideoGuardsForTests() {
   rateBuckets.clear();
+  knownSizes.clear();
   inFlight = 0;
 }
 
@@ -78,14 +80,26 @@ export async function handleVideoRequest(request: Request, fetchAsset: (request:
 
   inFlight += 1;
   try {
-    const asset = await fetchAsset(new Request(`${url.origin}${url.pathname}`, { method: "GET" }));
+    const fetched = await fetchAsset(new Request(`${url.origin}${url.pathname}`, { method: "GET" }));
+    const known = knownSizes.get(url.pathname);
+    const asset = known && !fetched.headers.get("content-length")
+      ? new Response(fetched.body, {
+          status: fetched.status,
+          statusText: fetched.statusText,
+          headers: { ...Object.fromEntries(fetched.headers.entries()), "content-length": String(known) },
+        })
+      : fetched;
     if (!asset.ok) {
       const headers = new Headers(asset.headers);
       for (const [name, value] of Object.entries(VIDEO_SECURITY_HEADERS)) headers.set(name, value);
       return new Response(asset.body, { status: asset.status, statusText: asset.statusText, headers });
     }
     const contentType = asset.headers.get("content-type") || contentTypeFor(url.pathname);
-    return await buildRangedMediaResponse(request, asset, contentType);
+    const response = await buildRangedMediaResponse(request, asset, contentType);
+    const learned = Number(response.headers.get("x-aisurfer-media-size") ?? "");
+    if (Number.isInteger(learned) && learned > 0) knownSizes.set(url.pathname, learned);
+    response.headers.delete("x-aisurfer-media-size");
+    return response;
   } finally {
     inFlight -= 1;
   }

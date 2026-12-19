@@ -45,7 +45,12 @@ export function mediaHeaders(contentType: string, extra?: HeadersInit): Headers 
   return headers;
 }
 
-export async function readByteRange(body: ReadableStream<Uint8Array>, start: number, end: number): Promise<Uint8Array> {
+async function collectRange(
+  body: ReadableStream<Uint8Array>,
+  start: number,
+  end: number,
+  readToEnd: boolean,
+): Promise<{ bytes: Uint8Array; size: number }> {
   const reader = body.getReader();
   const length = end - start + 1;
   const out = new Uint8Array(length);
@@ -53,26 +58,36 @@ export async function readByteRange(body: ReadableStream<Uint8Array>, start: num
   let position = 0;
 
   try {
-    while (filled < length) {
+    while (readToEnd || filled < length) {
       const { done, value } = await reader.read();
       if (done || !value) break;
       const chunkStart = position;
       position += value.byteLength;
       const takeFrom = Math.max(chunkStart, start);
       const takeTo = Math.min(position, end + 1);
-      if (takeTo > takeFrom) {
+      if (takeTo > takeFrom && filled < length) {
         const localFrom = takeFrom - chunkStart;
         const localTo = takeTo - chunkStart;
         out.set(value.subarray(localFrom, localTo), filled);
         filled += localTo - localFrom;
       }
-      if (position > end) break;
+      if (!readToEnd && position > end) break;
     }
   } finally {
     await reader.cancel().catch(() => undefined);
   }
 
-  return out.subarray(0, filled);
+  return { bytes: out.subarray(0, filled), size: position };
+}
+
+export function readByteRange(body: ReadableStream<Uint8Array>, start: number, end: number): Promise<Uint8Array> {
+  return collectRange(body, start, end, false).then((result) => result.bytes);
+}
+
+export function contentLength(header: string | null): number | null {
+  if (!header || !/^\d+$/.test(header)) return null;
+  const size = Number(header);
+  return size > 0 ? size : null;
 }
 
 export async function buildRangedMediaResponse(
@@ -81,15 +96,37 @@ export async function buildRangedMediaResponse(
   contentType: string,
 ): Promise<Response> {
   const method = request.method.toUpperCase();
-  const sizeHeader = Number(asset.headers.get("content-length") ?? "");
-  const size = Number.isInteger(sizeHeader) && sizeHeader >= 0 ? sizeHeader : null;
+  const size = contentLength(asset.headers.get("content-length"));
   const range = request.headers.get("Range");
 
-  if (!range || size === null) {
+  if (!range) {
     if (method === "HEAD") await asset.body?.cancel().catch(() => undefined);
     const headers = mediaHeaders(contentType);
     if (size !== null) headers.set("Content-Length", String(size));
     return new Response(method === "HEAD" ? null : asset.body, { status: asset.status, headers });
+  }
+
+  if (size === null) {
+    const closed = /^bytes=(\d+)-(\d+)$/i.exec(range.trim());
+    const start = closed ? Number(closed[1]) : 0;
+    const end = closed ? Number(closed[2]) : 0;
+    const bounded = Boolean(closed) && end >= start && end - start <= 1024 * 1024;
+    if (!bounded || method === "HEAD" || !asset.body) {
+      if (method === "HEAD") await asset.body?.cancel().catch(() => undefined);
+      return new Response(method === "HEAD" ? null : asset.body, { status: 200, headers: mediaHeaders(contentType) });
+    }
+    const collected = await collectRange(asset.body, start, end, true);
+    const parsed = parseByteRange(range, collected.size);
+    if (!parsed) {
+      const headers = mediaHeaders(contentType, { "Content-Range": `bytes */${collected.size}` });
+      return new Response(null, { status: 416, headers });
+    }
+    const headers = mediaHeaders(contentType, {
+      "Content-Range": `bytes ${parsed.start}-${parsed.end}/${collected.size}`,
+      "Content-Length": String(collected.bytes.byteLength),
+      "x-aisurfer-media-size": String(collected.size),
+    });
+    return new Response(collected.bytes, { status: 206, headers });
   }
 
   const parsed = parseByteRange(range, size);

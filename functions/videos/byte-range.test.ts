@@ -105,6 +105,35 @@ describe("explainer video byte ranges", () => {
 describe("video request guard", () => {
   afterEach(() => resetVideoGuardsForTests());
 
+  it("learns the length when the asset does not send one", async () => {
+    let produced = 0;
+    const fetchAsset = async () => {
+      produced = 0;
+      const stream = new ReadableStream<Uint8Array>({
+        pull(controller) {
+          if (produced >= 5) {
+            controller.close();
+            return;
+          }
+          controller.enqueue(new Uint8Array([produced]));
+          produced += 1;
+        },
+      });
+      return new Response(stream, { headers: { "content-type": "video/mp4" } });
+    };
+
+    const first = await handleVideoRequest(request("bytes=0-1"), fetchAsset);
+    expect(first.status).toBe(206);
+    expect(first.headers.get("content-range")).toBe("bytes 0-1/5");
+    expect(first.headers.get("x-aisurfer-media-size")).toBeNull();
+    expect(Array.from(new Uint8Array(await first.arrayBuffer()))).toEqual([0, 1]);
+
+    const second = await handleVideoRequest(request("bytes=0-1"), fetchAsset);
+    expect(second.status).toBe(206);
+    expect(second.headers.get("content-range")).toBe("bytes 0-1/5");
+    expect(produced).toBeLessThan(5);
+  });
+
   it("limits a burst of range reads from one address", async () => {
     const fetchAsset = async () => assetResponse(bytes);
     let limited = 0;
