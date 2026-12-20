@@ -43,8 +43,10 @@ export async function saveLead(
   supabase: SupabaseClient,
   draft: LeadDraft,
   hubSpotAccessToken?: string,
+  source = 'ai-fin',
 ): Promise<{ id: string; hubspotStatus: HubSpotSyncStatus }> {
   const lead = validateLeadDraft(draft);
+  const leadSource = source === 'contact' || source === 'lead-leak-finder' ? source : 'ai-fin';
 
   const { data, error } = await supabase
     .from('ai_fin_leads')
@@ -56,7 +58,7 @@ export async function saveLead(
       problem: lead.problem,
       budget_range: lead.budgetRange ?? null,
       preferred_contact_method: lead.preferredContactMethod ?? null,
-      source: 'ai-fin',
+      source: leadSource,
       consent_at: lead.consentAt,
       notification_status: 'pending',
     })

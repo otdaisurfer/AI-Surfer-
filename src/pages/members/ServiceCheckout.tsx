@@ -14,16 +14,17 @@ export default function ServiceCheckout({ offer }: { offer: ServiceOffer }) {
       <a href={offer.checkoutUrl} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex rounded-full bg-cyan-300 px-6 py-3 font-black text-slate-950">
         Buy {offer.name}
       </a>
-      <div className="mt-7 border-t border-white/15 pt-5">
-        <h3 className="font-bold text-pink-200">Optional monthly support</h3>
-        <p className="mt-2 text-2xl font-black">${offer.support.price} <span className="text-sm font-normal text-slate-300">/ month</span></p>
-        <p className="mt-3 leading-7 text-slate-300">{offer.support.scope}</p>
-        {offer.support.minutes && <p className="mt-2 text-sm text-slate-300">Up to {offer.support.minutes} minutes per month. Unused time does not roll over.</p>}
-        <a href={offer.support.checkoutUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex rounded-full border border-pink-200 px-5 py-3 font-bold text-pink-200">
+      <details className="mt-7 border-t border-white/15 pt-5">
+        <summary className="cursor-pointer font-bold text-pink-100">See optional support</summary>
+        <h3 className="mt-4 font-bold text-pink-100">Optional monthly support</h3>
+        <p className="mt-2 text-2xl font-black text-white">${offer.support.price} <span className="text-sm font-normal text-slate-200">/ month</span></p>
+        <p className="mt-3 leading-7 text-slate-100">{offer.support.scope}</p>
+        {offer.support.minutes && <p className="mt-2 text-sm text-slate-200">Up to {offer.support.minutes} minutes per month. Unused time does not roll over.</p>}
+        <a href={offer.support.checkoutUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex rounded-full border border-pink-200 px-5 py-3 font-bold text-pink-100">
           Subscribe to {offer.name} support
         </a>
-        <p className="mt-3 text-xs leading-6 text-slate-400">{SUPPORT_TERMS}</p>
-      </div>
+        <p className="mt-3 text-xs leading-6 text-slate-300">{SUPPORT_TERMS}</p>
+      </details>
       <p className="mt-4 text-xs text-slate-400">USD · Secure Stripe checkout · Membership and service purchases are separate.</p>
     </article>
   );

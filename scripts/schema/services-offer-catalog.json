@@ -2,7 +2,7 @@
   "@context": "https://schema.org",
   "@type": "OfferCatalog",
   "@id": "https://aisurfer.surf/services#catalog",
-  "name": "Ocean Tide Drop AI SURFER — Services & Optional Support",
+  "name": "Ocean Tide Drop AI SURFER — AI Services for Small Businesses",
   "url": "https://aisurfer.surf/services",
   "provider": {
     "@id": "https://aisurfer.surf/#organization"
@@ -57,7 +57,7 @@
     {
       "@type": "Service",
       "@id": "https://aisurfer.surf/services#ai-lead-leak-finder",
-      "name": "AI Lead Leak Finder",
+      "name": "Lead Leak Review",
       "description": "Identify gaps in website lead capture, responses, and follow-up, with recommendations on what to fix first.",
       "url": "https://aisurfer.surf/services#ai-lead-leak-finder",
       "provider": {

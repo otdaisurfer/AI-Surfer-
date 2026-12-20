@@ -51,7 +51,7 @@ export const TOOLKIT_SECTIONS = [
     text: "Five friendly follow-ups so good leads do not go quiet.",
   },
   {
-    title: "$197 Lead Leak Finder Bridge & Next Steps",
+    title: "$197 Lead Leak Review Bridge & Next Steps",
     text: "A clear bridge to a hands-on review when you want help finding where leads slip away.",
   },
 ] as const;

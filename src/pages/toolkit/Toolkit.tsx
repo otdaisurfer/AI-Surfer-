@@ -1,3 +1,4 @@
+import ExplainerVideo from "../../components/ExplainerVideo";
 import { Link } from "react-router-dom";
 import { useEffect } from "react";
 import {
@@ -42,6 +43,7 @@ export default function Toolkit() {
               A 28-page branded PDF and an interactive Notion workspace that turn your Free AI Wave Check™ into a clear, friendly plan.
               Plain language. Real next steps. No jargon to decode.
             </p>
+            <ExplainerVideo slug="toolkit" />
             <p className="mt-4 text-sm font-bold uppercase tracking-[0.16em] text-[#ffc14a]">$67 essential · $97 Complete Edition</p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               {TOOLKIT_OFFERS.map((offer) => (

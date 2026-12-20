@@ -109,13 +109,13 @@ test("the Journey feed updates article links without changing any existing item 
 });
 
 const visibleCopy = {
-  "/": ["Free AI Wave Check", "biggest AI opportunity", "Charleston", "What is AEO (Answer Engine Optimization)?"],
-  "/services": ["Services & Payments", "AEO Wave Audit", "$197", "Charleston, SC", "Charleston, South Carolina, not Charleston, West Virginia"],
-  "/pricing": ["Choose Your AI Wave", "AEO Wave Audit", "$97", "$497", "$1,997", "$3,997", "Charleston, SC", "Charleston, South Carolina, not Charleston, West Virginia"],
+  "/": ["Free AI Wave Check", "Stop losing customers", "Charleston", "What is AEO (Answer Engine Optimization)?"],
+  "/services": ["AI Services for Small Businesses", "AEO Wave Audit", "$197", "Charleston, SC", "Charleston, South Carolina, not Charleston, West Virginia"],
+  "/pricing": ["Simple AI Help for Small Businesses", "AEO Wave Audit", "$97", "$497", "$1,997", "$3,997", "Charleston, SC", "Charleston, South Carolina, not Charleston, West Virginia"],
   "/wave-check": ["What type of business do you run?", "Free AI Wave Check"],
   "/products": ["AI Surfer Products", "$97"],
   "/about": ["About AI Surfer", "Charleston", "South Carolina", "Shannon", "29414", "$0", "$97", "$197", "$497", "$1,997", "$3,997", "$17/mo", "(843) 870-4590", "oceantidedropservice@gmail.com", "not affiliated with the AISurf surf-forecast app"],
-  "/contact": ["Get in Touch", "Charleston, South Carolina"],
+  "/contact": ["Talk to Shannon About Your Business", "Charleston, South Carolina"],
   "/support": ["Support", "oceantidedropservice@gmail.com", "Refunds"],
   "/toolkit": ["AI Wave Check Toolkit", "$67"],
 };
@@ -203,7 +203,7 @@ test("about, services, and pricing expose Charleston copy, guide links, and upgr
     assert.equal(audit.offers.priceCurrency, "USD");
     assert.equal(audit.offers.price, "97");
     if (file === "services.html") {
-      const leak = catalog.itemListElement.find((item) => item.name === "AI Lead Leak Finder");
+      const leak = catalog.itemListElement.find((item) => item.name === "Lead Leak Review");
       assert.equal(leak["@type"], "Service");
       assert.equal(leak.provider["@id"], "https://aisurfer.surf/#organization");
       assert.equal(leak.offers.price, "197");

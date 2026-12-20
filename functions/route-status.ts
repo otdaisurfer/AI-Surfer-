@@ -7,7 +7,7 @@ import {
 import { notFoundResponse } from "./not-found-page";
 import { isBlockedPaidToolkitPdf } from "../src/pages/toolkit/toolkitPdfAccess";
 
-type Next = () => Promise<Response>;
+type Next = (request?: Request) => Promise<Response>;
 type SpaFallback = () => Promise<Response>;
 
 function isServedDocument(html: string): boolean {

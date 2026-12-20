@@ -200,6 +200,33 @@ describe("handleRouteStatus", () => {
     expect(await missingResponse.text()).not.toContain('rel="canonical"');
   });
 
+  it.each(["/blog/", "/blog/christmas-edition/", "/episodes/"])(
+    "matches GET status for an empty HEAD body on %s",
+    async (path) => {
+      const head = new Request(`https://aisurfer.surf${path}`, { method: "HEAD" });
+      const next = vi.fn(async () => new Response(null, { status: 200, headers: { "Content-Type": "text/html" } }));
+      const fetchHeadDocument = vi.fn(async () => documentFor(path));
+
+      const response = await handleRouteStatus(head, next, undefined, fetchHeadDocument);
+
+      expect(response.status).toBe(200);
+      expect(await response.text()).toBe("");
+      expect(fetchHeadDocument).toHaveBeenCalledOnce();
+    },
+  );
+
+  it("returns 404 for HEAD when GET would be the wrong shell", async () => {
+    const head = new Request("https://aisurfer.surf/blog/missing/", { method: "HEAD" });
+    const response = await handleRouteStatus(
+      head,
+      async () => new Response(null, { status: 200 }),
+      undefined,
+      async () => homeShell(),
+    );
+    expect(response.status).toBe(404);
+    expect(await response.text()).toBe("");
+  });
+
   it.each([
     "/downloads/AI-Wave-Check-Toolkit.pdf",
     "/private-downloads/AI-Wave-Check-Toolkit.pdf",

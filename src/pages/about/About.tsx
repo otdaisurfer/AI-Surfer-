@@ -39,7 +39,7 @@ export default function About() {
         <ul className="mt-4 list-disc space-y-2 pl-6 text-lg leading-8 text-slate-300">
           <li>Free AI Wave Check — $0</li>
           <li>AEO Wave Audit — $97</li>
-          <li>Lead Leak Finder — $197</li>
+          <li>Lead Leak Review — $197</li>
           <li>Wave Starter — $497</li>
           <li>Wave Builder — $1,997</li>
           <li>Tsunami Growth — $3,997</li>

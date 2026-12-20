@@ -64,7 +64,7 @@ describe("toolkit delivery page", () => {
     expect(html).toContain("Download the PDF");
     expect(html).toContain("Duplicate your Notion workspace");
     expect(html).toContain("Take the first small wave");
-    expect(html).toContain("$197 Lead Leak Finder");
+    expect(html).toContain("$197 Lead Leak Review");
     expect(html).toContain('href="/#lead-leak-finder"');
     expect(html).toContain('href="mailto:oceantidedrop@gmail.com"');
   });

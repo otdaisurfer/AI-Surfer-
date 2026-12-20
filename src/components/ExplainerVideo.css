@@ -1,0 +1,49 @@
+.explainer-video {
+  width: min(100%, 920px);
+  margin: 16px auto 12px;
+}
+
+.explainer-video-heading {
+  margin: 0 0 8px;
+  color: #e7f7ff;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.explainer-video-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #041018;
+}
+
+.explainer-sound {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 2;
+  transform: translateX(-50%);
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 16px;
+  background: #f6cf8d;
+  color: #082e33;
+  font: 800 0.95rem/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.explainer-sound[hidden] {
+  display: none;
+}
+
+.explainer-video-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #041018;
+}

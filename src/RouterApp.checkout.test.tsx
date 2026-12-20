@@ -8,7 +8,7 @@ describe("guest service purchase path", () => {
   it("shows every service and optional support checkout without signing in", () => {
     const html = renderToStaticMarkup(<MemoryRouter initialEntries={["/services"]}><RouterApp /></MemoryRouter>);
     const page = document.createElement("div"); page.innerHTML = html;
-    expect(page.textContent).toContain("Services & Payments");
+    expect(page.textContent).toContain("AI Services for Small Businesses");
     for (const offer of SERVICE_OFFERS) {
       const card = page.querySelector(`#${offer.slug}`);
       expect(card?.querySelector(`a[href="${offer.checkoutUrl}"]`)?.textContent).toContain(`Buy ${offer.name}`);
