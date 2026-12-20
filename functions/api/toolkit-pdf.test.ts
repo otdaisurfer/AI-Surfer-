@@ -1,6 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { handleToolkitPdf } from "./toolkit-pdf";
 import { handleToolkitSession } from "./toolkit-session";
+import { resetToolkitPurchaseGuards } from "./toolkitPurchase";
 import {
   TOOLKIT_BUNDLE_ASSET_PATH,
   TOOLKIT_PDF_ASSET_PATH,
@@ -60,6 +61,10 @@ function fetchStripeFor(session: Record<string, unknown>, linkUrl = toolkitLink)
 }
 
 describe("paid toolkit PDF download", () => {
+  beforeEach(() => {
+    resetToolkitPurchaseGuards();
+  });
+
   it("refuses an unauthenticated request and a leftover token", async () => {
     const ASSETS = assets();
     const fetchStripe = vi.fn();
@@ -141,6 +146,51 @@ describe("paid toolkit PDF download", () => {
     expect(unpaid.headers.get("Content-Type")).not.toBe("application/pdf");
     expect(audit.headers.get("Content-Type")).not.toBe("application/pdf");
     expect(ASSETS.fetch).not.toHaveBeenCalled();
+  });
+
+  it("does not unlock a PDF from a paid session whose line items merely say toolkit", async () => {
+    const ASSETS = assets();
+    const response = await handleToolkitPdf(
+      new Request("https://aisurfer.surf/api/toolkit-pdf?session_id=cs_live_forged&file=bundle"),
+      { ...secret, ASSETS },
+      fetchStripeFor(stripeSession({
+        id: "cs_live_forged",
+        payment_link: null,
+        line_items: {
+          data: [{
+            description: "Ocean Tide Drop AI - toolkit",
+            price: { unit_amount: 6700, currency: "usd", product: { name: "Ocean Tide Drop AI - toolkit" } },
+          }],
+        },
+      })),
+    );
+
+    expect(response.status).toBe(403);
+    expect(response.headers.get("Content-Type")).not.toBe("application/pdf");
+    expect(ASSETS.fetch).not.toHaveBeenCalled();
+  });
+
+  it("stops Stripe lookups from one client after the purchase-check limit", async () => {
+    const fetchStripe = fetchStripeFor(stripeSession({ payment_status: "unpaid", status: "open" }));
+    for (let index = 0; index < 20; index += 1) {
+      const response = await handleToolkitSession(
+        new Request(`https://aisurfer.surf/api/toolkit-session?session_id=cs_live_limit${index}`, {
+          headers: { "CF-Connecting-IP": "203.0.113.8" },
+        }),
+        secret,
+        fetchStripe,
+      );
+      expect(response.status).toBe(402);
+    }
+    const blocked = await handleToolkitSession(
+      new Request("https://aisurfer.surf/api/toolkit-session?session_id=cs_live_limit20", {
+        headers: { "CF-Connecting-IP": "203.0.113.8" },
+      }),
+      secret,
+      fetchStripe,
+    );
+    expect(blocked.status).toBe(429);
+    expect(fetchStripe).toHaveBeenCalledTimes(20);
   });
 
   it("reports an unauthenticated session check without claiming a purchase", async () => {

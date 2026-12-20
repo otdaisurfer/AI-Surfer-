@@ -32,7 +32,33 @@ export type ToolkitPurchaseResult =
   | { ok: false; status: number; code: string; error: string };
 
 const ALLOWED_LINKS = new Set<string>(TOOLKIT_PAYMENT_LINK_URLS);
-const TOOLKIT_UNIT_AMOUNTS = new Set([6700, 9700]);
+const LOOKUP_WINDOW_MS = 60_000;
+const LOOKUP_LIMIT = 20;
+const RESULT_TTL_MS = 60_000;
+const lookupHits = new Map<string, number[]>();
+const resultCache = new Map<string, { expires: number; result: ToolkitPurchaseResult }>();
+
+export function resetToolkitPurchaseGuards() {
+  lookupHits.clear();
+  resultCache.clear();
+}
+
+export function allowToolkitStripeLookup(clientKey: string, now = Date.now()): boolean {
+  const recent = (lookupHits.get(clientKey) ?? []).filter((stamp) => now - stamp < LOOKUP_WINDOW_MS);
+  if (recent.length >= LOOKUP_LIMIT) {
+    lookupHits.set(clientKey, recent);
+    return false;
+  }
+  recent.push(now);
+  lookupHits.set(clientKey, recent);
+  return true;
+}
+
+export function toolkitClientKey(request: Request): string {
+  return request.headers.get("CF-Connecting-IP")
+    || request.headers.get("X-Forwarded-For")?.split(",")[0]?.trim()
+    || "unknown";
+}
 
 export function validCheckoutSessionId(value: string | null): boolean {
   return Boolean(value && /^cs_(test_|live_)?[A-Za-z0-9_]+$/.test(value));
@@ -48,22 +74,6 @@ function normalizePaymentLinkUrl(value: string | null | undefined): string {
   }
 }
 
-function lineItemText(item: StripeLineItem): string {
-  const product = item.price?.product;
-  const productName = product && typeof product === "object" ? product.name ?? "" : "";
-  return `${item.description ?? ""} ${productName}`.trim();
-}
-
-function lineItemsShowToolkit(items: StripeLineItem[]): boolean {
-  if (items.length === 0) return false;
-  const texts = items.map(lineItemText);
-  const namesToolkit = texts.some((text) => /toolkit/i.test(text));
-  const namesOtherOffer = texts.some((text) => /audit|wave starter|lead leak/i.test(text) && !/toolkit/i.test(text));
-  const unitOk = items.some((item) => TOOLKIT_UNIT_AMOUNTS.has(item.price?.unit_amount ?? -1));
-  const currencyOk = items.every((item) => !item.price?.currency || item.price.currency.toLowerCase() === "usd");
-  return namesToolkit && !namesOtherOffer && unitOk && currencyOk;
-}
-
 async function stripeGet(path: string, secret: string, fetchStripe: typeof fetch): Promise<Response> {
   return fetchStripe(`https://api.stripe.com/v1/${path}`, {
     headers: { Authorization: `Bearer ${secret}` },
@@ -74,6 +84,7 @@ export async function verifyToolkitPurchase(
   sessionId: string | null,
   env: ToolkitPurchaseEnv,
   fetchStripe: typeof fetch = fetch,
+  clientKey = "unknown",
 ): Promise<ToolkitPurchaseResult> {
   if (!env.STRIPE_SECRET_KEY) {
     return {
@@ -86,6 +97,13 @@ export async function verifyToolkitPurchase(
 
   if (!validCheckoutSessionId(sessionId)) {
     return { ok: false, status: 400, code: "missing_session", error: "A valid checkout session is required." };
+  }
+
+  const cached = resultCache.get(sessionId!);
+  if (cached && cached.expires > Date.now()) return cached.result;
+
+  if (!allowToolkitStripeLookup(clientKey)) {
+    return { ok: false, status: 429, code: "rate_limited", error: "Too many purchase checks. Try again shortly." };
   }
 
   let sessionResponse: Response;
@@ -136,11 +154,13 @@ export async function verifyToolkitPurchase(
     }
   }
 
-  const linkMatches = ALLOWED_LINKS.has(normalizePaymentLinkUrl(paymentLinkUrl));
-  const itemsMatch = lineItemsShowToolkit(session.line_items?.data ?? []);
-  if (!linkMatches && !itemsMatch) {
-    return { ok: false, status: 403, code: "wrong_product", error: "This checkout is not a toolkit purchase." };
+  if (!ALLOWED_LINKS.has(normalizePaymentLinkUrl(paymentLinkUrl))) {
+    const denied = { ok: false, status: 403, code: "wrong_product", error: "This checkout is not a toolkit purchase." } as const;
+    resultCache.set(sessionId!, { expires: Date.now() + RESULT_TTL_MS, result: denied });
+    return denied;
   }
 
-  return { ok: true, sessionId: session.id ?? sessionId! };
+  const accepted = { ok: true, sessionId: session.id ?? sessionId! } as const;
+  resultCache.set(sessionId!, { expires: Date.now() + RESULT_TTL_MS, result: accepted });
+  return accepted;
 }

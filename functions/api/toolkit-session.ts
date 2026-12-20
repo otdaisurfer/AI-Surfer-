@@ -1,4 +1,4 @@
-import { verifyToolkitPurchase, type ToolkitPurchaseEnv } from "./toolkitPurchase";
+import { toolkitClientKey, verifyToolkitPurchase, type ToolkitPurchaseEnv } from "./toolkitPurchase";
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -20,7 +20,7 @@ export async function handleToolkitSession(
   if (request.method !== "GET") return json({ ok: false, error: "Method not allowed." }, 405);
 
   const sessionId = new URL(request.url).searchParams.get("session_id");
-  const result = await verifyToolkitPurchase(sessionId, env, fetchStripe);
+  const result = await verifyToolkitPurchase(sessionId, env, fetchStripe, toolkitClientKey(request));
   if (!result.ok) {
     return json({ ok: false, verified: false, code: result.code, error: result.error }, result.status);
   }

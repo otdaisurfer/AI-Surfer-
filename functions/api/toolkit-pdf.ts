@@ -1,5 +1,5 @@
 import { toolkitFileFor } from "../../src/pages/toolkit/toolkitPdfAccess";
-import { verifyToolkitPurchase, type ToolkitPurchaseEnv } from "./toolkitPurchase";
+import { toolkitClientKey, verifyToolkitPurchase, type ToolkitPurchaseEnv } from "./toolkitPurchase";
 
 interface AssetBinding {
   fetch(input: Request | string): Promise<Response>;
@@ -40,7 +40,7 @@ export async function handleToolkitPdf(
   const file = toolkitFileFor(url.searchParams.get("file"));
   if (!file || !env.ASSETS) return denied();
 
-  const purchase = await verifyToolkitPurchase(url.searchParams.get("session_id"), env, fetchStripe);
+  const purchase = await verifyToolkitPurchase(url.searchParams.get("session_id"), env, fetchStripe, toolkitClientKey(request));
   if (!purchase.ok) return denied(purchase.status, purchase.error);
 
   const assetUrl = new URL(file.assetPath, request.url);
