@@ -1,0 +1,65 @@
+import { readFileSync } from "node:fs";
+import { renderToStaticMarkup } from "react-dom/server";
+import { MemoryRouter } from "react-router-dom";
+import { describe, expect, it } from "vitest";
+import { episodes } from "../../../public/episodes/catalog.js";
+import RouterApp from "../../RouterApp";
+import { AuthProvider } from "../../context/AuthContext";
+
+const blogGuides = [
+  "/blog/what-is-an-aeo-check/",
+  "/blog/charleston-small-business-chatgpt-google-ai-overviews/",
+  "/blog/what-does-an-aeo-audit-include-and-cost/",
+];
+
+describe("public discovery pages", () => {
+  it("gives every commercial episode a crawlable page and a sitemap URL", () => {
+    const sitemap = readFileSync("public/sitemap.xml", "utf8");
+    for (const episode of episodes) {
+      const html = readFileSync(`public/episodes/${episode.slug}/index.html`, "utf8");
+      expect(html).toContain("G-PB5GTDQHXT");
+      expect(html).toContain('"@type": "VideoObject"');
+      expect(html).toContain(`https://aisurfer.surf/episodes/${episode.slug}/`);
+      expect(html).toContain(episode.title[0]);
+      expect(sitemap).toContain(`https://aisurfer.surf/episodes/${episode.slug}/`);
+    }
+  });
+
+  it("loads GA4 on static blog pages and publishes the AEO check guide", () => {
+    const article = readFileSync("public/blog/what-is-an-aeo-check/index.html", "utf8");
+    const words = article
+      .slice(article.indexOf("<article>"), article.indexOf("</article>"))
+      .replace(/<[^>]+>/g, " ")
+      .match(/[A-Za-z0-9'’$+.-]+/g);
+    expect(words?.length).toBeGreaterThanOrEqual(900);
+    expect(words?.length).toBeLessThanOrEqual(1300);
+    expect(article).toContain("G-PB5GTDQHXT");
+    expect(article).toContain('datetime="2026-12-15"');
+    expect(article).toContain('href="/wave-check"');
+    expect(article).toContain('"@type": "BlogPosting"');
+    expect(readFileSync("public/sitemap.xml", "utf8")).toContain("https://aisurfer.surf/blog/what-is-an-aeo-check/");
+    for (const file of [
+      "public/blog/index.html",
+      "public/blog/our-story/index.html",
+      "public/episodes/index.html",
+      "public/404.html",
+    ]) {
+      expect(readFileSync(file, "utf8")).toContain("G-PB5GTDQHXT");
+    }
+  });
+
+  it("links the main pages to the guides and episodes", () => {
+    for (const route of ["/", "/pricing", "/services", "/about", "/products", "/toolkit", "/contact", "/wave-check"]) {
+      const html = renderToStaticMarkup(
+        <MemoryRouter initialEntries={[route]}>
+          <AuthProvider><RouterApp /></AuthProvider>
+        </MemoryRouter>,
+      );
+      expect(html).toContain('href="/blog/"');
+      expect(html).toContain('href="/episodes/"');
+      if (route === "/" || route === "/wave-check") {
+        for (const guide of blogGuides) expect(html).toContain(`href="${guide}"`);
+      }
+    }
+  });
+});

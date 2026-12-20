@@ -150,6 +150,22 @@ export default function WaveAudit() {
           <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-300 md:text-lg">{t("Answer five questions to see your score and first recommendation.")}</p>
         </div>
 
+        <section lang="en" aria-labelledby="aeo-checker-explainer" className="mx-auto mb-10 max-w-3xl text-left text-slate-300">
+          <h2 id="aeo-checker-explainer" className="text-2xl font-black text-white">What this free AEO checker is</h2>
+          <p className="mt-4 leading-7">
+            Answer engine optimization (AEO) is how a business shows up when someone asks an AI assistant for a recommendation. This Free AI Wave Check is the free starting point: five questions about your business, not a crawl of your website. You answer what you do, how big the team is, where the time goes, where opportunities slip away, and what you want AI to improve first.
+          </p>
+          <p className="mt-4 leading-7">
+            From those answers you get an AI Opportunity Score and a recommended AI Surfer agent as a practical first step. It is for small and local businesses, including businesses in Charleston, South Carolina, that want to find leads, follow up, create content, handle customer care, or take repetitive work off the team. The deeper AEO Wave Audit is a separate $97 visibility review.
+          </p>
+          <h3 className="mt-6 text-lg font-black text-white">Read the guides behind the check</h3>
+          <ul className="mt-3 list-disc space-y-2 pl-5">
+            <li><a className="font-bold text-cyan-200 hover:text-white" href="/blog/what-is-an-aeo-check/">What is an AEO check? How to see if ChatGPT and AI search can find your small business</a></li>
+            <li><a className="font-bold text-cyan-200 hover:text-white" href="/blog/charleston-small-business-chatgpt-google-ai-overviews/">How a Charleston small business can get recommended by ChatGPT and Google AI Overviews</a></li>
+            <li><a className="font-bold text-cyan-200 hover:text-white" href="/blog/what-does-an-aeo-audit-include-and-cost/">What an AEO audit includes, and what it costs</a></li>
+          </ul>
+        </section>
+
         {!result ? (
           <section className="relative z-20 isolate mx-auto max-w-3xl rounded-[2rem] border border-cyan-300/20 bg-slate-900/70 p-6 shadow-2xl backdrop-blur-xl md:p-9" lang={language} aria-labelledby="audit-question">
             <div className="mb-7 flex items-center justify-between gap-4 text-sm">
