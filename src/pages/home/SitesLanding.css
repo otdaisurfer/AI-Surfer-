@@ -1685,6 +1685,20 @@
   font-size: 1rem;
   line-height: 1.7;
 }
+.sites-landing .homepage-faq-guide-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sites-landing .homepage-faq-guide-links a {
+  color: var(--cyan);
+  font-weight: 800;
+  text-decoration: none;
+}
+.sites-landing .homepage-faq-guide-links a:hover,
+.sites-landing .homepage-faq-guide-links a:focus-visible {
+  text-decoration: underline;
+}
 .sites-landing .homepage-faq-links {
   display: flex;
   flex-wrap: wrap;

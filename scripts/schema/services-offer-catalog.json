@@ -21,28 +21,72 @@
       "description": "Five questions to find your first AI opportunity before choosing a service."
     },
     {
-      "@type": "Offer",
+      "@type": "Service",
+      "@id": "https://aisurfer.surf/services#aeo-wave-audit",
       "name": "AEO Wave Audit",
-      "price": "97",
-      "priceCurrency": "USD",
+      "description": "Personalized 100-point AEO analysis with six detailed AI visibility categories, top three visibility gaps, a 10-question Customer Question Map, Biggest Wave analysis, a 30-Day Wave Plan, and a personalized AI Surfer recommendation.",
       "url": "https://aisurfer.surf/services#aeo-wave-audit",
-      "availability": "https://schema.org/InStock",
-      "seller": {
+      "provider": {
         "@id": "https://aisurfer.surf/#organization"
       },
-      "description": "Personalized 100-point AEO analysis with six detailed AI visibility categories, top three visibility gaps, a 10-question Customer Question Map, Biggest Wave analysis, a 30-Day Wave Plan, and a personalized AI Surfer recommendation."
+      "areaServed": [
+        {
+          "@type": "City",
+          "name": "Charleston",
+          "containedInPlace": {
+            "@type": "State",
+            "name": "South Carolina"
+          }
+        },
+        {
+          "@type": "Country",
+          "name": "United States"
+        }
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "97",
+        "priceCurrency": "USD",
+        "url": "https://aisurfer.surf/services#aeo-wave-audit",
+        "availability": "https://schema.org/InStock",
+        "seller": {
+          "@id": "https://aisurfer.surf/#organization"
+        }
+      }
     },
     {
-      "@type": "Offer",
+      "@type": "Service",
+      "@id": "https://aisurfer.surf/services#ai-lead-leak-finder",
       "name": "AI Lead Leak Finder",
-      "price": "197",
-      "priceCurrency": "USD",
+      "description": "Identify gaps in website lead capture, responses, and follow-up, with recommendations on what to fix first.",
       "url": "https://aisurfer.surf/services#ai-lead-leak-finder",
-      "availability": "https://schema.org/InStock",
-      "seller": {
+      "provider": {
         "@id": "https://aisurfer.surf/#organization"
       },
-      "description": "Identify gaps in website lead capture, responses, and follow-up, with recommendations on what to fix first."
+      "areaServed": [
+        {
+          "@type": "City",
+          "name": "Charleston",
+          "containedInPlace": {
+            "@type": "State",
+            "name": "South Carolina"
+          }
+        },
+        {
+          "@type": "Country",
+          "name": "United States"
+        }
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "197",
+        "priceCurrency": "USD",
+        "url": "https://aisurfer.surf/services#ai-lead-leak-finder",
+        "availability": "https://schema.org/InStock",
+        "seller": {
+          "@id": "https://aisurfer.surf/#organization"
+        }
+      }
     },
     {
       "@type": "Offer",
