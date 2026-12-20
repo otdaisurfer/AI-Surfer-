@@ -1,29 +1,31 @@
-import {
-  TOOLKIT_PDF_ASSET_PATH,
-  TOOLKIT_PDF_FILE_NAME,
-  TOOLKIT_PDF_TOKEN,
-} from "../../src/pages/toolkit/toolkitPdfAccess";
+import { toolkitFileFor } from "../../src/pages/toolkit/toolkitPdfAccess";
+import { verifyToolkitPurchase, type ToolkitPurchaseEnv } from "./toolkitPurchase";
 
 interface AssetBinding {
   fetch(input: Request | string): Promise<Response>;
 }
 
-export interface ToolkitPdfEnv {
+export interface ToolkitPdfEnv extends ToolkitPurchaseEnv {
   ASSETS?: AssetBinding;
 }
 
-function denied() {
-  return new Response("Not found", {
-    status: 404,
+function denied(status = 404, message = "Not found") {
+  return new Response(message, {
+    status,
     headers: {
       "Cache-Control": "no-store",
+      "Content-Type": "text/plain; charset=utf-8",
       "X-Content-Type-Options": "nosniff",
       "X-Robots-Tag": "noindex, nofollow",
     },
   });
 }
 
-export async function handleToolkitPdf(request: Request, env: ToolkitPdfEnv) {
+export async function handleToolkitPdf(
+  request: Request,
+  env: ToolkitPdfEnv,
+  fetchStripe: typeof fetch = fetch,
+) {
   const method = request.method.toUpperCase();
   if (method !== "GET" && method !== "HEAD") {
     return new Response("Method not allowed", {
@@ -32,17 +34,23 @@ export async function handleToolkitPdf(request: Request, env: ToolkitPdfEnv) {
     });
   }
 
-  const token = new URL(request.url).searchParams.get("token");
-  if (token !== TOOLKIT_PDF_TOKEN || !env.ASSETS) return denied();
+  const url = new URL(request.url);
+  if (url.searchParams.has("token")) return denied();
 
-  const assetUrl = new URL(TOOLKIT_PDF_ASSET_PATH, request.url);
+  const file = toolkitFileFor(url.searchParams.get("file"));
+  if (!file || !env.ASSETS) return denied();
+
+  const purchase = await verifyToolkitPurchase(url.searchParams.get("session_id"), env, fetchStripe);
+  if (!purchase.ok) return denied(purchase.status, purchase.error);
+
+  const assetUrl = new URL(file.assetPath, request.url);
   assetUrl.search = "";
   const asset = await env.ASSETS.fetch(new Request(assetUrl.toString(), { method: "GET" }));
   if (!asset.ok) return denied();
 
   const headers = new Headers();
   headers.set("Content-Type", "application/pdf");
-  headers.set("Content-Disposition", `attachment; filename="${TOOLKIT_PDF_FILE_NAME}"`);
+  headers.set("Content-Disposition", `attachment; filename="${file.fileName}"`);
   headers.set("Cache-Control", "private, no-store");
   headers.set("CDN-Cache-Control", "no-store");
   headers.set("Referrer-Policy", "no-referrer");

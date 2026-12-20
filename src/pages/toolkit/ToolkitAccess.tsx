@@ -5,10 +5,11 @@ import {
   TOOLKIT_COVER_ALT,
   TOOLKIT_COVER_SRC,
   TOOLKIT_NOTION_EMBED_SRC,
+  TOOLKIT_BUNDLE_FILE_NAME,
   TOOLKIT_NOTION_HREF,
-  TOOLKIT_PDF_HREF,
   TOOLKIT_START_STEPS,
 } from "./constants";
+import ToolkitPaidDownload from "./ToolkitPaidDownload";
 import { usePageMeta } from "./usePageMeta";
 
 export default function ToolkitAccess() {
@@ -36,13 +37,12 @@ export default function ToolkitAccess() {
         </figure>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          <a
-            href={TOOLKIT_PDF_HREF}
-            download
+          <ToolkitPaidDownload
+            file="bundle"
+            fileName={TOOLKIT_BUNDLE_FILE_NAME}
+            label="Download the toolkit PDF"
             className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-[#18eef1] to-[#8bc6ff] px-6 py-4 text-center font-black text-[#041018]"
-          >
-            Download the toolkit PDF
-          </a>
+          />
           <a
             href={TOOLKIT_NOTION_HREF}
             target="_blank"

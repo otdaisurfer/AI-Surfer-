@@ -9,8 +9,6 @@ import ToolkitDownload, {
   TOOLKIT_DOWNLOAD_HELP_EMAIL,
   TOOLKIT_DOWNLOAD_LEAD_LEAK_HREF,
   TOOLKIT_DOWNLOAD_NOTION_HREF,
-  TOOLKIT_DOWNLOAD_PDF_HREF,
-  TOOLKIT_DOWNLOAD_PDF_NAME,
 } from "./ToolkitDownload";
 import { TOOLKIT_PDF_ASSET_PATH, TOOLKIT_PDF_PUBLIC_PATH } from "./toolkitPdfAccess";
 
@@ -27,10 +25,6 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-function escapeRegExp(value: string) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 describe("AI Wave Check Toolkit download page", () => {
   it("bundles the exact 20-page toolkit PDF outside the public download URL", () => {
     expect(existsSync(`public${TOOLKIT_PDF_PUBLIC_PATH}`)).toBe(false);
@@ -40,19 +34,17 @@ describe("AI Wave Check Toolkit download page", () => {
     expect(createHash("sha256").update(bytes).digest("hex")).toBe(TOOLKIT_PDF_SHA256);
   });
 
-  it("offers the PDF download, Notion toolkit, and $197 Lead Leak Finder review", () => {
+  it("keeps the PDF locked until a checkout session is verified", () => {
     const html = markup(<ToolkitDownload />);
 
     expect(html).toContain("You&#x27;re in — here&#x27;s your AI Wave Check Toolkit");
     expect(html).toContain("No giant AI project required.");
-    expect(html).toMatch(
-      new RegExp(
-        `<a(?=[^>]*href="${escapeRegExp(TOOLKIT_DOWNLOAD_PDF_HREF)}")(?=[^>]*download="${TOOLKIT_DOWNLOAD_PDF_NAME}")[^>]*>`,
-      ),
-    );
+    expect(html).toContain("The PDF unlocks only after Stripe sends you back here with a completed toolkit checkout.");
+    expect(html).not.toContain("/api/toolkit-pdf");
+    expect(html).not.toContain("token=");
     expect(html).not.toContain(`href="${TOOLKIT_PDF_PUBLIC_PATH}"`);
     expect(html).not.toContain(TOOLKIT_PDF_ASSET_PATH);
-    expect(html).toContain("Download the 20-Page Toolkit PDF");
+    expect(html).not.toMatch(/<a[^>]*download=/);
     expect(html).toContain(`href="${TOOLKIT_DOWNLOAD_NOTION_HREF}"`);
     expect(html).toContain('target="_blank"');
     expect(html).toContain('rel="noopener noreferrer"');

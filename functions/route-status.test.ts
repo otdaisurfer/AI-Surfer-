@@ -186,16 +186,9 @@ describe("handleRouteStatus", () => {
   it("preserves static assets and existing error responses", async () => {
     const assetResponse = await handleRouteStatus(request("/assets/app.js"), async () => new Response("js", { status: 200 }));
     const textResponse = await handleRouteStatus(request("/llms.txt"), async () => new Response("guide", { status: 200, headers: { "Content-Type": "text/plain" } }));
-    const downloadResponse = await handleRouteStatus(
-      request("/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf"),
-      async () => new Response("pdf", { status: 200, headers: { "Content-Type": "application/pdf" } }),
-    );
     const missingResponse = await handleRouteStatus(request("/missing.png"), async () => new Response("missing", { status: 404 }));
     expect(assetResponse.status).toBe(200);
     expect(await textResponse.text()).toBe("guide");
-    expect(downloadResponse.status).toBe(200);
-    expect(downloadResponse.headers.get("Content-Type")).toBe("application/pdf");
-    expect(await downloadResponse.text()).toBe("pdf");
     expect(missingResponse.status).toBe(404);
     expect(await missingResponse.text()).not.toContain('rel="canonical"');
   });
@@ -230,6 +223,8 @@ describe("handleRouteStatus", () => {
   it.each([
     "/downloads/AI-Wave-Check-Toolkit.pdf",
     "/private-downloads/AI-Wave-Check-Toolkit.pdf",
+    "/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf",
+    "/private-downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf",
   ])("does not serve the paid toolkit PDF at %s", async (path) => {
     const next = vi.fn(async () => new Response("pdf", {
       status: 200,
@@ -244,6 +239,7 @@ describe("handleRouteStatus", () => {
   it.each([
     "/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf",
     "/downloads/AI-Wave-Check-Toolkit.pdf",
+    "/private-downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf",
   ])("does not replace a missing toolkit download %s with the app shell", async (path) => {
     const fallback = vi.fn(async () => new Response("app shell"));
     const response = await handleRouteStatus(

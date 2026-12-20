@@ -1,9 +1,8 @@
-import { BookOpen, Download, Mail, Waves } from "lucide-react";
-import { TOOLKIT_PDF_DOWNLOAD_HREF, TOOLKIT_PDF_FILE_NAME } from "./toolkitPdfAccess";
+import { BookOpen, Mail, Waves } from "lucide-react";
+import ToolkitPaidDownload from "./ToolkitPaidDownload";
 import { usePageMeta } from "./usePageMeta";
 
-export const TOOLKIT_DOWNLOAD_PDF_HREF = TOOLKIT_PDF_DOWNLOAD_HREF;
-export const TOOLKIT_DOWNLOAD_PDF_NAME = TOOLKIT_PDF_FILE_NAME;
+export const TOOLKIT_DOWNLOAD_PDF_NAME = "AI-Wave-Check-Toolkit.pdf";
 export const TOOLKIT_DOWNLOAD_NOTION_HREF = "https://app.notion.com/p/4353390315fe81ac87e0e77e88964c35";
 export const TOOLKIT_DOWNLOAD_LEAD_LEAK_HREF = "https://buy.stripe.com/cNi4gz1lp9to46K2xx4gg0c";
 export const TOOLKIT_DOWNLOAD_HELP_EMAIL = "mailto:oceantidedropaisurf@gmail.com";
@@ -59,14 +58,12 @@ export default function ToolkitDownload() {
             <p className="mt-3 flex-grow text-sm leading-7 text-slate-200">
               Save the 20-page guide first. Page 2 is the routing table that lines your Wave Check score up with the next thing to do.
             </p>
-            <a
-              href={TOOLKIT_DOWNLOAD_PDF_HREF}
-              download={TOOLKIT_DOWNLOAD_PDF_NAME}
+            <ToolkitPaidDownload
+              file="toolkit"
+              fileName={TOOLKIT_DOWNLOAD_PDF_NAME}
+              label="Download the 20-Page Toolkit PDF"
               className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-300 to-teal-300 px-6 py-4 text-center text-base font-black text-slate-950 shadow-[0_10px_30px_rgba(45,212,191,.28)] transition hover:brightness-110"
-            >
-              <Download size={18} aria-hidden="true" />
-              Download the 20-Page Toolkit PDF
-            </a>
+            />
           </article>
 
           <article className="flex flex-col rounded-[2rem] border border-white/10 bg-slate-900/80 p-6 shadow-2xl md:p-8" aria-labelledby="toolkit-notion-title">
