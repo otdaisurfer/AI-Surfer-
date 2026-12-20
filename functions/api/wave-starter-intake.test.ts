@@ -117,6 +117,22 @@ describe("Wave Starter paid onboarding intake", () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
+  it("reports a missing Stripe key without accepting the intake", async () => {
+    const fetchImpl = vi.fn();
+    const response = await handleWaveStarterIntake(makeRequest(), {
+      SUPABASE_URL: env.SUPABASE_URL,
+      SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY,
+    }, fetchImpl);
+
+    expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toEqual({
+      ok: false,
+      code: "not_configured",
+      error: "Stripe verification is not configured.",
+    });
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
   it("rejects an unpaid or wrong checkout", async () => {
     const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
       const url = new URL(String(input));

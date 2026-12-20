@@ -228,6 +228,20 @@ describe("handleRouteStatus", () => {
   });
 
   it.each([
+    "/downloads/AI-Wave-Check-Toolkit.pdf",
+    "/private-downloads/AI-Wave-Check-Toolkit.pdf",
+  ])("does not serve the paid toolkit PDF at %s", async (path) => {
+    const next = vi.fn(async () => new Response("pdf", {
+      status: 200,
+      headers: { "Content-Type": "application/pdf" },
+    }));
+    const response = await handleRouteStatus(request(path), next);
+    expect(response.status).toBe(404);
+    expect(await response.text()).toContain("That wave drifted out to sea.");
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it.each([
     "/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf",
     "/downloads/AI-Wave-Check-Toolkit.pdf",
   ])("does not replace a missing toolkit download %s with the app shell", async (path) => {

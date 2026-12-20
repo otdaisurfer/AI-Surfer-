@@ -38,7 +38,11 @@ export async function handleWaveStarterSession(
   }
 
   if (!env.STRIPE_SECRET_KEY) {
-    return json({ ok: false, error: "Stripe verification is not configured." }, 503);
+    return json({
+      ok: false,
+      code: "not_configured",
+      error: "Stripe verification is not configured.",
+    }, 503);
   }
 
   const sessionId = new URL(request.url).searchParams.get("session_id");

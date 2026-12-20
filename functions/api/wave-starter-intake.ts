@@ -145,7 +145,11 @@ export async function handleWaveStarterIntake(
   }
 
   if (!env.STRIPE_SECRET_KEY) {
-    return json({ ok: false, error: "Stripe verification is not configured." }, 503);
+    return json({
+      ok: false,
+      code: "not_configured",
+      error: "Stripe verification is not configured.",
+    }, 503);
   }
 
   let input: IntakePayload;

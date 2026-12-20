@@ -18,10 +18,12 @@ import Toolkit from "./pages/toolkit/Toolkit";
 import ToolkitAccess from "./pages/toolkit/ToolkitAccess";
 import ToolkitDownload from "./pages/toolkit/ToolkitDownload";
 import Contact from "./pages/contact/Contact";
+import Support from "./pages/support/Support";
 import WaveAudit from "./pages/wave-audit/WaveAudit";
 import SiteLogoHeader from "./components/SiteLogoHeader";
 import AiFinChat from "./features/ai-fin/AiFinChat";
 import GaTracker from "./components/GaTracker";
+import PublicDiscoverFooter from "./components/PublicDiscoverFooter";
 
 const MembersLayout = lazy(() => import("./components/members/MembersLayout"));
 const MembersDashboard = lazy(() => import("./pages/members/MembersDashboard"));
@@ -55,6 +57,7 @@ export default function RouterApp() {
             <Route path="/products" element={<Products />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/support" element={<Support />} />
             <Route path="/services" element={<MembersPricing publicView />} />
             <Route path="/wave-starter/success" element={<WaveStarterSuccess />} />
             <Route path="/privacy" element={<Privacy />} />
@@ -88,6 +91,7 @@ export default function RouterApp() {
         </Suspense>
       </div>
       <PublicAiFinLauncher />
+      <PublicDiscoverFooter />
       <GaTracker />
     </>
   );

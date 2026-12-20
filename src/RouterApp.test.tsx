@@ -122,6 +122,18 @@ describe("shared site branding", () => {
     expect(html).toContain("Terms of Service");
   });
 
+  it("renders the support route with the site contact email", () => {
+    const html = renderToStaticMarkup(<MemoryRouter initialEntries={["/support"]}><AuthProvider><RouterApp /></AuthProvider></MemoryRouter>);
+    expect(html).toContain(">Support<");
+    expect(html).toContain("oceantidedropservice@gmail.com");
+    expect(html).toContain("Refunds and billing help");
+    expect(html).toContain('href="/pricing"');
+    expect(html).toContain('href="/products"');
+    expect(html).toContain('href="/toolkit"');
+    expect(html).toContain('href="/wave-check"');
+    expect(html).not.toContain("support@aisurfer.com");
+  });
+
   it("renders the toolkit offer and post-purchase delivery routes", () => {
     const offer = renderToStaticMarkup(<MemoryRouter initialEntries={["/toolkit"]}><AuthProvider><RouterApp /></AuthProvider></MemoryRouter>);
     expect(offer).toContain("AI Wave Check Toolkit");
@@ -134,8 +146,9 @@ describe("shared site branding", () => {
 
     const instant = renderToStaticMarkup(<MemoryRouter initialEntries={["/toolkit-download"]}><AuthProvider><RouterApp /></AuthProvider></MemoryRouter>);
     expect(instant).toContain("your AI Wave Check Toolkit");
-    expect(instant).toContain('href="/downloads/AI-Wave-Check-Toolkit.pdf"');
+    expect(instant).toContain('href="/api/toolkit-pdf?token=');
     expect(instant).toContain('download="AI-Wave-Check-Toolkit.pdf"');
+    expect(instant).not.toContain('href="/downloads/AI-Wave-Check-Toolkit.pdf"');
     expect(instant).toContain('href="https://app.notion.com/p/4353390315fe81ac87e0e77e88964c35"');
     expect(instant).toContain('href="https://buy.stripe.com/cNi4gz1lp9to46K2xx4gg0c"');
   });

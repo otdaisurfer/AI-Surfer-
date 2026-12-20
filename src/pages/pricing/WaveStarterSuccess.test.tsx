@@ -107,6 +107,34 @@ describe("Wave Starter verified success page", () => {
     act(() => root.unmount());
   });
 
+  it("shows a friendly confirmation when Stripe verification is not configured", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () =>
+      new Response(JSON.stringify({
+        ok: false,
+        code: "not_configured",
+        error: "Stripe verification is not configured.",
+      }), { status: 503, headers: { "Content-Type": "application/json" } }),
+    ));
+
+    const { container, root } = await renderSuccess(
+      "/wave-starter/success?session_id=cs_live_buyer",
+    );
+
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(container.textContent).toContain("Checkout received");
+    expect(container.textContent).toContain("Thanks — your Wave Starter checkout is in");
+    expect(container.textContent).toContain("You do not need to pay again");
+    expect(container.textContent).toContain("Start your Wave Starter kickoff");
+    expect(container.textContent).not.toContain("Stripe verification is not configured");
+    expect(container.textContent).not.toContain("Payment verified");
+    expect(container.textContent).not.toContain("Wave Starter Payment Received");
+
+    act(() => root.unmount());
+  });
+
   it("does not call verification without a checkout session ID", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);

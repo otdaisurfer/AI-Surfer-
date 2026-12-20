@@ -23,6 +23,12 @@ type WaveCheckSubmission = {
   confidence_label: string;
   source: "wave-audit";
   report_version: number;
+  // Optional contact details. The current Wave Check form does not collect these;
+  // they are forwarded to Zapier only if a future form version sends them.
+  first_name?: string;
+  firstName?: string;
+  business_name?: string;
+  businessName?: string;
 };
 
 type RateLimitCheck = (request: Request) => Promise<boolean>;
@@ -119,12 +125,108 @@ async function runBackgroundHubSpotHandoff(
   await drainHubSpotRetryQueue(db, accessToken, timeoutMs);
 }
 
+const ZAPIER_HOOK_TIMEOUT_MS = 5000;
+
+type ZapierWaveCheckLead = {
+  email: string;
+  first_name: string | null;
+  business_name: string | null;
+  submission_id: string;
+  score: number;
+  top_category: string;
+  opportunities: string[];
+  recommended_agent: string;
+  confidence_label: string;
+  answers: Record<string, string>;
+  source: "wave-audit";
+  submitted_at: string;
+};
+
+export type ZapierHandoff = {
+  hookUrl?: string;
+  waitUntil?: (promise: Promise<unknown>) => void;
+};
+
+function optionalText(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value.trim().slice(0, 200) : null;
+}
+
+export function buildZapierWaveCheckLead(
+  submission: WaveCheckSubmission,
+  submittedAt = new Date().toISOString(),
+): ZapierWaveCheckLead {
+  return {
+    email: submission.email,
+    first_name: optionalText(submission.first_name) ?? optionalText(submission.firstName),
+    business_name: optionalText(submission.business_name) ?? optionalText(submission.businessName),
+    submission_id: submission.submission_id,
+    score: submission.score,
+    top_category: submission.top_category,
+    opportunities: submission.opportunities,
+    recommended_agent: submission.recommended_agent,
+    confidence_label: submission.confidence_label,
+    answers: submission.answers,
+    source: submission.source,
+    submitted_at: submittedAt,
+  };
+}
+
+// Best-effort POST of a saved Wave Check lead to the Zapier drip catch hook.
+// Never throws: any failure is logged and swallowed so the form response is unaffected.
+export async function postWaveCheckLeadToZapier(
+  hookUrl: string,
+  submission: WaveCheckSubmission,
+  timeoutMs = ZAPIER_HOOK_TIMEOUT_MS,
+): Promise<boolean> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(hookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(buildZapierWaveCheckLead(submission)),
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      console.error("Wave Check Zapier handoff failed", response.status);
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.error("Wave Check Zapier handoff error", error instanceof Error ? error.name : "unknown");
+    return false;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function scheduleZapierHandoff(
+  submission: WaveCheckSubmission,
+  duplicate: boolean,
+  zapier?: ZapierHandoff,
+) {
+  try {
+    const hookUrl = zapier?.hookUrl?.trim();
+    // Skip when the hook URL is not configured, or when this submission was already saved before.
+    if (!hookUrl || duplicate) return;
+    const task = postWaveCheckLeadToZapier(hookUrl, submission);
+    if (zapier?.waitUntil) {
+      zapier.waitUntil(task);
+    } else {
+      void task;
+    }
+  } catch (error) {
+    console.error("Wave Check Zapier handoff scheduling failed", error);
+  }
+}
+
 export async function handleWaveCheckSubmit(
   request: Request,
   hubSpotAccessToken?: string,
   hubSpotTimeoutMs = DEFAULT_HUBSPOT_TIMEOUT_MS,
   rateLimitCheck?: RateLimitCheck,
   backgroundHubSpotHandoff?: BackgroundHubSpotHandoff,
+  zapierHandoff?: ZapierHandoff,
 ): Promise<Response> {
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
 
@@ -160,9 +262,11 @@ export async function handleWaveCheckSubmit(
       body: JSON.stringify(normalized),
     });
 
+    let duplicateSubmission = false;
     if (!response.ok) {
       const detail = await response.text().catch(() => "");
       const duplicate = response.status === 409 && detail.includes("23505");
+      duplicateSubmission = duplicate;
       if (!duplicate) {
         console.error("Wave Check Supabase save failed", response.status, detail.slice(0, 500));
         return json({ error: "Unable to confirm Wave Check save." }, 502);
@@ -180,6 +284,7 @@ export async function handleWaveCheckSubmit(
 
     if (backgroundHubSpotHandoff) {
       backgroundHubSpotHandoff(normalized.email, normalized.submission_id, hubSpotContext);
+      scheduleZapierHandoff(normalized, duplicateSubmission, zapierHandoff);
       return json({
         status: "saved",
         submissionId: normalized.submission_id,
@@ -193,6 +298,7 @@ export async function handleWaveCheckSubmit(
       hubSpotTimeoutMs,
       hubSpotContext,
     );
+    scheduleZapierHandoff(normalized, duplicateSubmission, zapierHandoff);
     return json({
       status: "saved",
       submissionId: normalized.submission_id,
@@ -207,6 +313,7 @@ export async function handleWaveCheckSubmit(
 type WaveCheckEnv = {
   HUBSPOT_ACCESS_TOKEN?: string;
   OTDAISURFER?: D1Like;
+  ZAPIER_WAVE_CHECK_HOOK_URL?: string;
 };
 
 export const onRequestPost: PagesFunction<WaveCheckEnv> = async ({
@@ -237,4 +344,8 @@ export const onRequestPost: PagesFunction<WaveCheckEnv> = async ({
           ),
       )
       : undefined,
+    {
+      hookUrl: env.ZAPIER_WAVE_CHECK_HOOK_URL,
+      waitUntil: (promise) => waitUntil(promise),
+    },
   );

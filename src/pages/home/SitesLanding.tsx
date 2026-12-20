@@ -160,6 +160,7 @@ export default function SitesLanding() {
           <a href={campaignLinks[language].episodes}>{t("Episodes")}</a>
           <a href="#wave-check-steps">{t("How It Works")}</a>
           <a href="/pricing">{t("Pricing")}</a>
+          <a href="/blog/">{t("Our Journey")}</a>
           <a href="/blog/">{t("Blog")}</a>
           <a href="/contact">{t("Contact")}</a>
           <a href="tel:8438704590">{t("Call/Text (843) 870-4590")}</a>
@@ -546,8 +547,14 @@ export default function SitesLanding() {
           <a href={campaignLinks[language].wave}>{t("Free AI Wave Check")}</a>
           <a href="/toolkit">AI Wave Check Toolkit</a>
           <a href="/pricing">Pricing</a>
+          <a href="/blog/">{t("Our Journey")}</a>
           <a href="/blog/">{t("Blog")}</a>
+          <a href="/episodes/">{t("Episodes")}</a>
+          <a href="/blog/what-is-an-aeo-check/">What is an AEO check?</a>
+          <a href="/blog/charleston-small-business-chatgpt-google-ai-overviews/">Charleston ChatGPT and AI Overviews</a>
+          <a href="/blog/what-does-an-aeo-audit-include-and-cost/">AEO audit cost</a>
           <a href="/contact">{t("Contact")}</a>
+          <a href="/support">{t("Support")}</a>
           <a href="/members" data-funnel-cta="members">{t("Members")}</a>
           <a href="tel:8438704590">{t("Call/Text (843) 870-4590")}</a>
         </div>

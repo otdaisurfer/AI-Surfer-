@@ -7,7 +7,7 @@ import { AuthProvider } from "../context/AuthContext";
 import RouterApp from "../RouterApp";
 import { renderPublicPage } from "./renderPublicPage";
 
-const pages = ["/", "/services", "/pricing", "/wave-check", "/products", "/about", "/contact", "/privacy", "/terms", "/toolkit"];
+const pages = ["/", "/services", "/pricing", "/wave-check", "/products", "/about", "/contact", "/support", "/privacy", "/terms", "/toolkit"];
 
 function app() {
   return (
