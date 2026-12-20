@@ -25,7 +25,7 @@ describe("commercial episode catalogue", () => {
     for (const link of links) {
       history.replaceState(null,"",link.href);
       window.dispatchEvent(new Event("hashchange"));
-      expect(existsSync("public"+player.getAttribute("src"))).toBe(true);
+      expect(existsSync("public"+player.getAttribute("src").split("?")[0])).toBe(true);
       expect(existsSync("public"+player.getAttribute("poster"))).toBe(true);
     }
   });
