@@ -26,6 +26,7 @@ export const publicPages = {
     "About Ocean Tide Drop AI SURFER | Charleston, SC",
   ],
   contact: ["Contact AI SURFER", "Contact Ocean Tide Drop AI SURFER about AI, search visibility and workflows for your small business."],
+  support: ["Support", "Help with AI SURFER purchases, downloads, refunds, and what to do after checkout."],
   privacy: ["Privacy Policy", "How Ocean Tide Drop AI SURFER collects, uses, and protects information for small businesses in Charleston, South Carolina."],
   terms: ["Terms of Service", "Terms for Ocean Tide Drop AI SURFER audits, implementation, and AI services."],
   toolkit: ["AI Wave Check Toolkit", "A 28-page AI Wave Check Toolkit and AI Visibility Report, plus an interactive Notion workspace."],

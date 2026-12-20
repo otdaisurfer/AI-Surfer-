@@ -1,8 +1,9 @@
 import { BookOpen, Download, Mail, Waves } from "lucide-react";
+import { TOOLKIT_PDF_DOWNLOAD_HREF, TOOLKIT_PDF_FILE_NAME } from "./toolkitPdfAccess";
 import { usePageMeta } from "./usePageMeta";
 
-export const TOOLKIT_DOWNLOAD_PDF_HREF = "/downloads/AI-Wave-Check-Toolkit.pdf";
-export const TOOLKIT_DOWNLOAD_PDF_NAME = "AI-Wave-Check-Toolkit.pdf";
+export const TOOLKIT_DOWNLOAD_PDF_HREF = TOOLKIT_PDF_DOWNLOAD_HREF;
+export const TOOLKIT_DOWNLOAD_PDF_NAME = TOOLKIT_PDF_FILE_NAME;
 export const TOOLKIT_DOWNLOAD_NOTION_HREF = "https://app.notion.com/p/4353390315fe81ac87e0e77e88964c35";
 export const TOOLKIT_DOWNLOAD_LEAD_LEAK_HREF = "https://buy.stripe.com/cNi4gz1lp9to46K2xx4gg0c";
 export const TOOLKIT_DOWNLOAD_HELP_EMAIL = "mailto:oceantidedropaisurf@gmail.com";

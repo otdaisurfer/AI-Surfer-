@@ -40,6 +40,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://aisurfer.surf/support</loc>
+    <lastmod>2026-12-17</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://aisurfer.surf/blog/</loc>
     <lastmod>2026-12-14</lastmod>
     <priority>0.7</priority>

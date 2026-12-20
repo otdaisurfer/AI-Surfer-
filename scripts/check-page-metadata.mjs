@@ -14,7 +14,7 @@ const archivedArticles = ["our-story", "building-ai-surfer-one-wave-at-a-time-ep
 const christmasArticle = "christmas-edition";
 const episodeThree = "building-ai-surfer-one-wave-at-a-time-episode-3";
 const articles = [...guideArticles, christmasArticle, episodeThree, ...archivedArticles];
-const slugs = ["services", "pricing", "products", "wave-check", "about", "contact", "toolkit"];
+const slugs = ["services", "pricing", "products", "wave-check", "about", "contact", "support", "toolkit"];
 const episodePaths = episodes.map((episode) => `/episodes/${episode.slug}/`);
 const paths = ["/", "/episodes/", ...episodePaths, ...slugs.map((slug) => "/" + slug), "/blog/", ...articles.map((slug) => `/blog/${slug}/`)];
 const load = (file) => readFile(`dist/${file}`, "utf8");
@@ -116,6 +116,7 @@ const visibleCopy = {
   "/products": ["AI Surfer Products", "$97"],
   "/about": ["About AI Surfer", "Charleston", "South Carolina", "Shannon", "29414", "$0", "$97", "$197", "$497", "$1,997", "$3,997", "$17/mo", "(843) 870-4590", "oceantidedropservice@gmail.com", "not affiliated with the AISurf surf-forecast app"],
   "/contact": ["Get in Touch", "Charleston, South Carolina"],
+  "/support": ["Support", "oceantidedropservice@gmail.com", "Refunds"],
   "/toolkit": ["AI Wave Check Toolkit", "$67"],
 };
 
