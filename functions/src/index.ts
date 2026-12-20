@@ -19,7 +19,7 @@ router.post("/create-checkout-session", async (req, res) => {
         },
       ],
       success_url: `${process.env.FRONTEND_URL}/members`,
-      cancel_url: `${process.env.FRONTEND_URL}/pricing`,
+      cancel_url: "https://aisurfer.surf/pricing",
       metadata: {
         userId,
         tierId,

@@ -42,7 +42,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     form.set('line_items[0][price_data][recurring][interval]', 'month');
     form.set('line_items[0][quantity]', '1');
     form.set('success_url', `${origin}/?session_id={CHECKOUT_SESSION_ID}&status=success`);
-    form.set('cancel_url', `${origin}/?status=cancelled`);
+    form.set('cancel_url', 'https://aisurfer.surf/pricing');
 
     const stripeResponse = await fetch('https://api.stripe.com/v1/checkout/sessions', {
       method: 'POST',

@@ -22,3 +22,4 @@
 
 - [About AI SURFER](https://aisurfer.surf/about): Learn about the business and its approach.
 - [Contact AI SURFER](https://aisurfer.surf/contact): Find public contact options.
+- [Support](https://aisurfer.surf/support): Help with purchases, downloads, refunds, and billing.

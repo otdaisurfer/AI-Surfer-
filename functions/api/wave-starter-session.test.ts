@@ -96,6 +96,7 @@ describe("Wave Starter checkout verification", () => {
     expect(response.status).toBe(503);
     await expect(response.json()).resolves.toEqual({
       ok: false,
+      code: "not_configured",
       error: "Stripe verification is not configured.",
     });
   });

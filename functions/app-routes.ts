@@ -5,6 +5,7 @@ export const APP_ROUTE_PATTERNS = [
   "/products",
   "/about",
   "/contact",
+  "/support",
   "/services",
   "/wave-starter/success",
   "/privacy",
