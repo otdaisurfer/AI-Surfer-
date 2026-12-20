@@ -140,7 +140,7 @@ function indexHtml(transcriptNote) {
   }).join("\n");
 
   return `<!doctype html>
-<html lang="en">
+<html lang="en" class="christmas-site christmas-editorial">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -152,6 +152,7 @@ function indexHtml(transcriptNote) {
   <meta property="og:image" content="${site}/episodes/media/winter-wave.webp">
   <link rel="canonical" href="${site}/episodes/">
   <link rel="stylesheet" href="/episodes/series.css">
+  <link rel="stylesheet" href="/christmas/theme.css">
   ${staticGa4Snippet.trim()}
 </head>
 <body>
@@ -176,7 +177,7 @@ ${cards}
     </nav>
     <nav id="list" aria-label="Episodes"></nav>
   </main>
-  <script type="module" src="/episodes/series.js"></script>
+  <script type="module" src="/episodes/series.js?v=20261219"></script>
 </body>
 </html>
 `;

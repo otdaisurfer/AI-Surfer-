@@ -1,70 +1,114 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
   <url>
     <loc>https://aisurfer.surf/</loc>
+    <lastmod>2026-12-16</lastmod>
     <priority>1.0</priority>
   </url>
-
   <url>
     <loc>https://aisurfer.surf/services</loc>
+    <lastmod>2026-12-13</lastmod>
     <priority>0.9</priority>
   </url>
-
   <url>
     <loc>https://aisurfer.surf/pricing</loc>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.9</priority>
   </url>
-
   <url>
     <loc>https://aisurfer.surf/wave-check</loc>
+    <lastmod>2026-12-14</lastmod>
     <priority>0.9</priority>
   </url>
-
   <url>
     <loc>https://aisurfer.surf/products</loc>
+    <lastmod>2026-12-13</lastmod>
   </url>
-
   <url>
     <loc>https://aisurfer.surf/toolkit</loc>
+    <lastmod>2026-12-13</lastmod>
     <priority>0.8</priority>
   </url>
-
   <url>
     <loc>https://aisurfer.surf/about</loc>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.7</priority>
   </url>
-
   <url>
     <loc>https://aisurfer.surf/contact</loc>
+    <lastmod>2026-12-13</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://aisurfer.surf/blog/</loc>
+    <lastmod>2026-12-14</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://aisurfer.surf/blog/what-is-an-aeo-check/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aisurfer.surf/blog/charleston-small-business-chatgpt-google-ai-overviews/</loc>
+    <lastmod>2026-12-13</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aisurfer.surf/blog/what-does-an-aeo-audit-include-and-cost/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aisurfer.surf/blog/christmas-edition/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://aisurfer.surf/blog/our-story/</loc>
+    <lastmod>2026-12-06</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://aisurfer.surf/blog/building-ai-surfer-one-wave-at-a-time-episode-1/</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://aisurfer.surf/blog/building-ai-surfer-one-wave-at-a-time-episode-2/</loc>
+    <lastmod>2026-11-16</lastmod>
     <priority>0.7</priority>
   </url>
 
-  <url><loc>https://aisurfer.surf/blog/</loc><priority>0.7</priority></url>
-  <url><loc>https://aisurfer.surf/blog/what-is-an-aeo-check/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
-  <url><loc>https://aisurfer.surf/blog/charleston-small-business-chatgpt-google-ai-overviews/</loc><lastmod>2026-12-13</lastmod><priority>0.8</priority></url>
-  <url><loc>https://aisurfer.surf/blog/what-does-an-aeo-audit-include-and-cost/</loc><lastmod>2026-12-13</lastmod><priority>0.8</priority></url>
-  <url><loc>https://aisurfer.surf/blog/christmas-edition/</loc><priority>0.7</priority></url>
-  <url><loc>https://aisurfer.surf/blog/our-story/</loc><priority>0.7</priority></url>
-  <url><loc>https://aisurfer.surf/blog/building-ai-surfer-one-wave-at-a-time-episode-1/</loc><priority>0.7</priority></url>
-  <url><loc>https://aisurfer.surf/blog/building-ai-surfer-one-wave-at-a-time-episode-2/</loc><priority>0.7</priority></url>
   <url>
     <loc>https://aisurfer.surf/episodes/</loc>
+    <lastmod>2026-12-10</lastmod>
   </url>
-  <url><loc>https://aisurfer.surf/episodes/ai-fin-on-the-job/</loc></url>
-  <url><loc>https://aisurfer.surf/episodes/ocean-tide-drop/</loc></url>
-  <url><loc>https://aisurfer.surf/episodes/ai-fin-cartoon/</loc></url>
-  <url><loc>https://aisurfer.surf/episodes/lead-leaks/</loc></url>
-  <url><loc>https://aisurfer.surf/episodes/wave-check/</loc></url>
-  <url><loc>https://aisurfer.surf/episodes/offer-ladder/</loc></url>
-  <url><loc>https://aisurfer.surf/episodes/busy-shop/</loc></url>
-  <url><loc>https://aisurfer.surf/episodes/business-owner/</loc></url>
-  <url><loc>https://aisurfer.surf/episodes/starter-kit/</loc></url>
-  <url><loc>https://aisurfer.surf/episodes/day-15/</loc></url>
-  <url><loc>https://aisurfer.surf/episodes/black-friday/</loc></url>
-  <url><loc>https://aisurfer.surf/episodes/ai-visibility/</loc></url>
-  <url><loc>https://aisurfer.surf/episodes/big-kahuna/</loc></url>
-  <url><loc>https://aisurfer.surf/episodes/product-ladder/</loc></url>
-  <url><loc>https://aisurfer.surf/episodes/christmas-short/</loc></url>
-  <url><loc>https://aisurfer.surf/episodes/winter-wave/</loc></url>
+  <url>
+    <loc>https://aisurfer.surf/blog/building-ai-surfer-one-wave-at-a-time-episode-3/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url><loc>https://aisurfer.surf/episodes/ai-fin-on-the-job/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://aisurfer.surf/episodes/ocean-tide-drop/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://aisurfer.surf/episodes/ai-fin-cartoon/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://aisurfer.surf/episodes/lead-leaks/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://aisurfer.surf/episodes/wave-check/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://aisurfer.surf/episodes/offer-ladder/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://aisurfer.surf/episodes/busy-shop/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://aisurfer.surf/episodes/business-owner/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://aisurfer.surf/episodes/starter-kit/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://aisurfer.surf/episodes/day-15/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://aisurfer.surf/episodes/black-friday/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://aisurfer.surf/episodes/ai-visibility/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://aisurfer.surf/episodes/big-kahuna/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://aisurfer.surf/episodes/product-ladder/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://aisurfer.surf/episodes/christmas-short/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://aisurfer.surf/episodes/winter-wave/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://aisurfer.surf/episodes/lead-leaks-nov/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://aisurfer.surf/episodes/holiday-dms/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://aisurfer.surf/episodes/christmas-lead-leak-finder/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://aisurfer.surf/episodes/christmas-wave/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://aisurfer.surf/episodes/bot-menu-kite/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://aisurfer.surf/episodes/holiday-wave-check/</loc><lastmod>2026-12-19</lastmod></url>
 </urlset>

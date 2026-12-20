@@ -16,9 +16,12 @@ export default function About() {
           customer care, or automation.
         </p>
         <p className="mt-5 text-lg leading-8 text-slate-300">
-          From there, businesses can choose the implementation wave that fits: the AEO + GEO Wave Audit
+          From there, businesses can choose the implementation wave that fits: the AEO Wave Audit
           ($97), Wave Starter ($497), Wave Builder ($1,997), or Tsunami Growth ($3,997) — covering AI
-          visibility, lead flow, follow-up, content, and automation.
+          visibility, generative search, lead flow, follow-up, content, and automation.
+        </p>
+        <p className="mt-5 text-lg leading-8 text-slate-300">
+          One quick note: Ocean Tide Drop AI SURFER is not affiliated with the AISurf surf-forecast app or The AI Surfer (Tempe, AZ).
         </p>
 
         <div className="mt-10 grid gap-4 sm:grid-cols-2">

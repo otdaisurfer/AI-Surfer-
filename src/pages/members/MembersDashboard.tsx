@@ -158,8 +158,8 @@ export default function MembersDashboard() {
       <section style={styles.promptArchitect}>
         <div>
           <p style={styles.kicker}>PRICING & PAYMENTS</p>
-          <h2 style={{ margin: 0 }}>Membership, Services & Monthly Support</h2>
-          <p style={styles.productText}>Membership is $17/month. View every service price and choose optional monthly support through secure Stripe checkout.</p>
+          <h2 style={{ margin: 0 }}>Services & Optional Support</h2>
+          <p style={styles.productText}>View current service prices and choose optional monthly support through secure Stripe checkout. Existing workspace access is managed separately.</p>
         </div>
         <button type="button" onClick={() => navigate("/members/pricing")} style={styles.cta}>View Pricing & Payments</button>
       </section>

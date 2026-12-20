@@ -21,6 +21,7 @@ export const publicPages = {
 
 export const privatePages = {
   "toolkit-access": ["Your AI Wave Check Toolkit", "Download your AI Wave Check Toolkit and open your Notion workspace."],
+  "toolkit-download": ["You're in — your AI Wave Check Toolkit", "Download the 20-page AI Wave Check Toolkit PDF and open the Notion toolkit. No giant AI project required."],
 };
 
 const offerCatalogs = {
@@ -35,6 +36,8 @@ const markers = {
   shareTitle: /(<meta property="og:title" content=")[^"]+(")/,
   description: /(<meta name="description" content=")[^"]+(")/,
   shareDescription: /(<meta property="og:description" content=")[^"]+(")/,
+  twitterTitle: /(<meta name="twitter:title" content=")[^"]+(")/,
+  twitterDescription: /(<meta name="twitter:description" content=")[^"]+(")/,
 };
 
 const viewport = '<meta name="viewport" content="width=device-width, initial-scale=1.0" />';
@@ -54,6 +57,7 @@ export function applyPageHead(html, slug, label, description, robots, fullTitle)
   description = escapeAttr(description);
   for (const [key, value] of Object.entries({
     canonical: url, shareUrl: url, title, shareTitle: title, description, shareDescription: description,
+    twitterTitle: title, twitterDescription: description,
   })) {
     const marker = markers[key];
     if (!marker.test(html)) throw new Error(`Cannot generate /${slug}: missing ${key} in built index.html`);

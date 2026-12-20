@@ -1,6 +1,6 @@
 import { LanguagePicker, useLanguage } from "../../features/languages/Language";
 import { translate } from "../../features/languages/copy";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, Loader2, Sparkles } from "lucide-react";
 import OceanBackground from "../../components/landing/OceanBackground";
@@ -69,8 +69,14 @@ export default function WaveAudit() {
   const [submissionId, setSubmissionId] = useState("");
   const [saveStatus, setSaveStatus] = useState<"saving" | "saved" | "uncertain">("saving");
   const [saveError, setSaveError] = useState("");
+  const reportedReceipts = useRef(new Set<string>());
 
   const result = useMemo(() => Object.values(answers).every(Boolean) ? calculateWaveAuditResult(answers) : null, [answers]);
+  const reportSavedReceipt = (receipt: string) => {
+    if (!result || !receipt || reportedReceipts.current.has(receipt)) return;
+    reportedReceipts.current.add(receipt);
+    sendWaveCheckComplete(result);
+  };
   const currentQuestion = QUESTIONS[step];
   const selectedValue = answers[currentQuestion.key];
 
@@ -112,7 +118,7 @@ export default function WaveAudit() {
     if (saved.status === "saved") {
       setSaveError("");
       setSubmitted(true);
-      sendWaveCheckComplete(result);
+      reportSavedReceipt(receipt);
     } else {
       setSaveError("We couldn't confirm your report was saved. Please try again so we don't lose your Wave Check.");
     }
@@ -125,7 +131,7 @@ export default function WaveAudit() {
     const saved = await persistLead(submissionId);
     if (saved) {
       setSubmitted(true);
-      if (result) sendWaveCheckComplete(result);
+      reportSavedReceipt(submissionId);
     }
     setSubmitting(false);
   };
@@ -150,7 +156,7 @@ export default function WaveAudit() {
             Answer engine optimization (AEO) is how a business shows up when someone asks an AI assistant for a recommendation. This Free AI Wave Check is the free starting point: five questions about your business, not a crawl of your website. You answer what you do, how big the team is, where the time goes, where opportunities slip away, and what you want AI to improve first.
           </p>
           <p className="mt-4 leading-7">
-            From those answers you get an AI Opportunity Score and a recommended AI Surfer agent as a practical first step. It is for small and local businesses, including businesses in Charleston, South Carolina, that want to find leads, follow up, create content, handle customer care, or take repetitive work off the team. The deeper AEO + GEO Wave Audit is a separate $97 visibility review.
+            From those answers you get an AI Opportunity Score and a recommended AI Surfer agent as a practical first step. It is for small and local businesses, including businesses in Charleston, South Carolina, that want to find leads, follow up, create content, handle customer care, or take repetitive work off the team. The deeper AEO Wave Audit is a separate $97 visibility review.
           </p>
           <h3 className="mt-6 text-lg font-black text-white">Read the guides behind the check</h3>
           <ul className="mt-3 list-disc space-y-2 pl-5">

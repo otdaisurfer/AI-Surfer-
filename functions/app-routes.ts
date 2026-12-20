@@ -14,6 +14,7 @@ export const APP_ROUTE_PATTERNS = [
   "/wave-check",
   "/toolkit",
   "/toolkit-access",
+  "/toolkit-download",
   "/login",
   "/reset-password",
   "/audit/success",

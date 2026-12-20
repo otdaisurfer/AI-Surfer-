@@ -25,9 +25,10 @@ describe("launch revenue conversion path", () => {
     const cards = [...container.querySelectorAll(".product-visual-card")];
     const names = cards.map((card) => card.querySelector("h3")?.textContent);
     expect(names).toContain("Free AI Wave Check");
-    expect(names).toContain("AEO + GEO Wave Audit");
+    expect(names).toContain("AEO Wave Audit");
+    expect(names).not.toContain("AEO + GEO Wave Audit");
     expect(names).not.toContain("AI Wave Audit");
-    const audit = [...container.querySelectorAll("a")].find((a) => a.textContent?.trim() === "Get My AEO + GEO Audit");
+    const audit = [...container.querySelectorAll("a")].find((a) => a.textContent?.trim() === "Get My AEO Wave Audit");
     expect(audit?.getAttribute("href")).toBe("https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a");
     act(() => root.unmount());
   });
@@ -44,11 +45,11 @@ describe("launch revenue conversion path", () => {
     act(() => root.unmount());
   });
 
-  it("shows the live membership price and Stripe checkout", () => {
+  it("removes the retired membership checkout while preserving service prices", () => {
     const { container, root } = renderPricing();
-    const join = [...container.querySelectorAll("a")].find((a) => a.textContent?.includes("Join AI SURFER"));
-    expect(join?.getAttribute("href")).toBe("https://buy.stripe.com/cNi00j5BFcFAcDg7RR4gg03");
-    expect(join?.textContent).toContain("$17/month");
+    expect(container.querySelector('a[href="https://buy.stripe.com/cNi00j5BFcFAcDg7RR4gg03"]')).toBeNull();
+    expect(container.textContent).not.toMatch(/\$17\s*\/\s*month/);
+    for (const price of ["$97", "$497", "$1,997", "$3,997"]) expect(container.textContent).toContain(price);
     expect(container.querySelector('a[href="/services"]')).not.toBeNull();
     act(() => root.unmount());
   });
