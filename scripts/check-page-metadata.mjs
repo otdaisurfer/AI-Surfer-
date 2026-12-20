@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { JSDOM } from "jsdom";
+import { episodes } from "../public/episodes/catalog.js";
 
 const site = "https://aisurfer.surf";
 const guideArticles = [
+  "what-is-an-aeo-check",
   "charleston-small-business-chatgpt-google-ai-overviews",
   "what-does-an-aeo-audit-include-and-cost",
 ];
@@ -13,7 +15,8 @@ const christmasArticle = "christmas-edition";
 const episodeThree = "building-ai-surfer-one-wave-at-a-time-episode-3";
 const articles = [...guideArticles, christmasArticle, episodeThree, ...archivedArticles];
 const slugs = ["services", "pricing", "products", "wave-check", "about", "contact", "support", "toolkit"];
-const paths = ["/", "/episodes/", ...slugs.map((slug) => "/" + slug), "/blog/", ...articles.map((slug) => `/blog/${slug}/`)];
+const episodePaths = episodes.map((episode) => `/episodes/${episode.slug}/`);
+const paths = ["/", "/episodes/", ...episodePaths, ...slugs.map((slug) => "/" + slug), "/blog/", ...articles.map((slug) => `/blog/${slug}/`)];
 const load = (file) => readFile(`dist/${file}`, "utf8");
 
 test("robots and sitemap advertise only the current public URLs", async () => {
@@ -35,10 +38,14 @@ for (const path of paths) {
     const shareUrl = [...document.querySelectorAll('meta[property="og:url"]')].map((el) => el.content);
     assert.deepEqual(canonical, [site + path]);
     assert.deepEqual(shareUrl, [site + path]);
-    if (!path.startsWith("/blog/")) {
-      const entry = document.querySelector('script[type="module"]').getAttribute("src");
-      if (path === "/episodes/") assert.equal(entry, "/episodes/series.js");
-      else assert.match(entry, /^\/assets\//);
+    const moduleScript = document.querySelector('script[type="module"]');
+    if (path === "/episodes/") {
+      const entry = moduleScript.getAttribute("src").split("?")[0];
+      assert.equal(entry, "/episodes/series.js");
+      await load(entry.slice(1));
+    } else if (!path.startsWith("/blog/") && !path.startsWith("/episodes/")) {
+      const entry = moduleScript.getAttribute("src").split("?")[0];
+      assert.match(entry, /^\/assets\//);
       await load(entry.slice(1));
     }
     dom.window.close();

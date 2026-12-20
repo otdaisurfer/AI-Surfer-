@@ -493,6 +493,10 @@ export default function SitesLanding() {
           <a href="/toolkit">AI Wave Check Toolkit</a>
           <a href="/pricing">Pricing</a>
           <a href="/blog/">{t("Our Journey")}</a>
+          <a href="/episodes/">{t("Episodes")}</a>
+          <a href="/blog/what-is-an-aeo-check/">What is an AEO check?</a>
+          <a href="/blog/charleston-small-business-chatgpt-google-ai-overviews/">Charleston ChatGPT and AI Overviews</a>
+          <a href="/blog/what-does-an-aeo-audit-include-and-cost/">AEO audit cost</a>
           <a href="/members">{t("Members")}</a>
           <a href="tel:8438704590">Call/Text (843) 870-4590</a>
         </div>
