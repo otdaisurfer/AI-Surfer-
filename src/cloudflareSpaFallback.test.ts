@@ -18,6 +18,8 @@ describe("Cloudflare Pages routing", () => {
     expect(routes.include).toEqual(["/*"]);
     expect(routes.exclude).toEqual(expect.arrayContaining(["/*.ico"]));
     expect(routes.exclude).not.toEqual(expect.arrayContaining(["/api/*", "/blog/*", "/downloads/*"]));
+    expect(routes.exclude).not.toContain("/*.mp4");
+    expect(routes.exclude).not.toContain("/videos/*");
     expect(existsSync("public/favicon.ico")).toBe(true);
   });
 });

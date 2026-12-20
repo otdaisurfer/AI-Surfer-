@@ -1,3 +1,4 @@
+import ExplainerVideo from "../../components/ExplainerVideo";
 import ProductVisualCatalog from "../../components/ProductVisualCatalog";
 import WaveHandlerVisual from "../../components/WaveHandlerVisual";
 import { useEffect } from "react";
@@ -28,7 +29,7 @@ const offers = [
     price: "$97",
     priceValue: 97,
     text: "See how your business appears across AI answers, generative search, and traditional search—and get the clearest visibility fixes to make first.",
-    cta: "Get My AEO Wave Audit",
+    cta: "Get My Audit",
     href: AEO_WAVE_AUDIT_URL,
     kind: "checkout" as const,
     featured: true,
@@ -38,7 +39,7 @@ const offers = [
     price: "$497",
     priceValue: 497,
     text: "A focused implementation sprint to turn your clearest AI opportunity into a working business system.",
-    cta: "Buy Wave Starter",
+    cta: "Start My Build",
     href: WAVE_STARTER_URL,
     kind: "checkout" as const,
   },
@@ -51,7 +52,7 @@ const offers = [
     price: "$1,997",
     priceValue: 1997,
     text: "A larger build for businesses ready to connect AI visibility, lead flow, follow-up, and automation into one practical growth system.",
-    cta: "Request a Strategy Call",
+    cta: "Book a Strategy Call",
     href: STRATEGY_CALL_URL,
     kind: "strategy" as const,
   },
@@ -60,7 +61,7 @@ const offers = [
     price: "$3,997",
     priceValue: 3997,
     text: "Strategy plus deeper implementation for businesses that need multiple AI systems working together across the customer journey.",
-    cta: "Talk With AI Surfer",
+    cta: "Book a Strategy Call",
     href: STRATEGY_CALL_URL,
     kind: "strategy" as const,
   },
@@ -83,19 +84,18 @@ export default function Pricing() {
   };
 
   return (
-    <main className="christmas-offers min-h-screen bg-slate-950 px-5 py-16 text-white">
+    <main className="christmas-offers min-h-screen bg-slate-950 px-5 py-8 text-white">
       <section className="mx-auto max-w-6xl">
         <div className="text-center">
-          <p className="text-xs font-black uppercase tracking-[0.2em] text-cyan-300">Ocean Tide Drop AI SURFER</p>
-          <h1 className="mt-3 text-5xl font-black md:text-6xl">Choose Your AI Wave 🌊</h1>
-          <p className="mx-auto mt-5 max-w-3xl text-lg leading-8 text-slate-300">
-            Start with the $97 AEO Wave Audit to see where your business is missing from AI answers, generative search, and traditional search, then choose the implementation wave that fits the opportunity.
+          <p className="text-xs font-black uppercase tracking-[0.2em] text-cyan-200">Ocean Tide Drop AI SURFER</p>
+          <h1 className="mt-3 text-3xl font-black text-white md:text-5xl">Simple AI Help for Small Businesses, Starting Free</h1>
+          <p className="mx-auto mt-4 max-w-3xl text-base leading-7 text-slate-100 md:text-lg">
+            The free AI Wave Check comes first. Start with the $97 AEO Wave Audit when you want a deeper look at where your business is missing from AI answers.
           </p>
+          <ExplainerVideo slug="pricing" />
         </div>
 
-      <WaveHandlerVisual />
-
-        <div id="packages" className="mt-12 scroll-mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+        <div id="packages" className="mt-8 scroll-mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
           {offers.map((offer) => (
             <article key={offer.title} className={`rounded-3xl border p-7 ${offer.featured ? "border-cyan-300 bg-cyan-300/10" : "border-white/10 bg-white/[0.04]"}`}>
               <h2 className="text-2xl font-black">{offer.title}</h2>
@@ -113,6 +113,8 @@ export default function Pricing() {
             </article>
           ))}
         </div>
+
+        <WaveHandlerVisual />
 
         <section className="mt-12">
           <h2 className="text-3xl font-black">Explore every AI SURFER product</h2>

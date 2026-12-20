@@ -2,6 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
+body {
+  background-color: #060c18;
+}
+
 /** Lighting & Landing polish **/
 .landing-light-overlay {
   position: absolute;

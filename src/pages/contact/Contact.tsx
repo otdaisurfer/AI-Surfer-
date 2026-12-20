@@ -1,194 +1,109 @@
-import React, { useState } from "react";
+import { FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
+import ExplainerVideo from "../../components/ExplainerVideo";
 import PageWrapper from "../../components/PageWrapper";
-import { Sparkles, Loader2, Send, CheckCircle2, MapPin, Mail, Phone, Anchor } from "lucide-react";
-import hatterasBg from "../../assets/images/hatteras_light_bg_1779221087362.png";
+import { PUBLIC_LEAD_FALLBACK, submitPublicLead } from "../../features/contact/submitPublicLead";
+import { sendGaEvent } from "../../lib/ga4";
+import { Mail, Phone, MapPin } from "lucide-react";
+
+const EMPTY = { name: "", email: "", phone: "", business: "", message: "", consent: false };
 
 export default function Contact() {
-  const [inquiry, setInquiry] = useState("");
-  const [isConsulting, setIsConsulting] = useState(false);
-  const [consultResult, setConsultResult] = useState<string | null>(null);
+  const [fields, setFields] = useState(EMPTY);
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [error, setError] = useState("");
 
-  const handleConsult = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!inquiry.trim()) return;
+  const update = (key: keyof typeof EMPTY, value: string | boolean) => {
+    setFields((current) => ({ ...current, [key]: value }));
+  };
 
-    setIsConsulting(true);
-    try {
-      setConsultResult("");
-      const response = await fetch("/api/ai/generate-stream", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ 
-          prompt: inquiry,
-          systemInstruction: "You are the AI Surfer Lead Strategist. The user is inquiring about services. Provide an extremely streamlined, concise set of 'Preliminary Strategic Initializations'. Output a highly constrained summary directly answering the prompt. Keep it professional, brief and to the point (no more than 3 bullet points)."
-        }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        setConsultResult(errorData.error || "Failed to initialize strategy. Please check your API key in Settings > Secrets.");
-        return;
-      }
-
-      const reader = response.body?.getReader();
-      const decoder = new TextDecoder("utf-8");
-      let fullText = "";
-      if (reader) {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          const chunkStr = decoder.decode(value, { stream: true });
-          const lines = chunkStr.split('\n');
-          for (const line of lines) {
-            if (line.startsWith('data: ')) {
-               const dataStr = line.slice(6);
-               if (dataStr === '[DONE]') break;
-               try {
-                 const parsed = JSON.parse(dataStr);
-                 if (parsed.text) {
-                   fullText += parsed.text;
-                   setConsultResult(fullText);
-                 }
-               } catch {
-                 // Ignore parsing errors
-               }
-            }
-          }
-        }
-      }
-    } catch (err) {
-      console.error("Consult Error:", err);
-    } finally {
-      setIsConsulting(false);
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!fields.consent || status === "sending") return;
+    setStatus("sending");
+    setError("");
+    const saved = await submitPublicLead({
+      name: fields.name,
+      email: fields.email,
+      phone: fields.phone,
+      business: fields.business,
+      message: fields.message,
+      source: "contact",
+    });
+    if (saved.ok) {
+      sendGaEvent("generate_lead", { lead_source: "contact" });
+      setStatus("sent");
+      setFields(EMPTY);
+      return;
     }
+    setStatus("error");
+    setError(saved.error || PUBLIC_LEAD_FALLBACK);
   };
 
   return (
-    <PageWrapper maxWidth="max-w-7xl" showHero={false}>
-      {/* CONTACT SECTION WITH COASTAL BACKGROUND */}
-      <section className="relative flex flex-col items-center justify-center py-10 rounded-[3rem] overflow-hidden border border-white/5 bg-zinc-950/40 backdrop-blur-sm">
-        {/* Background Image */}
-        <div className="absolute inset-0 z-0">
-          <img 
-            src={hatterasBg} 
-            alt="Coastal Lighthouse background" 
-            className="w-full h-full object-cover opacity-[0.18] pointer-events-none mix-blend-lighten"
-            referrerPolicy="no-referrer"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/60 to-zinc-950/85"></div>
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#00eaff]/10 blur-[150px] rounded-full pointer-events-none"></div>
+    <PageWrapper maxWidth="max-w-3xl" showHero={false} showLargeLogo={false}>
+      <section className="rounded-3xl border border-white/15 bg-[#07111c] px-5 py-8 text-white md:px-10 md:py-12">
+        <p className="text-xs font-black uppercase tracking-[0.22em] text-cyan-200">Ocean Tide Drop AI SURFER</p>
+        <h1 className="mt-3 text-4xl font-black leading-tight text-white md:text-5xl">Talk to Shannon About Your Business</h1>
+        <p className="mt-4 max-w-2xl text-lg leading-8 text-slate-100">
+          Tell us what&apos;s slowing your business down. We&apos;ll reply within 1 business day, or call/text <a className="font-bold text-cyan-200 underline" href="tel:8438704590">(843) 870-4590</a>.
+        </p>
+        <ExplainerVideo slug="contact" />
+
+        {status === "sent" ? (
+          <p role="status" className="mt-8 rounded-2xl border border-emerald-300/40 bg-emerald-400/10 px-5 py-4 text-lg font-semibold text-emerald-100">
+            Thanks! Shannon will reply within 1 business day.
+          </p>
+        ) : (
+          <form className="mt-8 grid gap-4" onSubmit={submit}>
+            <label className="grid gap-2 text-sm font-bold text-slate-100">
+              Name
+              <input required autoComplete="name" value={fields.name} onChange={(event) => update("name", event.target.value)} className="rounded-xl border border-white/20 bg-slate-950 px-4 py-3 text-base font-medium text-white" />
+            </label>
+            <label className="grid gap-2 text-sm font-bold text-slate-100">
+              Email
+              <input required type="email" autoComplete="email" value={fields.email} onChange={(event) => update("email", event.target.value)} className="rounded-xl border border-white/20 bg-slate-950 px-4 py-3 text-base font-medium text-white" />
+            </label>
+            <label className="grid gap-2 text-sm font-bold text-slate-100">
+              Phone <span className="font-medium text-slate-300">(optional)</span>
+              <input type="tel" autoComplete="tel" value={fields.phone} onChange={(event) => update("phone", event.target.value)} className="rounded-xl border border-white/20 bg-slate-950 px-4 py-3 text-base font-medium text-white" />
+            </label>
+            <label className="grid gap-2 text-sm font-bold text-slate-100">
+              Business
+              <input required autoComplete="organization" value={fields.business} onChange={(event) => update("business", event.target.value)} className="rounded-xl border border-white/20 bg-slate-950 px-4 py-3 text-base font-medium text-white" />
+            </label>
+            <label className="grid gap-2 text-sm font-bold text-slate-100">
+              What do you want help with?
+              <textarea required value={fields.message} onChange={(event) => update("message", event.target.value)} className="min-h-36 rounded-xl border border-white/20 bg-slate-950 px-4 py-3 text-base font-medium text-white" />
+            </label>
+            <label className="flex items-start gap-3 text-sm leading-6 text-slate-100">
+              <input className="mt-1" type="checkbox" checked={fields.consent} onChange={(event) => update("consent", event.target.checked)} />
+              <span>I agree to let Ocean Tide Drop AI SURFER save these details and contact me about my request.</span>
+            </label>
+            <button type="submit" disabled={status === "sending" || !fields.consent} className="justify-self-start rounded-full bg-cyan-300 px-6 py-3 text-sm font-black text-slate-950 disabled:opacity-50">
+              {status === "sending" ? "Sending…" : "Send My Message"}
+            </button>
+            {status === "error" && <p role="alert" className="rounded-2xl border border-amber-300/40 bg-amber-300/10 px-4 py-3 text-sm font-semibold text-amber-50">{error}</p>}
+          </form>
+        )}
+
+        <div className="mt-10 grid gap-4 text-slate-100 md:grid-cols-2">
+          <p className="flex items-center gap-2"><MapPin className="h-4 w-4 text-cyan-200" /> Charleston, South Carolina</p>
+          <a className="flex items-center gap-2 break-all hover:text-white" href="mailto:oceantidedropservice@gmail.com"><Mail className="h-4 w-4 text-cyan-200" /> oceantidedropservice@gmail.com</a>
+          <a className="flex items-center gap-2 hover:text-white" href="tel:8438704590"><Phone className="h-4 w-4 text-cyan-200" /> Call/Text (843) 870-4590</a>
+          <Link className="font-bold text-cyan-200" to="/pricing">See pricing</Link>
         </div>
 
-        <div className="relative max-w-4xl mx-auto px-6 text-center z-10 w-full">
-          <div className="flex justify-center mb-6">
-            <span className="text-[10px] bg-cyan-400/15 border border-cyan-400/30 text-cyan-400 font-bold uppercase tracking-[0.4em] px-4 py-2 rounded-full">
-              AI Surfer Head Office
-            </span>
-          </div>
-
-          <h1 className="text-4xl md:text-6xl font-extrabold leading-tight drop-shadow-[0_0_20px_rgba(0,195,255,0.25)] mb-6 text-white font-orbitron uppercase">
-            Get in Touch
-          </h1>
-
-          <p className="mt-4 text-base md:text-lg text-white/80 max-w-2xl mx-auto mb-16 underline decoration-cyan-400/40 decoration-2">
-            The AI Surfer team is here to help you ride the perfect frequency of growth. Directly operating from the beautiful city of Charleston, South Carolina, we're ready to architect your digital horizon.
-          </p>
-
-          <div className="mb-20 glass-card p-10 border border-white/10 bg-black/60 backdrop-blur-md rounded-[2rem] text-left">
-            <div className="flex items-center gap-3 mb-8">
-              <Sparkles className="w-5 h-5 text-[#00eaff]" />
-              <h2 className="text-xl font-black uppercase text-white tracking-tighter">AI Pre-Consultancy Initialization_</h2>
-            </div>
-            
-            {!consultResult ? (
-              <form onSubmit={handleConsult} className="space-y-6">
-                <p className="text-xs text-white/40 uppercase tracking-widest font-bold font-mono">Describe your brand challenge, project vision, or automation needs:</p>
-                <textarea 
-                  value={inquiry}
-                  onChange={(e) => setInquiry(e.target.value)}
-                  placeholder="E.g. We want to automate our booking flow for local beach cottage rentals, or implement search grounding..."
-                  className="w-full bg-black/80 border border-white/10 p-6 text-white text-sm font-medium focus:outline-none focus:border-[#00eaff]/50 transition-all min-h-[150px] resize-none"
-                />
-                <button 
-                  type="submit"
-                  disabled={isConsulting || !inquiry.trim()}
-                  className="bg-white text-black px-10 py-4 text-[10px] font-black uppercase tracking-[0.3em] hover:bg-[#00eaff] transition-all disabled:opacity-50 flex items-center gap-4"
-                >
-                  {isConsulting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                  {isConsulting ? "Synthesizing Strategy..." : "Initialize Coastal Strategy"}
-                </button>
-              </form>
-            ) : (
-              <div className="animate-in fade-in slide-in-from-bottom-4 duration-1000">
-                <div className="flex items-center justify-between mb-8">
-                  <h3 className="text-[#00eaff] text-[10px] font-black uppercase tracking-[0.3em]">Neural Recommendation Output</h3>
-                  <button 
-                    onClick={() => { setConsultResult(null); setInquiry(""); }}
-                    className="text-white/40 hover:text-white text-[8px] font-black uppercase tracking-widest"
-                  >
-                    Reset Initialization
-                  </button>
-                </div>
-                <div className="prose prose-invert max-w-none text-zinc-300 text-sm leading-relaxed whitespace-pre-wrap mb-10">
-                  {consultResult}
-                </div>
-                <div className="p-6 border border-emerald-500/30 bg-emerald-500/5 rounded-xl flex items-center gap-4">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-                  <p className="text-[10px] font-black uppercase text-emerald-500 tracking-widest">Initialization Complete. Our elite strategists are ready for your call.</p>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-8 max-w-2xl mx-auto text-left mb-16">
-            <div className="bg-white/5 border border-white/10 rounded-2xl p-8 backdrop-blur-md accent-glow-cyan">
-              <h3 className="text-[#00eaff] font-bold text-xl mb-4 font-display flex items-center gap-2 font-orbitron uppercase">
-                <Anchor className="w-5 h-5 text-cyan-400" /> Start Your Project
-              </h3>
-              <div className="flex flex-col gap-3">
-                <div className="flex items-center gap-3 text-lg text-white/80">
-                  <MapPin className="w-5 h-5 text-[#00eaff]" />
-                  <span>Charleston, South Carolina</span>
-                </div>
-                <p className="text-xs text-white/40 uppercase tracking-widest font-black font-mono mb-4">Charleston HQ_</p>
-                <Link to="/pricing#packages" className="inline-block px-6 py-3 bg-cyan-500/10 border border-cyan-400 text-cyan-400 text-center font-black uppercase text-[10px] tracking-widest hover:bg-cyan-400 hover:text-black transition-all">Start Your Project</Link>
-              </div>
-            </div>
-
-            <div className="bg-white/5 border border-white/10 rounded-2xl p-8 backdrop-blur-md accent-glow-purple">
-              <h3 className="text-purple-400 font-bold text-xl mb-4 font-display uppercase tracking-widest font-orbitron">Connect</h3>
-              <div className="flex flex-col gap-3">
-                <a href="mailto:oceantidedropservice@gmail.com" className="text-xs hover:text-white transition-colors break-all flex items-center gap-2">
-                  <Mail className="w-3 h-3 text-[#00eaff]" /> oceantidedropservice@gmail.com
-                </a>
-                <a href="tel:8438704590" className="text-xs hover:text-white transition-colors flex items-center gap-2">
-                  <Phone className="w-3 h-3 text-purple-400" /> (843) 870-4590
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <div className="max-w-3xl mx-auto text-left mt-16 pb-10">
-            <h3 className="text-2xl font-black uppercase tracking-tighter text-white mb-8 border-b border-white/10 pb-4">Frequently Asked Questions</h3>
-            
-            <div className="space-y-6">
-              <div className="bg-white/5 border border-white/10 p-6 rounded-xl">
-                <h4 className="text-cyan-400 font-bold mb-2">How long does a typical project iteration take?</h4>
-                <p className="text-sm text-white/70">Initial diagnostics and strategy take 2-4 days. Full deployment cycles depend on the wave, but typically range from 2 to 6 weeks for core infrastructure.</p>
-              </div>
-
-              <div className="bg-white/5 border border-white/10 p-6 rounded-xl">
-                <h4 className="text-cyan-400 font-bold mb-2">Do you provide ongoing maintenance and monitoring?</h4>
-                <p className="text-sm text-white/70">Optional monthly support is offered separately from one-time services. Reports and blueprints include recommendations, and implementation is a separate step. Call (843) 870-4590 or email oceantidedropservice@gmail.com if you want to talk through what fits your business.</p>
-              </div>
-
-              <div className="bg-white/5 border border-white/10 p-6 rounded-xl">
-                <h4 className="text-cyan-400 font-bold mb-2">What happens after I initialize a strategy above?</h4>
-                <p className="text-sm text-white/70">The AI model provides preliminary guidance. Our lead strategist reviews your log and will reach out via email or phone to architect a specific project roadmap.</p>
-              </div>
-            </div>
-          </div>
+        <div className="mt-12 grid gap-4 text-left">
+          <h2 className="text-2xl font-black text-white">Questions people ask first</h2>
+          <article className="rounded-2xl border border-white/10 bg-white/5 p-5">
+            <h3 className="font-bold text-cyan-200">How soon will I hear back?</h3>
+            <p className="mt-2 text-sm leading-6 text-slate-100">Shannon replies within 1 business day. If it is faster to talk, call or text (843) 870-4590.</p>
+          </article>
+          <article className="rounded-2xl border border-white/10 bg-white/5 p-5">
+            <h3 className="font-bold text-cyan-200">Do you provide ongoing maintenance?</h3>
+            <p className="mt-2 text-sm leading-6 text-slate-100">Optional monthly support is separate from one-time services. Reports include recommendations, and implementation is a separate step.</p>
+          </article>
         </div>
       </section>
     </PageWrapper>

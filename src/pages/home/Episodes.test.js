@@ -8,7 +8,7 @@ describe("commercial episode catalogue", () => {
     history.replaceState(null, "", "/episodes/?lang=es");
     await import("../../../public/episodes/series.js");
     const picker = document.querySelector("select");
-    const player = document.querySelector("video");
+    const player = document.querySelector("#player");
     expect(player.getAttribute("src")).toBe("/episodes/media/holiday-wave-check.mp4");
     expect(document.querySelector("#wave")?.getAttribute("href")).toBe("/wave-check?lang=es");
     player.scrollIntoView = () => {};

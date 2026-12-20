@@ -90,7 +90,7 @@ export default function ToolkitAccess() {
         <section className="mt-12 rounded-[2rem] border border-[#ffc14a]/25 bg-[#ffc14a]/8 p-7">
           <h2 className="text-2xl font-black text-white">When you want a closer look at lost leads</h2>
           <p className="mt-3 leading-7 text-[#d7e4ee]">
-            The $197 Lead Leak Finder is a gentle next step when follow-up feels fuzzy. It looks at where inquiries arrive, how fast they get a reply, and where good people drift away.
+            The $197 Lead Leak Review is a gentle next step when follow-up feels fuzzy. It looks at where inquiries arrive, how fast they get a reply, and where good people drift away.
           </p>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <a href={LEAD_LEAK_FINDER_HREF} className="inline-flex font-black text-[#ffc14a]">

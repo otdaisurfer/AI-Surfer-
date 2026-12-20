@@ -1172,6 +1172,7 @@
     "eyebrow media"
     "title media"
     "lead media"
+    "video video"
     "cta media"
     "footnote media";
   column-gap: clamp(42px,6vw,86px);
@@ -1181,6 +1182,7 @@
 .sites-landing .wave-check-hero-inner > .eyebrow { grid-area: eyebrow; }
 .sites-landing .wave-check-hero-inner > h1 { grid-area: title; }
 .sites-landing .wave-check-hero-lead { grid-area: lead; margin-left: 0; }
+.sites-landing .wave-check-hero-inner > .explainer-video { grid-area: video; justify-self: stretch; width: 100%; }
 .sites-landing .wave-check-hero-cta { grid-area: cta; }
 .sites-landing .wave-check-hero-media-link {
   grid-area: media;
@@ -1211,6 +1213,7 @@
       "eyebrow"
       "title"
       "lead"
+      "video"
       "cta"
       "media"
       "footnote";
@@ -1535,6 +1538,7 @@
     "eyebrow"
     "title"
     "lead"
+    "video"
     "cta"
     "footnote";
   justify-content: center;
@@ -1626,6 +1630,80 @@
     max-width: 340px;
     line-height: 1.45;
   }
+}
+
+.sites-landing .landing-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(1240px, calc(100% - 24px));
+  margin: 10px auto 0;
+}
+.sites-landing .landing-header .landing-logo-link {
+  width: 92px;
+  margin: 0;
+  box-shadow: none;
+  border-radius: 12px;
+}
+.sites-landing .landing-header .landing-logo {
+  aspect-ratio: auto;
+  object-fit: contain;
+  max-height: 64px;
+  width: 100%;
+}
+.sites-landing .trust-line,
+.sites-landing .founder-note {
+  max-width: 40rem;
+  margin: 10px auto 0;
+  color: #d7e7f2;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.sites-landing .hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+.sites-landing .lead-leak-result ul {
+  margin: 12px 0 0;
+  padding-left: 1.2rem;
+  text-align: left;
+}
+.sites-landing .lead-leak-result li + li { margin-top: 8px; }
+.sites-landing .lead-leak-email {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 420px);
+  text-align: left;
+}
+.sites-landing .lead-leak-email input[type="email"] {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+.sites-landing .lead-leak-consent {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 720px) {
+  .sites-landing .nav-links > a:not(.nav-button) { display: inline-flex; }
+  .sites-landing .nav-links { gap: 10px 14px; justify-content: flex-start; }
+  .sites-landing .wave-check-hero { padding-top: 8px; padding-bottom: 28px; }
+  .sites-landing .wave-check-hero h1 {
+    font-size: clamp(1.65rem, 7.2vw, 2.05rem);
+    line-height: 1.15;
+  }
+  .sites-landing .wave-check-hero-lead { font-size: 1rem; }
+  .sites-landing .landing-header .landing-logo-link { width: 72px; margin-top: 0; }
+  .sites-landing .homepage-top-artwork { width: min(280px, calc(100% - 32px)); }
+  .sites-landing .lead-leak-form,
+  .sites-landing .lead-leak-result { padding-bottom: 7rem; }
+  .sites-landing .hero-actions .button { width: 100%; }
 }
 
 

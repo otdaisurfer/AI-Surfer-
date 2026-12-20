@@ -9,8 +9,8 @@ export const publicPages = {
   products: ["AI SURFER Products", "Explore AI SURFER tools and resources for small businesses."],
   "wave-check": [
     "Free AI Wave Check",
-    "A free AEO checker for small businesses. Answer five questions to get an AI Opportunity Score, see where leads or follow-up may be slipping, and get a practical first step.",
-    "Free AEO Checker: 5-Question AI Visibility Wave Check | AI Surfer",
+    "Free 5-question AI Wave Check for small businesses. Get your AI opportunity score, your biggest visibility or follow-up gap, and a clear first step in about 2 minutes.",
+    "Free AI Wave Check: 5-Question AEO & AI Visibility Checker | AI SURFER",
   ],
   about: ["About AI SURFER", "Meet Ocean Tide Drop AI SURFER and learn how we help small businesses put AI to work."],
   contact: ["Contact AI SURFER", "Contact Ocean Tide Drop AI SURFER about AI, search visibility and workflows for your small business."],

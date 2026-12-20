@@ -104,13 +104,13 @@ test("the Journey feed updates article links without changing any existing item 
 });
 
 const visibleCopy = {
-  "/": ["Free AI Wave Check", "biggest AI opportunity", "Charleston", "What is AEO (Answer Engine Optimization)?"],
-  "/services": ["Services & Payments", "AEO Wave Audit", "$197"],
-  "/pricing": ["Choose Your AI Wave", "AEO Wave Audit", "$97", "$497", "$1,997", "$3,997"],
+  "/": ["Free AI Wave Check", "Stop losing customers", "Charleston", "What is AEO (Answer Engine Optimization)?"],
+  "/services": ["AI Services for Small Businesses", "AEO Wave Audit", "$197"],
+  "/pricing": ["Simple AI Help for Small Businesses", "AEO Wave Audit", "$97", "$497", "$1,997", "$3,997"],
   "/wave-check": ["What type of business do you run?", "Free AI Wave Check"],
   "/products": ["AI Surfer Products", "$97"],
   "/about": ["About AI Surfer", "Charleston", "South Carolina", "not affiliated with the AISurf surf-forecast app"],
-  "/contact": ["Get in Touch", "Charleston, South Carolina"],
+  "/contact": ["Talk to Shannon About Your Business", "Charleston, South Carolina"],
   "/support": ["Support", "oceantidedropservice@gmail.com", "Refunds"],
   "/toolkit": ["AI Wave Check Toolkit", "$67"],
 };

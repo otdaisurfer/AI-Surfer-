@@ -59,7 +59,8 @@ describe("Lead Leak Review checkout visibility", () => {
       });
     });
     await act(async () => container.querySelector<HTMLFormElement>(".lead-leak-form")!.requestSubmit());
-    expect(container.querySelector(".lead-leak-result")?.textContent).toContain("Your Lead Leak Finder has started.");
+    expect(container.querySelector(".lead-leak-result")?.textContent).toContain("Here's where your leads are slipping:");
+    expect(container.querySelector(".lead-leak-result")?.textContent).toContain("follow-up speed and persistence");
     expect(JSON.parse(sessionStorage.getItem("ai-surfer-lead-leak-answers")!)).toEqual({
       source: "Website", responseTime: "Next day or later", owner: "Owner", followUps: "One", conversion: "Booked appointment",
     });
