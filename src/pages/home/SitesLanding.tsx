@@ -479,12 +479,21 @@ export default function SitesLanding() {
             <article key={item.question}>
               <h3>{item.question}</h3>
               <p>{item.answer}</p>
+              {item.links?.length ? (
+                <p className="homepage-faq-guide-links">
+                  {item.links.map((link) => (
+                    <a key={link.href} href={link.href}>{link.label}</a>
+                  ))}
+                </p>
+              ) : null}
             </article>
           ))}
         </div>
         <p className="homepage-faq-links">
           <a href="/wave-check">Start the free AI Wave Check</a>
           <a href="/services#aeo-wave-audit">See the $97 AEO Wave Audit</a>
+          <a href="/blog/charleston-small-business-chatgpt-google-ai-overviews/">Charleston ChatGPT and AI Overviews</a>
+          <a href="/blog/what-does-an-aeo-audit-include-and-cost/">AEO audit cost</a>
         </p>
       </section>
 

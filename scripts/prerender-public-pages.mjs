@@ -32,6 +32,7 @@ const vite = await createServer({
 try {
   const { renderPublicPage } = await vite.ssrLoadModule("/src/prerender/renderPublicPage.tsx");
   const { homepageFaqHead } = await vite.ssrLoadModule("/src/pages/home/homepageFaq.ts");
+  const { homepageEntityHead } = await vite.ssrLoadModule("/src/pages/home/homepageSchema.ts");
   const pages = [
     { pathname: "/", file: "index.html" },
     ...Object.entries(publicPages).map(([slug, meta]) => ({ pathname: `/${slug}`, file: `${slug}.html`, meta, robots: undefined })),
@@ -53,7 +54,7 @@ try {
     }
     if (page.pathname === "/") {
       if (!html.includes("</head>")) throw new Error("Homepage is missing </head>");
-      html = html.replace("</head>", `    ${homepageFaqHead()}\n  </head>`);
+      html = html.replace("</head>", `    ${homepageEntityHead()}\n    ${homepageFaqHead()}\n  </head>`);
     }
     html = injectRoot(html, body);
     assertPrerender(html, page.pathname);

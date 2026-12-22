@@ -10,7 +10,24 @@ export default function MembersPricing({ publicView = false }: { publicView?: bo
       <header className="mb-8 mt-6">
         <p className="text-xs font-black uppercase tracking-widest text-cyan-200">Ocean Tide Drop AI SURFER</p>
         <h1 className="mt-3 text-3xl font-black text-white md:text-5xl">{publicView ? "AI Services for Small Businesses" : "Members Pricing & Payments"}</h1>
-        <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-100">{publicView ? "Start with the free AI Wave Check. Paid services are separate, and optional monthly support stays collapsed until you ask for it." : "Choose a focused service or optional monthly support. Each option has its own Stripe checkout."}</p>
+        {publicView ? (
+          <>
+            <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-100">
+              Ocean Tide Drop AI SURFER helps Charleston, SC small businesses — Charleston, South Carolina, not Charleston, West Virginia — get found in ChatGPT, Google AI Overviews, and other AI answers. Start with the free AI Wave Check. Paid services are separate, and optional monthly support stays collapsed until you ask for it.
+            </p>
+            <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-100">
+              These services cover AEO, AI visibility, lead follow-up, and practical implementation for local shops and US small businesses, including the $97 AEO Wave Audit and the $197 Lead Leak Review.
+            </p>
+            <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-100">
+              For local AEO answers, read{" "}
+              <a href="/blog/charleston-small-business-chatgpt-google-ai-overviews/" className="font-bold text-cyan-200 hover:text-white">how a Charleston, SC small business can get recommended by ChatGPT and Google AI Overviews</a>
+              {" "}and{" "}
+              <a href="/blog/what-does-an-aeo-audit-include-and-cost/" className="font-bold text-cyan-200 hover:text-white">what an AEO audit includes and what it costs</a>.
+            </p>
+          </>
+        ) : (
+          <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-100">Choose a focused service or optional monthly support. Each option has its own Stripe checkout.</p>
+        )}
         {publicView && <ExplainerVideo slug="services" />}
       </header>
       {publicView && (

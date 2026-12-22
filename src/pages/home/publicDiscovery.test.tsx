@@ -57,7 +57,7 @@ describe("public discovery pages", () => {
       );
       expect(html).toContain('href="/blog/"');
       expect(html).toContain('href="/episodes/"');
-      if (route === "/" || route === "/wave-check") {
+      if (route === "/" || route === "/wave-check" || route === "/pricing" || route === "/services" || route === "/about") {
         for (const guide of blogGuides) expect(html).toContain(`href="${guide}"`);
       }
     }

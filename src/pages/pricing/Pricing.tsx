@@ -90,7 +90,13 @@ export default function Pricing() {
           <p className="text-xs font-black uppercase tracking-[0.2em] text-cyan-200">Ocean Tide Drop AI SURFER</p>
           <h1 className="mt-3 text-3xl font-black text-white md:text-5xl">Simple AI Help for Small Businesses, Starting Free</h1>
           <p className="mx-auto mt-4 max-w-3xl text-base leading-7 text-slate-100 md:text-lg">
-            The free AI Wave Check comes first. Start with the $97 AEO Wave Audit when you want a deeper look at where your business is missing from AI answers.
+            Ocean Tide Drop AI SURFER pricing is built for Charleston, SC small businesses — Charleston, South Carolina, not Charleston, West Virginia — and for US small businesses that want clearer AI visibility. The free AI Wave Check comes first. Start with the $97 AEO Wave Audit when you want a deeper look at where your business is missing from AI answers.
+          </p>
+          <p className="mx-auto mt-4 max-w-3xl text-base leading-7 text-slate-100 md:text-lg">
+            If you are comparing AEO cost or local AI visibility, read{" "}
+            <a href="/blog/what-does-an-aeo-audit-include-and-cost/" className="font-bold text-cyan-200 hover:text-white">what an AEO audit includes and what it costs</a>
+            {" "}and{" "}
+            <a href="/blog/charleston-small-business-chatgpt-google-ai-overviews/" className="font-bold text-cyan-200 hover:text-white">how a Charleston, SC small business can get recommended by ChatGPT and Google AI Overviews</a>.
           </p>
           <ExplainerVideo slug="pricing" />
         </div>

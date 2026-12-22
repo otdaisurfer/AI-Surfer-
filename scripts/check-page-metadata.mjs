@@ -66,6 +66,11 @@ test("the post-purchase toolkit page stays out of search results", async () => {
 test("the build publishes public agent discovery documents", async () => {
   const guide = await load("llms.txt");
   assert.match(guide, /^# Ocean Tide Drop AI SURFER$/m);
+  assert.match(guide, /Shannon/);
+  assert.match(guide, /Charleston, SC 29414/);
+  assert.match(guide, /\(843\) 870-4590/);
+  assert.match(guide, /oceantidedropservice@gmail.com/);
+  assert.match(guide, /https:\/\/aisurfer\.surf\/about/);
   const links = [...guide.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map(([, url]) => new URL(url));
   assert.ok(links.length > 0);
   for (const link of links) {
@@ -105,11 +110,11 @@ test("the Journey feed updates article links without changing any existing item 
 
 const visibleCopy = {
   "/": ["Free AI Wave Check", "Stop losing customers", "Charleston", "What is AEO (Answer Engine Optimization)?"],
-  "/services": ["AI Services for Small Businesses", "AEO Wave Audit", "$197"],
-  "/pricing": ["Simple AI Help for Small Businesses", "AEO Wave Audit", "$97", "$497", "$1,997", "$3,997"],
+  "/services": ["AI Services for Small Businesses", "AEO Wave Audit", "$197", "Charleston, SC", "Charleston, South Carolina, not Charleston, West Virginia"],
+  "/pricing": ["Simple AI Help for Small Businesses", "AEO Wave Audit", "$97", "$497", "$1,997", "$3,997", "Charleston, SC", "Charleston, South Carolina, not Charleston, West Virginia"],
   "/wave-check": ["What type of business do you run?", "Free AI Wave Check"],
   "/products": ["AI Surfer Products", "$97"],
-  "/about": ["About AI Surfer", "Charleston", "South Carolina", "not affiliated with the AISurf surf-forecast app"],
+  "/about": ["About AI Surfer", "Charleston", "South Carolina", "Shannon", "29414", "$0", "$97", "$197", "$497", "$1,997", "$3,997", "$17/mo", "(843) 870-4590", "oceantidedropservice@gmail.com", "not affiliated with the AISurf surf-forecast app"],
   "/contact": ["Talk to Shannon About Your Business", "Charleston, South Carolina"],
   "/support": ["Support", "oceantidedropservice@gmail.com", "Refunds"],
   "/toolkit": ["AI Wave Check Toolkit", "$67"],
@@ -158,7 +163,58 @@ test("homepage FAQ text matches the FAQPage JSON-LD and the specific description
   assert.match(document.querySelector("title")?.textContent ?? "", /Charleston/);
   const organization = blocks.find((data) => Array.isArray(data["@type"]) && data["@type"].includes("ProfessionalService"));
   assert.deepEqual(organization.sameAs, ["https://github.com/otdaisurfer/AI-Surfer-"]);
+  const website = blocks.find((data) => data["@type"] === "WebSite");
+  const webpage = blocks.find((data) => data["@type"] === "WebPage");
+  assert.equal(website?.["@id"], "https://aisurfer.surf/#website");
+  assert.equal(website?.publisher?.["@id"], "https://aisurfer.surf/#organization");
+  assert.equal(webpage?.isPartOf?.["@id"], "https://aisurfer.surf/#website");
+  assert.equal(webpage?.about?.["@id"], "https://aisurfer.surf/#organization");
+  assert.ok(document.querySelector('#faq a[href="/blog/charleston-small-business-chatgpt-google-ai-overviews/"]'));
+  assert.ok(document.querySelector('#faq a[href="/blog/what-does-an-aeo-audit-include-and-cost/"]'));
   dom.window.close();
+});
+
+test("about, services, and pricing expose Charleston copy, guide links, and upgraded JSON-LD", async () => {
+  const about = new JSDOM(await load("about.html"));
+  const aboutBlocks = [...about.window.document.querySelectorAll('script[type="application/ld+json"]')].map((node) => JSON.parse(node.textContent));
+  const aboutPage = aboutBlocks.find((data) => data["@type"] === "AboutPage");
+  assert.equal(aboutPage?.about?.["@id"], "https://aisurfer.surf/#organization");
+  assert.equal(aboutPage?.mentions?.["@id"], "https://aisurfer.surf/#shannon");
+  assert.ok(about.window.document.querySelector('a[href="/blog/charleston-small-business-chatgpt-google-ai-overviews/"]'));
+  assert.ok(about.window.document.querySelector('a[href="/blog/what-does-an-aeo-audit-include-and-cost/"]'));
+  assert.ok(about.window.document.querySelector('a[href="https://github.com/otdaisurfer/AI-Surfer-"]'));
+  about.window.close();
+
+  for (const file of ["services.html", "pricing.html"]) {
+    const html = await load(file);
+    const dom = new JSDOM(html);
+    const { document } = dom.window;
+    assert.match(document.querySelector("title")?.textContent ?? "", /Charleston, SC/);
+    assert.match(document.querySelector('meta[name="description"]')?.getAttribute("content") ?? "", /Charleston, SC/);
+    assert.match(document.querySelector('meta[property="og:description"]')?.getAttribute("content") ?? "", /Charleston, SC/);
+    assert.match(document.querySelector('meta[name="twitter:description"]')?.getAttribute("content") ?? "", /Charleston, SC/);
+    assert.ok(document.querySelector('a[href="/blog/charleston-small-business-chatgpt-google-ai-overviews/"]'));
+    assert.ok(document.querySelector('a[href="/blog/what-does-an-aeo-audit-include-and-cost/"]'));
+    const blocks = [...document.querySelectorAll('script[type="application/ld+json"]')].map((node) => JSON.parse(node.textContent));
+    const catalog = blocks.find((data) => data["@type"] === "OfferCatalog");
+    const audit = catalog.itemListElement.find((item) => item.name === "AEO Wave Audit");
+    assert.equal(audit["@type"], "Service");
+    assert.equal(audit.provider["@id"], "https://aisurfer.surf/#organization");
+    assert.equal(audit.offers.priceCurrency, "USD");
+    assert.equal(audit.offers.price, "97");
+    if (file === "services.html") {
+      const leak = catalog.itemListElement.find((item) => item.name === "Lead Leak Review");
+      assert.equal(leak["@type"], "Service");
+      assert.equal(leak.provider["@id"], "https://aisurfer.surf/#organization");
+      assert.equal(leak.offers.price, "197");
+      assert.equal(leak.offers.priceCurrency, "USD");
+    }
+    const areaNames = JSON.stringify(audit.areaServed);
+    assert.match(areaNames, /Charleston/);
+    assert.match(areaNames, /South Carolina/);
+    assert.match(areaNames, /United States/);
+    dom.window.close();
+  }
 });
 
 test("every sitemap URL has a lastmod date", async () => {
