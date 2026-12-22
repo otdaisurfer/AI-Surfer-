@@ -153,9 +153,25 @@ describe("shared site branding", () => {
     expect(instant).toContain('href="https://buy.stripe.com/cNi4gz1lp9to46K2xx4gg0c"');
   });
 
-  it("renders audit success", () => {
-    const html = renderToStaticMarkup(<MemoryRouter initialEntries={["/audit/success"]}><AuthProvider><RouterApp /></AuthProvider></MemoryRouter>);
-    expect(html).toContain("Your AEO Wave Audit Is Paid");
+  it.each([
+    "/audit/success?payment_link=1&session_id=synthetic-session",
+    "/audit/success",
+  ])("offers manual audit intake without claiming payment for %s", (path) => {
+    const html = renderToStaticMarkup(<MemoryRouter initialEntries={[path]}><AuthProvider><RouterApp /></AuthProvider></MemoryRouter>);
+    expect(html).toContain("Start your audit");
+    expect(html).toContain('href="mailto:oceantidedropservice@gmail.com?subject=');
+    expect(html).toContain("verify your payment in Stripe");
+    expect(html).not.toContain("Your AEO Wave Audit Is Paid");
+    expect(html).not.toContain("synthetic-session");
+    expect(html).not.toContain('href="/audit/intake');
+  });
+
+  it("keeps the signed-in verification route for an ordinary audit return", () => {
+    const path = "/audit/success?session_id=synthetic%2Bsession%2F";
+    const html = renderToStaticMarkup(<MemoryRouter initialEntries={[path]}><AuthProvider><RouterApp /></AuthProvider></MemoryRouter>);
+    expect(html).toContain('href="/audit/intake?session_id=synthetic%2Bsession%2F"');
+    expect(html).toContain("Sign in to verify your Stripe payment");
+    expect(html).not.toContain("Your AEO Wave Audit Is Paid");
   });
 
   it("renders a 404 page for unknown routes", () => {
