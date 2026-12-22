@@ -1,6 +1,6 @@
 import { LanguagePicker, useLanguage } from "../../features/languages/Language";
 import { translate } from "../../features/languages/copy";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, Loader2, Sparkles } from "lucide-react";
 import OceanBackground from "../../components/landing/OceanBackground";
@@ -9,7 +9,7 @@ import BioluminescentParticles from "../../components/landing/BioluminescentPart
 import { calculateWaveAuditResult } from "../../features/wave-audit/scoring";
 import { saveWaveAuditLead } from "../../features/wave-audit/leadCapture";
 import ExplainerVideo from "../../components/ExplainerVideo";
-import { sendWaveCheckComplete } from "../../lib/ga4";
+import { sendGaEvent, sendWaveCheckComplete } from "../../lib/ga4";
 import type { WaveAuditAnswers } from "../../features/wave-audit/types";
 import FullWaveReport from "./FullWaveReport";
 import ToolkitUpsell from "../toolkit/ToolkitUpsell";
@@ -18,6 +18,11 @@ type Question = {
   key: keyof WaveAuditAnswers;
   question: string;
   options: { value: string; label: string; description: string }[];
+};
+
+const ANSWER_MILESTONES: Partial<Record<keyof WaveAuditAnswers, string>> = {
+  businessType: "wave_check_first_answer",
+  aiPriority: "wave_check_fifth_answer",
 };
 
 const QUESTIONS: Question[] = [
@@ -70,6 +75,10 @@ export default function WaveAudit() {
   const [saveStatus, setSaveStatus] = useState<"saving" | "saved" | "uncertain">("saving");
   const [saveError, setSaveError] = useState("");
   const reportedReceipts = useRef(new Set<string>());
+  const advanceTimer = useRef<number | undefined>(undefined);
+  const recordedMilestones = useRef(new Set<string>());
+  useEffect(() => () => window.clearTimeout(advanceTimer.current), []);
+
 
   const result = useMemo(() => Object.values(answers).every(Boolean) ? calculateWaveAuditResult(answers) : null, [answers]);
   const reportSavedReceipt = (receipt: string) => {
@@ -82,7 +91,20 @@ export default function WaveAudit() {
 
   const choose = (value: string) => {
     setAnswers((current) => ({ ...current, [currentQuestion.key]: value }));
-    if (step < QUESTIONS.length - 1) window.setTimeout(() => setStep((current) => current + 1), 180);
+    const milestone = ANSWER_MILESTONES[currentQuestion.key];
+    if (milestone && !recordedMilestones.current.has(milestone)) {
+      recordedMilestones.current.add(milestone);
+      sendGaEvent(milestone);
+    }
+    window.clearTimeout(advanceTimer.current);
+    if (step < QUESTIONS.length - 1) {
+      advanceTimer.current = window.setTimeout(() => setStep(step + 1), 180);
+    }
+  };
+
+  const goBack = () => {
+    window.clearTimeout(advanceTimer.current);
+    setStep((current) => current - 1);
   };
 
   const persistLead = async (receipt: string) => {
@@ -147,6 +169,11 @@ export default function WaveAudit() {
           <div className="inline-flex items-center gap-2 rounded-full border border-cyan-300/25 bg-cyan-300/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-cyan-200 backdrop-blur"><Sparkles size={14} /> {t("Free AI Wave Check")}</div>
           <h1 className="mx-auto mt-5 max-w-4xl text-4xl font-black tracking-tight md:text-6xl">{t("Find your biggest AI opportunity.")}</h1>
           <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-300 md:text-lg">{t("Answer five questions to see your score and first recommendation.")}</p>
+          {!result && step === 0 && (
+            <a href="#audit-question" className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-cyan-300 px-6 py-3 font-bold text-slate-950 hover:bg-cyan-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-200">
+              {t("Start my five-question check")}
+            </a>
+          )}
           <ExplainerVideo slug="wave-check" heading={t("See how it works (45 sec)")} />
         </div>
 
@@ -172,7 +199,7 @@ export default function WaveAudit() {
               <span className="font-semibold text-slate-300">{language === "en" ? <>Question {step + 1} of {QUESTIONS.length}</> : <>{t("Question")} {step + 1} / {QUESTIONS.length}</>}</span>
               <div className="h-2 w-40 overflow-hidden rounded-full bg-slate-800" aria-hidden="true"><div className="h-full rounded-full bg-gradient-to-r from-cyan-300 to-teal-300 transition-all" style={{ width: `${((step + 1) / QUESTIONS.length) * 100}%` }} /></div>
             </div>
-            <h2 id="audit-question" className="text-3xl font-black md:text-4xl">{t(currentQuestion.question)}</h2>
+            <h2 id="audit-question" tabIndex={-1} className="scroll-mt-32 text-3xl font-black md:text-4xl">{t(currentQuestion.question)}</h2>
             <div className="relative z-20 mt-7 grid gap-3">
               {currentQuestion.options.map((option) => {
                 const active = selectedValue === option.value;
@@ -182,7 +209,7 @@ export default function WaveAudit() {
               })}
             </div>
             {step === QUESTIONS.length - 1 && selectedValue && <button type="button" onClick={() => setAnswers((current) => ({ ...current, aiPriority: selectedValue }))} className="relative z-20 mt-5 w-full touch-manipulation rounded-full bg-cyan-300 px-5 py-4 font-bold text-slate-950">{t("See my AI Opportunity Score")}</button>}
-            {step > 0 && <button type="button" onClick={() => setStep((current) => current - 1)} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-400 hover:text-white"><ArrowLeft size={16} /> {t("Back")}</button>}
+            {step > 0 && <button type="button" onClick={goBack} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-400 hover:text-white"><ArrowLeft size={16} /> {t("Back")}</button>}
           </section>
         ) : submitted ? (
           <FullWaveReport email={email.trim().toLowerCase()} submissionId={submissionId} saveStatus={saveStatus} onRetrySave={() => void retryLeadSave()} answers={answers} result={result} />

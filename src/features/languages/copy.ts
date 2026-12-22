@@ -42,6 +42,12 @@ const copy: Record<string, Record<Exclude<Language,"en">,string>> = {
     "pt-BR": "Responda a cinco perguntas para ver sua pontuação e uma primeira recomendação.",
     "de": "Beantworte fünf Fragen für deine Punktzahl und eine erste Empfehlung."
   },
+  "Start my five-question check": {
+    "es": "Empezar mi evaluación de cinco preguntas",
+    "fr": "Commencer mon bilan en cinq questions",
+    "pt-BR": "Começar minha avaliação de cinco perguntas",
+    "de": "Meinen Check mit fünf Fragen starten"
+  },
   "What type of business do you run?": {
     "es": "¿Qué tipo de negocio tienes?",
     "fr": "Quel type d’entreprise dirigez-vous ?",
