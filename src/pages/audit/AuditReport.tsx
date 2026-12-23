@@ -86,7 +86,7 @@ export default function AuditReport() {
         setStatus("ready");
       } catch (err) {
         if (cancelled) return;
-        setError(err instanceof Error ? err.message : "Your AEO Wave Audit could not be loaded.");
+        setError(err instanceof Error ? err.message : "Your AI Surfer Wave Audit could not be loaded.");
         setStatus("error");
       }
     };
@@ -101,7 +101,7 @@ export default function AuditReport() {
         <section className="mx-auto max-w-3xl rounded-[2rem] border border-cyan-300/25 bg-slate-900/80 p-8 text-center shadow-2xl">
           <div className="text-6xl" aria-hidden="true">🐬</div>
           <p className="mt-5 text-xs font-black uppercase tracking-[0.2em] text-cyan-300">AI Fin Analysis</p>
-          <h1 className="mt-3 text-4xl font-black">Building Your AEO Wave Audit</h1>
+          <h1 className="mt-3 text-4xl font-black">Building Your AI Surfer Wave Audit</h1>
           <p className="mx-auto mt-4 max-w-xl leading-7 text-slate-300">AI Fin is turning your score into a practical plan, including your Biggest Wave, top gaps, Customer Question Map, and 30-Day Wave Plan.</p>
           <div className="mx-auto mt-8 h-2 max-w-md overflow-hidden rounded-full bg-slate-800"><div className="h-full w-2/3 animate-pulse rounded-full bg-gradient-to-r from-cyan-300 via-blue-300 to-pink-300" /></div>
         </section>
@@ -129,7 +129,7 @@ export default function AuditReport() {
       <div className="mx-auto max-w-5xl space-y-8">
         <section className="rounded-[2rem] border border-cyan-300/25 bg-gradient-to-br from-slate-900 to-slate-950 p-7 shadow-2xl md:p-10">
           <div className="text-center">
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-cyan-300">Your AEO Wave Audit</p>
+            <p className="text-xs font-black uppercase tracking-[0.2em] text-cyan-300">Your AI Surfer Wave Audit</p>
             <div className="mx-auto mt-5 flex h-40 w-40 items-center justify-center rounded-full border-4 border-cyan-300/70 bg-cyan-300/10 shadow-[0_0_45px_rgba(103,232,249,0.15)]">
               <div><div className="text-5xl font-black">{score.total_score}</div><div className="text-sm text-cyan-100">/100</div></div>
             </div>

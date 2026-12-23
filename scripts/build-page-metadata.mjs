@@ -5,7 +5,7 @@ const brand = "Ocean Tide Drop AI SURFER";
 
 export const publicPages = {
   services: ["AI Services", "Explore AI SURFER services for small businesses, from search visibility audits to AI workflow setup."],
-  pricing: ["AI SURFER Pricing", "Compare the Free AI Wave Check, AEO Wave Audit, Wave Starter and other AI SURFER offers."],
+  pricing: ["AI SURFER Pricing", "Compare the Free AI Wave Check, AI Surfer Wave Audit, Wave Starter and other AI SURFER offers."],
   products: ["AI SURFER Products", "Explore AI SURFER tools and resources for small businesses."],
   "wave-check": [
     "Free AI Wave Check",

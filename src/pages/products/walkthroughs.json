@@ -17,7 +17,7 @@
   },
   {
     "slug": "aeo-wave-audit",
-    "name": "AEO Wave Audit",
+    "name": "AI Surfer Wave Audit",
     "category": "Visibility review",
     "question": "If a customer asks an AI assistant about roof repair, can it find the right information about my company?",
     "step": "The audit checks six visibility categories and scores them out of one hundred. It highlights the three biggest gaps.",

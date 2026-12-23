@@ -69,6 +69,7 @@ describe("FullWaveReport", () => {
     expect(html).toContain("Tsunami Growth");
     expect(html).toContain("$3,997");
     expect(html).not.toContain("Get My $97 AEO Wave Audit");
+    expect(html).not.toContain("Get My $97 AI Surfer Wave Audit");
   });
 
   it("features the $67 AI Wave Check Toolkit before the higher-tier packages", () => {

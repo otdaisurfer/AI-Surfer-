@@ -30,7 +30,7 @@ describe("Lead Leak Review checkout visibility", () => {
   }
 
   async function openFinder() {
-    const button = Array.from(container.querySelectorAll("button")).find((item) => item.textContent?.includes("Open My Lead Leak Finder"));
+    const button = Array.from(container.querySelectorAll("button")).find((item) => item.textContent?.includes("Start My Free Lead Leak Check"));
     expect(button).toBeDefined();
     await act(async () => button!.click());
   }

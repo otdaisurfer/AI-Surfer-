@@ -44,7 +44,7 @@ describe("shared site branding", () => {
       return stagePosition;
     }, funnelStart);
     expect(html.match(/class="product-card-cta"/g)).toHaveLength(2);
-    expect(html).toContain("Lead Leak Finder");
+    expect(html).toContain("Free Lead Leak Check");
     expect(html).toContain('href="#lead-leak-finder"');
   });
 
@@ -162,6 +162,7 @@ describe("shared site branding", () => {
     expect(html).toContain('href="mailto:oceantidedropservice@gmail.com?subject=');
     expect(html).toContain("verify your payment in Stripe");
     expect(html).not.toContain("Your AEO Wave Audit Is Paid");
+    expect(html).not.toContain("Your AI Surfer Wave Audit Is Paid");
     expect(html).not.toContain("synthetic-session");
     expect(html).not.toContain('href="/audit/intake');
   });
@@ -172,6 +173,7 @@ describe("shared site branding", () => {
     expect(html).toContain('href="/audit/intake?session_id=synthetic%2Bsession%2F"');
     expect(html).toContain("Sign in to verify your Stripe payment");
     expect(html).not.toContain("Your AEO Wave Audit Is Paid");
+    expect(html).not.toContain("Your AI Surfer Wave Audit Is Paid");
   });
 
   it("renders a 404 page for unknown routes", () => {

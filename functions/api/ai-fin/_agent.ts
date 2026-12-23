@@ -265,11 +265,11 @@ export function buildAiFinFallbackResponse(
   } else if (/lead|follow.?up|sales|prospect|inquir/.test(message)) {
     recommendedProductId = 'wave-starter';
     answer =
-      'I can help map where new inquiries arrive, how quickly they get a response, who owns follow-up, and where prospects disappear. Start with the Free AI Wave Check or Lead Leak Finder; if one clear follow-up gap is confirmed, Wave Starter is the focused implementation path.';
+      'I can help map where new inquiries arrive, how quickly they get a response, who owns follow-up, and where prospects disappear. Start with the Free AI Wave Check or Free Lead Leak Check; if one clear follow-up gap is confirmed, Wave Starter is the focused implementation path.';
   } else if (/visibility|seo|aeo|geo|search|google|citation|answer engine/.test(message)) {
     recommendedProductId = 'aeo-wave-audit';
     answer =
-      'I can check how clearly your business is understood across search, AI answers, generative search, and recommendation systems, then identify the highest-priority entity, content, technical, and citation gaps. The AEO Wave Audit is the focused diagnostic for that problem.';
+      'I can check how clearly your business is understood across search, AI answers, generative search, and recommendation systems, then identify the highest-priority entity, content, technical, and citation gaps. The AI Surfer Wave Audit is the focused diagnostic for that problem.';
   } else if (/automat|workflow|repetitive|manual|operations/.test(message)) {
     recommendedProductId = 'wave-builder';
     answer =

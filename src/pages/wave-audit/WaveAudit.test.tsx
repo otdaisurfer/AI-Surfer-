@@ -112,6 +112,7 @@ describe("WaveAudit", () => {
     expect(builder?.href).toContain("calendly.com/oceantidedrop/ai-surfer-business-ai-consultation");
     expect(tsunami?.href).toContain("calendly.com/oceantidedrop/ai-surfer-business-ai-consultation");
     expect(container.textContent).not.toContain("Get My $97 AEO Wave Audit");
+    expect(container.textContent).not.toContain("Get My $97 AI Surfer Wave Audit");
     expect(saveWaveAuditLead).toHaveBeenCalledWith(expect.objectContaining({
       email: "surfer@example.com",
       submissionId: expect.any(String),

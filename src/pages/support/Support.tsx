@@ -9,7 +9,7 @@ const sectionClass = "rounded-3xl border border-white/10 bg-white/[0.04] p-6";
 
 const NEXT_STEPS = [
   { href: "/wave-check", label: "Free AI Wave Check", text: "Five questions to find the clearest first opportunity." },
-  { href: "/pricing", label: "Pricing", text: "AEO Wave Audit, Wave Starter, and the larger implementation waves." },
+  { href: "/pricing", label: "Pricing", text: "AI Surfer Wave Audit, Wave Starter, and the larger implementation waves." },
   { href: "/products", label: "Products", text: "The full AI SURFER product lineup and what each one is for." },
   { href: "/services", label: "Services", text: "One-time services and optional monthly support." },
   { href: "/toolkit", label: "AI Wave Check Toolkit", text: "The $67 toolkit and the $97 Complete Edition." },

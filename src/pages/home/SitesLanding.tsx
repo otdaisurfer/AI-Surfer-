@@ -38,11 +38,11 @@ const products = [
   },
   {
     stage: "Diagnose",
-    name: "Lead Leak Finder",
+    name: "Free Lead Leak Check",
     category: "Lead Follow-Up Check",
     description:
       "See where leads are slipping away, organize the follow-up gaps, and identify the first automation worth fixing.",
-    cta: "Open the Lead Leak Finder",
+    cta: "Start the Free Lead Leak Check",
     href: "#lead-leak-finder",
     image: leadLeakImage,
     featured: true,
@@ -138,7 +138,7 @@ export default function SitesLanding() {
         <section id="black-friday" className="black-friday-offer" aria-labelledby="black-friday-title">
           <div className="sale-copy">
           <p className="sale-dates">Black Friday · Through Nov 27</p>
-          <h2 id="black-friday-title">AEO Wave Audit</h2>
+          <h2 id="black-friday-title">AI Surfer Wave Audit</h2>
           <p>Which service do you want your town to find? We’ll review how your business appears in AI search and identify what to improve first.</p>
           <p className="sale-price"><strong>$67</strong> <s aria-label="Regular price 97 dollars">$97</s> <span>Save $30 · One time</span></p>
           <a className="button button-primary" href={saleCheckout || saleEmail}>
@@ -262,14 +262,14 @@ export default function SitesLanding() {
         <div className="lead-leak-visual">
           <img
             src={leadLeakImage}
-            alt="Lead Leak Finder for spotting follow-up gaps and lost opportunities"
+            alt="Free Lead Leak Check for spotting follow-up gaps and lost opportunities"
             loading="lazy"
             decoding="async"
           />
         </div>
         <div className="lead-leak-content">
           <p className="eyebrow">DIAGNOSE · CLIENT-READY SKILL</p>
-          <h2 id="lead-leak-title">Lead Leak Finder</h2>
+          <h2 id="lead-leak-title">Free Lead Leak Check</h2>
           <p className="lead-leak-question">
             How many potential customers are disappearing because follow-up is too slow—or never happens?
           </p>
@@ -277,11 +277,11 @@ export default function SitesLanding() {
             AI SURFER traces the path from first inquiry to sale, spots where prospects drift away,
             and identifies the first follow-up automation worth building.
           </p>
-          <ExplainerVideo slug="lead-leak-finder" heading={t("See how it works (45 sec)")} />
+          <p className="lead-leak-description">An updated Free Lead Leak Check walkthrough is being prepared.</p>
           <div style={{ display: "grid", gap: 12, justifyItems: "start" }}>
             {!leadLeakOpen && (
               <button className="button button-primary lead-leak-cta" type="button" onClick={() => setLeadLeakOpen(true)}>
-                Open My Lead Leak Finder →
+                Start My Free Lead Leak Check →
               </button>
             )}
             {!leadLeakComplete && (
@@ -406,7 +406,7 @@ export default function SitesLanding() {
           <p className="eyebrow">THE AI SURFER PRODUCT WAVE</p>
           <h2 id="products-title">Start with the two clearest next steps.</h2>
           <p>
-            Begin with the Free AI Wave Check or open the Lead Leak Finder when follow-up
+            Begin with the Free AI Wave Check or start the Free Lead Leak Check when follow-up
             is the problem you already know needs attention.
           </p>
         </div>
@@ -484,7 +484,7 @@ export default function SitesLanding() {
         </div>
         <p className="homepage-faq-links">
           <a href="/wave-check">Start the free AI Wave Check</a>
-          <a href="/services#aeo-wave-audit">See the $97 AEO Wave Audit</a>
+          <a href="/services#aeo-wave-audit">See the $97 AI Surfer Wave Audit</a>
         </p>
       </section>
 
@@ -522,7 +522,7 @@ export default function SitesLanding() {
           <p className="eyebrow">YOUR AI COMMAND CENTER</p>
           <h2>Build smarter. Move faster. Keep riding.</h2>
           <p>
-            Explore your AI Surfer products, launch your Wave Audit, and turn business
+            Explore your AI Surfer products, start your Free AI Wave Check, and turn business
             challenges into clear, revenue-ready next steps.
           </p>
         </div>
