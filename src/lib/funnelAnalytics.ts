@@ -3,10 +3,14 @@ import { SERVICE_OFFERS } from "../pages/members/serviceOffers";
 import { sendGaEvent } from "./ga4";
 
 const items = [
-  ...SERVICE_OFFERS.flatMap(offer => [
-    offer,
-    { ...offer.support, name: offer.name + " monthly support" },
-  ]),
+  ...SERVICE_OFFERS.flatMap(offer => {
+    // Preserve the historical GA4 item label independently of customer-facing copy.
+    const analyticsName = offer.slug === "aeo-wave-audit" ? "AEO Wave Audit" : offer.name;
+    return [
+      { ...offer, name: analyticsName },
+      { ...offer.support, name: analyticsName + " monthly support" },
+    ];
+  }),
 ];
 
 export function trackCheckout(url: string, afterSend?: () => void) {

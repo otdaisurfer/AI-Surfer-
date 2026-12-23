@@ -13,7 +13,7 @@ export const SUPPORT_TERMS = "Support is optional and renews monthly until cance
 export const SERVICE_OFFERS: ServiceOffer[] = [
   {
     "slug": "aeo-wave-audit",
-    "name": "AEO Wave Audit",
+    "name": "AI Surfer Wave Audit",
     "description": "Personalized 100-point AEO analysis with six detailed AI visibility categories, top three visibility gaps, a 10-question Customer Question Map, Biggest Wave analysis, a 30-Day Wave Plan, and a personalized AI Surfer recommendation.",
     "price": 97,
     "priceId": "price_1UAChqEx9w41hLck5o31IgAl",
