@@ -1,0 +1,20 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:01.231
+Prompt Architect.
+
+00:00:01.441 --> 00:00:05.829
+How do I get a useful AI draft without rewriting my instructions every time?
+
+00:00:06.083 --> 00:00:09.473
+Give the tool a task, business context and the format you want.
+
+00:00:09.683 --> 00:00:13.968
+For example, ask for a two-sentence reply to a salon booking question.
+
+00:00:14.250 --> 00:00:16.154
+Check the draft against your policy.
+
+00:00:16.364 --> 00:00:21.461
+Refine the prompt with the missing detail, then reuse those instructions for a similar request.
+

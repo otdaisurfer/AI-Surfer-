@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import WaveHandlerVisual from "../../components/WaveHandlerVisual";
+import walkthroughs from "./walkthroughs.json";
 import ProductVisual from "../../components/ProductVisual";
 import { SERVICE_OFFERS } from "../members/serviceOffers";
 
@@ -330,6 +331,7 @@ export default function Products() {
                         <p className="mt-4 flex-grow leading-7 text-slate-300">
                           {product.description}
                         </p>
+                        <a href={`/products/${product.slug}`} className="mt-4 font-semibold text-cyan-200 underline" aria-label={`Watch how ${product.name} works`}>Watch how it works</a>
                         {product.external ? (
                           <a
                             href={product.href}
@@ -359,6 +361,14 @@ export default function Products() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-6xl px-5 pb-14">
+        <h2 className="text-2xl font-black">More product walkthroughs</h2>
+        <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+          {walkthroughs.filter(item => !TIERS.some(tier => tier.products.some(card => card.slug === item.slug))).map(item =>
+            <li key={item.slug}><a className="font-semibold text-cyan-200 underline" href={`/products/${item.slug}`}>{item.name}</a></li>
+          )}
+        </ul>
+      </section>
       {/* How the ladder works */}
       <section className="bg-gradient-to-b from-slate-950 to-teal-950 px-5 py-14">
         <div className="mx-auto max-w-6xl">

@@ -2,10 +2,11 @@ import ExplainerVideo from "../../components/ExplainerVideo";
 import ProductVisualCatalog from "../../components/ProductVisualCatalog";
 import WaveHandlerVisual from "../../components/WaveHandlerVisual";
 import { useEffect } from "react";
+import { strategyCallUrl as STRATEGY_CALL_URL } from "./strategyCall";
 
 const AEO_WAVE_AUDIT_URL = "https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a";
 const WAVE_STARTER_URL = "https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b";
-const STRATEGY_CALL_URL = "https://calendly.com/oceantidedrop/ai-surfer-business-ai-consultation";
+
 const STRATEGY_EMAIL = "mailto:oceantidedropservice@gmail.com?subject=AI%20Surfer%20Strategy%20Call";
 
 type FunnelEvent = {
@@ -98,7 +99,7 @@ export default function Pricing() {
         <div id="packages" className="mt-8 scroll-mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
           {offers.map((offer) => (
             <article key={offer.title} className={`rounded-3xl border p-7 ${offer.featured ? "border-cyan-300 bg-cyan-300/10" : "border-white/10 bg-white/[0.04]"}`}>
-              <h2 className="text-2xl font-black">{offer.title}</h2>
+              <h2 className="text-2xl font-black"><a href={"/products/" + offer.title.toLowerCase().replaceAll(" ", "-")}>{offer.title}</a></h2>
               <div className="mt-3 text-4xl font-black text-cyan-300">{offer.price}</div>
               <p className="mt-4 leading-7 text-slate-300">{offer.text}</p>
               <a

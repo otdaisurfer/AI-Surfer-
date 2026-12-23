@@ -1,0 +1,20 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:01.300
+Automation Architect.
+
+00:00:01.510 --> 00:00:05.609
+How do we keep form submissions, customer records and follow-ups in sync?
+
+00:00:05.833 --> 00:00:09.862
+Map a request from the form to the customer record and the person responsible.
+
+00:00:10.072 --> 00:00:12.684
+Agree on which fields move between the tools.
+
+00:00:12.917 --> 00:00:15.320
+The service connects the agreed workflows.
+
+00:00:15.530 --> 00:00:20.278
+Trace one sample request end to end and check that the owner sees the correct next action.
+

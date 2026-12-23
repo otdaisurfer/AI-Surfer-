@@ -1,0 +1,23 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:01.300
+Automation Blueprint.
+
+00:00:01.510 --> 00:00:03.647
+We copy each order into three tools.
+
+00:00:03.857 --> 00:00:05.633
+Which handoff should we automate?
+
+00:00:05.917 --> 00:00:07.171
+Trace a single order.
+
+00:00:07.380 --> 00:00:12.500
+List the trigger, the fields you copy, the destination and the person who handles exceptions.
+
+00:00:12.750 --> 00:00:15.095
+The blueprint maps how the tools could connect.
+
+00:00:15.305 --> 00:00:19.160
+Use the map to agree on the workflow before choosing an implementation.
+
