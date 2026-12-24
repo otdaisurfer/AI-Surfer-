@@ -20,10 +20,22 @@ export function sendGaEvent(name: string, params: GtagParams = {}) {
   window.gtag("event", name, cleanParams(params));
 }
 
+export function redactCheckoutSession(value: string): string {
+  try {
+    const absolute = /^https?:\/\//i.test(value);
+    const url = new URL(value, "https://aisurfer.surf");
+    url.searchParams.delete("session_id");
+    if (absolute) return url.toString();
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return value.replace(/([?&])session_id=[^&]*&?/g, "$1").replace(/[?&]$/, "");
+  }
+}
+
 export function sendGaPageView(path: string) {
   sendGaEvent("page_view", {
-    page_path: path,
-    page_location: window.location.href,
+    page_path: redactCheckoutSession(path),
+    page_location: redactCheckoutSession(window.location.href),
     page_title: document.title,
   });
 }

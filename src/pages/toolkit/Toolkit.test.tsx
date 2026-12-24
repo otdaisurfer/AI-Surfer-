@@ -20,8 +20,9 @@ afterEach(() => {
 });
 
 describe("AI Wave Check Toolkit page", () => {
-  it("serves the branded PDF and cover from the public folder", () => {
-    expect(existsSync("public/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf")).toBe(true);
+  it("keeps the branded bundle PDF out of the public downloads folder", () => {
+    expect(existsSync("public/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf")).toBe(false);
+    expect(existsSync("public/private-downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf")).toBe(true);
     expect(existsSync("public/images/aifin-toolkit-cover.jpg")).toBe(true);
   });
 
@@ -49,7 +50,9 @@ describe("toolkit delivery page", () => {
 
     expect(html).toContain("Your AI Wave Check Toolkit is ready!");
     expect(html).toContain('src="/images/aifin-toolkit-cover.jpg"');
-    expect(html).toMatch(/<a(?=[^>]*href="\/downloads\/AI-Wave-Check-Toolkit-and-Visibility-Report\.pdf")(?=[^>]*\sdownload)[^>]*>/);
+    expect(html).not.toContain("/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf");
+    expect(html).not.toContain("/api/toolkit-pdf");
+    expect(html).toContain("The PDF unlocks only after Stripe sends you back here with a completed toolkit checkout.");
     expect(html).toContain(`href="${TOOLKIT_NOTION_HREF}"`);
     expect(html).toContain(`src="${TOOLKIT_NOTION_EMBED_SRC}"`);
     expect(html).toContain('title="AI Wave Check Toolkit &amp; AI Visibility Report Notion Workspace"');

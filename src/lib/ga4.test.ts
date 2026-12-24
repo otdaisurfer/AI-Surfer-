@@ -33,6 +33,16 @@ describe("ga4 helpers", () => {
     expect(gtag).toHaveBeenCalledWith("event", "page_view", expect.objectContaining({ page_path: "/pricing" }));
   });
 
+  it("does not send a Checkout session id to GA4", () => {
+    window.history.replaceState({}, "", "/toolkit-download?session_id=cs_live_secret&utm_source=stripe");
+    sendGaPageView("/toolkit-download?session_id=cs_live_secret&utm_source=stripe");
+    expect(gtag).toHaveBeenCalledWith("event", "page_view", expect.objectContaining({
+      page_path: "/toolkit-download?utm_source=stripe",
+      page_location: expect.not.stringContaining("cs_live_secret"),
+    }));
+    expect(JSON.stringify(gtag.mock.calls)).not.toContain("session_id");
+  });
+
   it("tracks data-funnel-cta clicks and treats hero Wave Check CTAs as wave_check_start", () => {
     document.body.innerHTML = '<a href="/wave-check" data-funnel-cta="hero-wave-check"><span id="inner">Start</span></a>';
     sendFunnelCtaClick(document.getElementById("inner"));
