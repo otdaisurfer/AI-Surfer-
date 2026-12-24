@@ -168,3 +168,27 @@ describe('HubSpot account verification with contact-only access', () => {
     expect(review).toHaveBeenCalledWith('account unconfirmed');
   });
 });
+
+describe('Cloudflare-compatible redirect handling', () => {
+  it.each([301, 302, 303, 307, 308])('stops at HTTP %i without forwarding credentials', async code => {
+    const api = vi.fn().mockResolvedValueOnce(Response.redirect('https://elsewhere.invalid/', code));
+    vi.stubGlobal('fetch', api);
+    const review = vi.fn();
+    expect(await syncAiFinRequest(lead, 'receipt', 'fake', review)).toBe('failed');
+    expect(review).toHaveBeenCalledWith('account HTTP ' + code);
+    expect(api).toHaveBeenCalledTimes(1);
+    expect(api.mock.calls[0][1].redirect).toBe('manual');
+  });
+  it('stops on a note redirect after a verified contact match', async () => {
+    const api = vi.fn()
+      .mockResolvedValueOnce(Response.json({ portalId: 246905480 }))
+      .mockResolvedValueOnce(Response.json({ results: [{ id: '42' }] }))
+      .mockResolvedValueOnce(Response.redirect('https://elsewhere.invalid/', 307));
+    vi.stubGlobal('fetch', api);
+    const review = vi.fn();
+    expect(await syncAiFinRequest(lead, 'receipt', 'fake', review)).toBe('failed');
+    expect(review).toHaveBeenCalledWith('note HTTP 307');
+    expect(api).toHaveBeenCalledTimes(3);
+    expect(api.mock.calls.every(([, init]) => init.redirect === 'manual')).toBe(true);
+  });
+});

@@ -37,7 +37,8 @@ export async function syncAiFinRequest(
       headers: { Authorization: 'Bearer ' + token.trim(), 'Content-Type': 'application/json' },
       ...(body ? { body: JSON.stringify(body) } : {}),
       signal: AbortSignal.timeout(3000),
-      redirect: 'error',
+      // Workers on our compatibility date reject 'error'. Never follow redirects.
+      redirect: 'manual',
     });
     if (!response.ok) throw new HubSpotError(response.status);
     return response.json() as Promise<{
