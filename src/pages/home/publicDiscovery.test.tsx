@@ -17,7 +17,7 @@ describe("public discovery pages", () => {
     const sitemap = readFileSync("public/sitemap.xml", "utf8");
     for (const episode of episodes) {
       const html = readFileSync(`public/episodes/${episode.slug}/index.html`, "utf8");
-      expect(html).toContain("G-PB5GTDQHXT");
+      expect(html).toContain("G-GVHNNP6Q6C");
       expect(html).toContain('"@type": "VideoObject"');
       expect(html).toContain(`https://aisurfer.surf/episodes/${episode.slug}/`);
       expect(html).toContain(episode.title[0]);
@@ -33,7 +33,7 @@ describe("public discovery pages", () => {
       .match(/[A-Za-z0-9'’$+.-]+/g);
     expect(words?.length).toBeGreaterThanOrEqual(900);
     expect(words?.length).toBeLessThanOrEqual(1300);
-    expect(article).toContain("G-PB5GTDQHXT");
+    expect(article).toContain("G-GVHNNP6Q6C");
     expect(article).toContain('datetime="2026-12-15"');
     expect(article).toContain('href="/wave-check"');
     expect(article).toContain('"@type": "BlogPosting"');
@@ -44,7 +44,7 @@ describe("public discovery pages", () => {
       "public/episodes/index.html",
       "public/404.html",
     ]) {
-      expect(readFileSync(file, "utf8")).toContain("G-PB5GTDQHXT");
+      expect(readFileSync(file, "utf8")).toContain("G-GVHNNP6Q6C");
     }
   });
 
