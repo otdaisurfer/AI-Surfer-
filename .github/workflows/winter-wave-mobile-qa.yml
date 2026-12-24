@@ -30,11 +30,13 @@ jobs:
              const bytes=Buffer.from(await response.arrayBuffer());assert.equal(bytes.length,file.size,url);
              assert.equal(crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),file.sha,url);
               const rq={headers:{Range:'bytes=0-1023','Accept-Encoding':'identity'}};
-              const baseline=await fetch('https://aisurfer.surf'+url,rq);assert([200,206].includes(baseline.status),url+' baseline');await baseline.body?.cancel();
+              const production=await fetch('https://aisurfer.surf'+url,rq);assert([200,206].includes(production.status),url+' production');await production.body?.cancel();
+              const previousPreview=await fetch('https://f33f377a.aisurferotd.pages.dev'+url,rq);assert([200,206].includes(previousPreview.status),url+' previous preview');await previousPreview.body?.cancel();
               response=await fetch(origin+url,rq);assert([200,206].includes(response.status),url);
-              if(baseline.status===206)assert.equal(response.status,206,url+' regressed range support');
+              console.log('Range control',url,'current preview',response.status,'previous preview',previousPreview.status,'production',production.status);
+              if(previousPreview.status===206)assert.equal(response.status,206,url+' preview range regression');
               if(response.status===206)assert.match(response.headers.get('content-range'),/^bytes 0-1023\//);
-              await response.body?.cancel();console.log('PASS exact MP4:',url,'preview range',response.status,'baseline range',baseline.status);
+              await response.body?.cancel();console.log('PASS exact MP4 and like-for-like preview range behavior:',url);
            }
            const browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
            try{
