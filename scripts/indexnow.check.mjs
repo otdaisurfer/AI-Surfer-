@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import {BASE,validatePublicUrl,makePayload,sitemapSet,verifyHtml,submitChanged} from './indexnow.mjs';
+import {BASE,validatePublicUrl,makePayload,sitemapSet,verifyHtml,submitChanged,parseArgs,previewChanged} from './indexnow.mjs';
 const key='test1234';
 const one=BASE+'/episodes/ai-visibility/';
 const html='<html><head><link rel="canonical" href="'+one+'"></head></html>';
@@ -14,6 +14,25 @@ test('only precise HTTPS origin and public route shape',()=>{
     assert.throws(()=>validatePublicUrl(input));
   }
   assert.equal(validatePublicUrl(one),one);
+});
+test('CLI defaults to preview and rejects ambiguous or unknown flags',()=>{
+  assert.deepEqual(parseArgs([one]),{submit:false,urls:[one]});
+  assert.deepEqual(parseArgs(['--dry-run',one]),{submit:false,urls:[one]});
+  assert.deepEqual(parseArgs(['--submit',one]),{submit:true,urls:[one]});
+  for (const flags of [['--dry-run','--submit'],['--submit','--dry-run'],
+    ['--submit','--submit'],['--submitt'],['--submit','--dryrun']]) {
+    assert.throws(()=>parseArgs([...flags,one]),/mode flag/);
+  }
+});
+test('empty query and fragment delimiters are rejected',()=>{
+  for (const suffix of ['?','#','?#']) assert.throws(()=>validatePublicUrl(one+suffix));
+});
+test('offline preview accepts only listed public URLs and removes duplicates',()=>{
+  const xml='<urlset><url><loc>'+one+'</loc></url><url><loc>'+BASE+'/members</loc></url></urlset>';
+  assert.deepEqual(previewChanged([one,one],xml).urls,[one]);
+  assert.throws(()=>previewChanged([one,BASE+'/unlisted'],xml),/local sitemap/);
+  assert.throws(()=>previewChanged([BASE+'/members'],xml));
+  assert.throws(()=>previewChanged([],xml));
 });
 test('strict explicit batch deduplicates',()=>{
   assert.deepEqual(makePayload(key,[one,one]).urlList,[one]);
