@@ -1,0 +1,63 @@
+name: Winter Wave Mobile QA (temporary isolated branch)
+on:
+  push:
+    branches: [qa/winter-wave-mobile-2026-12-23]
+permissions:
+  contents: read
+jobs:
+  mobile-playback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright in a temporary directory
+        run: npm install --prefix "$RUNNER_TEMP/winter-wave-qa" --no-save playwright@1.57.0
+      - name: Test exact preview files and mobile playback
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/winter-wave-qa/check.cjs" <<'EOF'
+          const {chromium,devices}=require('playwright');
+          const assert=require('node:assert/strict'),crypto=require('node:crypto');
+          const origin='https://a4803521.aisurferotd.pages.dev';
+          const expected={"/christmas/Winter-Wave-Commercial.mp4":{"sha":"c4c44b45798753ee5c283cf6d1c3ce2b47e7c9dd","size":1558953},"/christmas/Winter-Wave-DE.mp4":{"sha":"fc3856e83923696377954d6c7442a31188db76a6","size":1637550},"/christmas/Winter-Wave-ES.mp4":{"sha":"3d08042761d73962ed21626ec9f48a4743e8a06f","size":1623566},"/christmas/Winter-Wave-FR.mp4":{"sha":"73dd32bde502df6afaa8b04bb28848cedbd33c94","size":1632438},"/christmas/Winter-Wave-PT-BR.mp4":{"sha":"c8cc0974dd9c4b5addb0fc388284cd78079beb3f","size":1633902}}; 
+          (async()=>{
+           for(const [url,file] of Object.entries(expected)){
+             let response=await fetch(origin+url,{cache:'no-store'});assert(response.ok,url);
+             assert.match(response.headers.get('content-type'),/video\/mp4/);
+             const bytes=Buffer.from(await response.arrayBuffer());assert.equal(bytes.length,file.size,url);
+             assert.equal(crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),file.sha,url);
+             response=await fetch(origin+url,{headers:{Range:'bytes=0-1023'}});assert.equal(response.status,206,url);
+             assert.match(response.headers.get('content-range'),/^bytes 0-1023\//);
+             console.log('PASS exact deployed MP4 and range:',url);
+           }
+           const browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+           try{
+           for(const name of ['Pixel 7','iPhone 13']){
+             const ctx=await browser.newContext({...devices[name],defaultBrowserType:'chromium'});
+             await ctx.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
+             const page=await ctx.newPage();
+             const check=async(label,duration)=>{
+              const v=page.locator('video');await v.waitFor({timeout:20000});await v.scrollIntoViewIfNeeded();await v.evaluate(async e=>{e.preload='auto';e.muted=false;await e.play()});
+              await page.waitForFunction(()=>{const e=document.querySelector('video');return e&&e.currentTime>0.35&&e.readyState>=2&&!e.error&&e.webkitAudioDecodedByteCount>0},{},{timeout:20000});
+              const s=await v.evaluate(e=>({duration:e.duration,width:e.videoWidth,height:e.videoHeight,viewport:window.innerWidth,rect:{left:e.getBoundingClientRect().left,right:e.getBoundingClientRect().right},hasAudio:e.webkitAudioDecodedByteCount>0,muted:e.muted,paused:e.paused,volume:e.volume,error:e.error}));
+              assert(Math.abs(s.duration-duration)<0.15,JSON.stringify(s));assert(s.width===720&&s.height===1280);
+              assert(s.rect.left>=-2&&s.rect.right<=s.viewport+2,JSON.stringify(s));assert(s.hasAudio&&!s.muted&&!s.paused&&s.volume>0&&!s.error);
+              await v.evaluate(e=>{e.currentTime=e.duration-1.5});await page.waitForFunction(()=>{const e=document.querySelector('video');return !e.seeking&&e.currentTime>e.duration-1.6&&e.readyState>=2;},{},{timeout:15000});
+              await v.evaluate(e=>e.pause());console.log('PASS',name,label,JSON.stringify(s));
+             };
+             await page.goto(origin+'/blog/christmas-edition/');await check('Christmas article',22.791);
+             const track=page.locator('video track');assert.equal(await track.getAttribute('src'),'/christmas/Winter-Wave-Captions.vtt');
+             const caption=await ctx.request.get(origin+'/christmas/Winter-Wave-Captions.vtt');assert(caption.ok());assert((await caption.text()).startsWith('WEBVTT'));
+             await page.goto(origin+'/episodes/winter-wave/');await check('Winter Wave episode',22.791);
+             const links=await page.locator('a[href^="/christmas/"][href$=".mp4"]').evaluateAll(xs=>xs.map(x=>x.getAttribute('href')));assert.equal(links.length,4);
+             for(const u of links){await page.goto(origin+u,{waitUntil:'domcontentloaded'});await check(u,24);}
+             await ctx.close();
+           }
+           }finally{await browser.close();}
+           console.log('PASS all mobile-emulated playback and seeking checks');
+          })().catch(err=>{console.error(err);process.exit(1)});
+          EOF
+          node "$RUNNER_TEMP/winter-wave-qa/check.cjs"
