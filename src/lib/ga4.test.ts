@@ -10,6 +10,7 @@ describe("ga4 helpers", () => {
   afterEach(() => {
     delete window.gtag;
     document.body.innerHTML = "";
+    window.history.replaceState({}, "", "/");
   });
 
   it("does nothing when gtag is unavailable", () => {
@@ -34,11 +35,11 @@ describe("ga4 helpers", () => {
   });
 
   it("does not send a Checkout session id to GA4", () => {
-    window.history.replaceState({}, "", "/toolkit-download?session_id=cs_live_secret&utm_source=stripe");
-    sendGaPageView("/toolkit-download?session_id=cs_live_secret&utm_source=stripe");
+    window.history.replaceState({}, "", "/toolkit-download?session_id=cs_synthetic_private&utm_source=stripe");
+    sendGaPageView("/toolkit-download?session_id=cs_synthetic_private&utm_source=stripe");
     expect(gtag).toHaveBeenCalledWith("event", "page_view", expect.objectContaining({
       page_path: "/toolkit-download?utm_source=stripe",
-      page_location: expect.not.stringContaining("cs_live_secret"),
+      page_location: expect.not.stringContaining("cs_synthetic_private"),
     }));
     expect(JSON.stringify(gtag.mock.calls)).not.toContain("session_id");
   });
