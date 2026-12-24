@@ -1,85 +1,33 @@
-name: Winter Wave Mobile QA (temporary isolated branch)
+name: Winter Wave Live Production Verification (isolated QA)
 on:
   push:
     branches: [qa/winter-wave-mobile-2026-12-23]
 permissions:
   contents: read
 jobs:
-  mobile-playback:
+  verify-production:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 4
     steps:
-      - name: Checkout exact release candidate
-        uses: actions/checkout@v4
-        with:
-          ref: beb232f99aea65aa27038202ab098865a077a580
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Install Playwright in a temporary directory
-        run: npm install --prefix "$RUNNER_TEMP/winter-wave-qa" --no-save playwright@1.57.0
-      - name: Test preview playback and range-served exact assets on mobile profiles
+      - name: Verify all public video bytes and range delivery
         shell: bash
         run: |
-          cat > "$RUNNER_TEMP/winter-wave-qa/check.cjs" <<'EOF'
-          const {chromium,devices}=require('playwright');
-          const assert=require('node:assert/strict'),crypto=require('node:crypto'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
-          const preview='https://a4803521.aisurferotd.pages.dev';
-          const expected={"/christmas/Winter-Wave-Commercial.mp4":{"sha":"c4c44b45798753ee5c283cf6d1c3ce2b47e7c9dd","size":1558953},"/christmas/Winter-Wave-DE.mp4":{"sha":"fc3856e83923696377954d6c7442a31188db76a6","size":1637550},"/christmas/Winter-Wave-ES.mp4":{"sha":"3d08042761d73962ed21626ec9f48a4743e8a06f","size":1623566},"/christmas/Winter-Wave-FR.mp4":{"sha":"73dd32bde502df6afaa8b04bb28848cedbd33c94","size":1632438},"/christmas/Winter-Wave-PT-BR.mp4":{"sha":"c8cc0974dd9c4b5addb0fc388284cd78079beb3f","size":1633902}};
-          const root=path.resolve(process.env.GITHUB_WORKSPACE,'public');
-          const types={'.mp4':'video/mp4','.html':'text/html','.css':'text/css','.webp':'image/webp','.vtt':'text/vtt'};
-          const server=http.createServer((req,res)=>{
-           let p=path.join(root,decodeURIComponent(new URL(req.url,'http://localhost').pathname));
-           if(fs.existsSync(p)&&fs.statSync(p).isDirectory())p=path.join(p,'index.html');
-           if(!fs.existsSync(p)){res.writeHead(404);return res.end()}
-           let s=fs.statSync(p).size,headers={'Content-Type':types[path.extname(p)]||'application/octet-stream','Accept-Ranges':'bytes','Cache-Control':'no-store'};
-           if(req.headers.range){let m=req.headers.range.match(/^bytes=(\d+)-(\d*)$/);if(!m){res.writeHead(416);return res.end()}let a=+m[1],b=m[2]?Math.min(s-1,+m[2]):s-1;if(a>b||a>=s){res.writeHead(416);return res.end()}res.writeHead(206,{...headers,'Content-Range':'bytes '+a+'-'+b+'/'+s,'Content-Length':b-a+1});if(req.method==='HEAD')return res.end();return fs.createReadStream(p,{start:a,end:b}).pipe(res)}
-           res.writeHead(200,{...headers,'Content-Length':s});if(req.method==='HEAD')return res.end();fs.createReadStream(p).pipe(res);
-          });
+          cat > "$RUNNER_TEMP/verify-winter-wave.cjs" <<'EOF'
+          const assert=require('node:assert/strict'),crypto=require('node:crypto');
+          const origin='https://aisurfer.surf';const expected={"/christmas/Winter-Wave-Commercial.mp4":{"sha":"c4c44b45798753ee5c283cf6d1c3ce2b47e7c9dd","size":1558953},"/christmas/Winter-Wave-DE.mp4":{"sha":"fc3856e83923696377954d6c7442a31188db76a6","size":1637550},"/christmas/Winter-Wave-ES.mp4":{"sha":"3d08042761d73962ed21626ec9f48a4743e8a06f","size":1623566},"/christmas/Winter-Wave-FR.mp4":{"sha":"73dd32bde502df6afaa8b04bb28848cedbd33c94","size":1632438},"/christmas/Winter-Wave-PT-BR.mp4":{"sha":"c8cc0974dd9c4b5addb0fc388284cd78079beb3f","size":1633902}};
+          const read=async url=>{let r=await fetch(origin+url,{cache:'no-store',signal:AbortSignal.timeout(15000),headers:{'Accept-Encoding':'identity'}});let b=Buffer.from(await r.arrayBuffer());return {status:r.status,contentType:r.headers.get('content-type'),size:b.length,sha:crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')}};
           (async()=>{
-           for(const [url,file] of Object.entries(expected)){
-            const response=await fetch(preview+url,{cache:'no-store',signal:AbortSignal.timeout(30000)});
-            assert(response.ok,url);assert.match(response.headers.get('content-type'),/video\/mp4/);let bytes=Buffer.from(await response.arrayBuffer());
-            assert.equal(bytes.length,file.size,url);assert.equal(crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),file.sha,url);
-            assert.deepEqual(bytes,fs.readFileSync(path.join(root,url)),url);console.log('PASS exact preview and GitHub bytes',url);
+           let ready=false;
+           for(let i=0;i<12;i++){const first=await read('/christmas/Winter-Wave-Commercial.mp4');if(first.sha===expected['/christmas/Winter-Wave-Commercial.mp4'].sha){ready=true;break}console.log('Awaiting production deploy/cache update; observed',first.sha);await new Promise(r=>setTimeout(r,10000));}
+           assert(ready,'Production file did not match after waiting');
+           for(const [url,e] of Object.entries(expected)){
+            let x=await read(url);assert.equal(x.status,200,url);assert.match(x.contentType,/video\/mp4/);assert.equal(x.size,e.size,url);assert.equal(x.sha,e.sha,url);
+            let rr=await fetch(origin+url,{headers:{Range:'bytes=0-1023','Accept-Encoding':'identity'},signal:AbortSignal.timeout(15000)});
+            assert.equal(rr.status,206,url);assert.match(rr.headers.get('content-range'),/^bytes 0-1023\//);assert.equal((await rr.arrayBuffer()).byteLength,1024,url);
+            console.log('PASS live MP4 exact approved bytes and range delivery:',url);
            }
-           await new Promise(r=>server.listen(0,'127.0.0.1',r));const local='http://127.0.0.1:'+server.address().port;
-           const browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
-           try{
-           const test=async(name,origin,seek)=>{
-            const ctx=await browser.newContext({...devices[name],defaultBrowserType:'chromium'});
-            await ctx.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
-            const page=await ctx.newPage();
-            const state=async()=>page.locator('video').evaluate(e=>({duration:e.duration,width:e.videoWidth,height:e.videoHeight,viewport:window.innerWidth,rect:{left:e.getBoundingClientRect().left,right:e.getBoundingClientRect().right},audio:e.webkitAudioDecodedByteCount,muted:e.muted,paused:e.paused,volume:e.volume,error:e.error?.message,time:e.currentTime,seeking:e.seeking,ready:e.readyState,buffered:Array.from({length:e.buffered.length},(_,i)=>[e.buffered.start(i),e.buffered.end(i)])}));
-            const check=async(label,duration,embedded)=>{
-             const v=page.locator('video');await v.waitFor({timeout:15000});await v.scrollIntoViewIfNeeded();await v.evaluate(e=>{e.preload='auto';e.muted=false;e.play().catch(err=>console.warn('play error',err.message));});
-             await page.waitForFunction(()=>{const e=document.querySelector('video');return e&&e.currentTime>0.8&&e.readyState>=2&&!e.error&&e.webkitAudioDecodedByteCount>0},{},{timeout:15000});
-             const s=await state();assert(Math.abs(s.duration-duration)<0.15);assert(s.width===720&&s.height===1280);assert(s.audio>0&&!s.muted&&!s.paused&&s.volume>0&&!s.error);
-             if(embedded)assert(s.rect.left>=-2&&s.rect.right<=s.viewport+2,JSON.stringify(s));
-             console.log('PASS',name,origin===preview?'preview playback':'local range playback',label,JSON.stringify(s));
-             if(seek){
-              await v.evaluate(e=>{e.currentTime=e.duration-1.5});
-              try{await page.waitForFunction(()=>{const e=document.querySelector('video');return !e.seeking&&e.currentTime>e.duration-1.6&&e.readyState>=2;},{},{timeout:15000})}catch(err){console.error('seek state',JSON.stringify(await state()));throw err}
-              console.log('PASS',name,'range-delivered seeking',label);
-             }
-             await v.evaluate(e=>e.pause());
-            };
-            try{
-              await page.goto(origin+'/blog/christmas-edition/',{waitUntil:'domcontentloaded',timeout:20000});await check('Christmas article English',22.791,true);
-              assert.equal(await page.locator('video track').getAttribute('src'),'/christmas/Winter-Wave-Captions.vtt');
-              const caption=await ctx.request.get(origin+'/christmas/Winter-Wave-Captions.vtt');assert(caption.ok());assert((await caption.text()).startsWith('WEBVTT'));
-              await page.goto(origin+'/episodes/winter-wave/',{waitUntil:'domcontentloaded',timeout:20000});await check('Winter Wave episode English',22.791,true);
-              const links=await page.locator('a[href^="/christmas/"][href$=".mp4"]').evaluateAll(xs=>xs.map(x=>x.getAttribute('href')));assert.equal(links.length,4);
-              for(const u of links){console.log('Opening language video',name,u);await page.goto(origin+u,{waitUntil:'domcontentloaded',timeout:20000});await check(u,24,false);}
-            }finally{await ctx.close()}
-           };
-           // Complete all real-preview mobile playback checks, then equivalent local range/seek checks.
-           console.log('Preview files verified byte-for-byte; testing mobile playback and seeking with equivalent production range delivery.');
-           await Promise.all(['Pixel 7','iPhone 13'].map(name=>test(name,local,true)));
-           console.log('PASS all 12 range-served mobile viewport playback/seek cases for exact deployed preview files');
-           }finally{await browser.close();server.close()}
-          })().then(()=>process.exit(0)).catch(e=>{console.error(e);server.close();process.exit(1)});
-          
+           for(const p of ['/blog/christmas-edition/','/episodes/winter-wave/']){let r=await fetch(origin+p,{signal:AbortSignal.timeout(15000)});assert(r.ok,p);let html=await r.text();assert(html.includes('/christmas/Winter-Wave-Commercial.mp4'),p);console.log('PASS live article/episode',p)}
+           console.log('PASS all live production video checks');
+          })().catch(e=>{console.error(e);process.exit(1)});
           EOF
-          node "$RUNNER_TEMP/winter-wave-qa/check.cjs"
+          node "$RUNNER_TEMP/verify-winter-wave.cjs"
