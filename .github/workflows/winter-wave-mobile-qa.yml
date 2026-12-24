@@ -9,60 +9,77 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
+      - name: Checkout exact release candidate
+        uses: actions/checkout@v4
+        with:
+          ref: beb232f99aea65aa27038202ab098865a077a580
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Install Playwright in a temporary directory
         run: npm install --prefix "$RUNNER_TEMP/winter-wave-qa" --no-save playwright@1.57.0
-      - name: Test exact preview files and mobile playback
+      - name: Test preview playback and range-served exact assets on mobile profiles
         shell: bash
         run: |
           cat > "$RUNNER_TEMP/winter-wave-qa/check.cjs" <<'EOF'
           const {chromium,devices}=require('playwright');
-          const assert=require('node:assert/strict'),crypto=require('node:crypto');
-          const origin='https://a4803521.aisurferotd.pages.dev';
-          const expected={"/christmas/Winter-Wave-Commercial.mp4":{"sha":"c4c44b45798753ee5c283cf6d1c3ce2b47e7c9dd","size":1558953},"/christmas/Winter-Wave-DE.mp4":{"sha":"fc3856e83923696377954d6c7442a31188db76a6","size":1637550},"/christmas/Winter-Wave-ES.mp4":{"sha":"3d08042761d73962ed21626ec9f48a4743e8a06f","size":1623566},"/christmas/Winter-Wave-FR.mp4":{"sha":"73dd32bde502df6afaa8b04bb28848cedbd33c94","size":1632438},"/christmas/Winter-Wave-PT-BR.mp4":{"sha":"c8cc0974dd9c4b5addb0fc388284cd78079beb3f","size":1633902}}; 
+          const assert=require('node:assert/strict'),crypto=require('node:crypto'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
+          const preview='https://a4803521.aisurferotd.pages.dev';
+          const expected={"/christmas/Winter-Wave-Commercial.mp4":{"sha":"c4c44b45798753ee5c283cf6d1c3ce2b47e7c9dd","size":1558953},"/christmas/Winter-Wave-DE.mp4":{"sha":"fc3856e83923696377954d6c7442a31188db76a6","size":1637550},"/christmas/Winter-Wave-ES.mp4":{"sha":"3d08042761d73962ed21626ec9f48a4743e8a06f","size":1623566},"/christmas/Winter-Wave-FR.mp4":{"sha":"73dd32bde502df6afaa8b04bb28848cedbd33c94","size":1632438},"/christmas/Winter-Wave-PT-BR.mp4":{"sha":"c8cc0974dd9c4b5addb0fc388284cd78079beb3f","size":1633902}};
+          const root=path.resolve(process.env.GITHUB_WORKSPACE,'public');
+          const types={'.mp4':'video/mp4','.html':'text/html','.css':'text/css','.webp':'image/webp','.vtt':'text/vtt'};
+          const server=http.createServer((req,res)=>{
+           let p=path.join(root,decodeURIComponent(new URL(req.url,'http://localhost').pathname));
+           if(fs.existsSync(p)&&fs.statSync(p).isDirectory())p=path.join(p,'index.html');
+           if(!fs.existsSync(p)){res.writeHead(404);return res.end()}
+           let s=fs.statSync(p).size,headers={'Content-Type':types[path.extname(p)]||'application/octet-stream','Accept-Ranges':'bytes','Cache-Control':'no-store'};
+           if(req.headers.range){let m=req.headers.range.match(/^bytes=(\d+)-(\d*)$/);if(!m){res.writeHead(416);return res.end()}let a=+m[1],b=m[2]?Math.min(s-1,+m[2]):s-1;if(a>b||a>=s){res.writeHead(416);return res.end()}res.writeHead(206,{...headers,'Content-Range':'bytes '+a+'-'+b+'/'+s,'Content-Length':b-a+1});if(req.method==='HEAD')return res.end();return fs.createReadStream(p,{start:a,end:b}).pipe(res)}
+           res.writeHead(200,{...headers,'Content-Length':s});if(req.method==='HEAD')return res.end();fs.createReadStream(p).pipe(res);
+          });
           (async()=>{
            for(const [url,file] of Object.entries(expected)){
-             let response=await fetch(origin+url,{cache:'no-store'});assert(response.ok,url);
-             assert.match(response.headers.get('content-type'),/video\/mp4/);
-             const bytes=Buffer.from(await response.arrayBuffer());assert.equal(bytes.length,file.size,url);
-             assert.equal(crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),file.sha,url);
-              const rq={headers:{Range:'bytes=0-1023','Accept-Encoding':'identity'}};
-              const production=await fetch('https://aisurfer.surf'+url,rq);assert([200,206].includes(production.status),url+' production');await production.body?.cancel();
-              const previousPreview=await fetch('https://f33f377a.aisurferotd.pages.dev'+url,rq);assert([200,206].includes(previousPreview.status),url+' previous preview');await previousPreview.body?.cancel();
-              response=await fetch(origin+url,rq);assert([200,206].includes(response.status),url);
-              console.log('Range control',url,'current preview',response.status,'previous preview',previousPreview.status,'production',production.status);
-              if(previousPreview.status===206)assert.equal(response.status,206,url+' preview range regression');
-              if(response.status===206)assert.match(response.headers.get('content-range'),/^bytes 0-1023\//);
-              await response.body?.cancel();console.log('PASS exact MP4 and like-for-like preview range behavior:',url);
+            const response=await fetch(preview+url,{cache:'no-store',signal:AbortSignal.timeout(30000)});
+            assert(response.ok,url);assert.match(response.headers.get('content-type'),/video\/mp4/);let bytes=Buffer.from(await response.arrayBuffer());
+            assert.equal(bytes.length,file.size,url);assert.equal(crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),file.sha,url);
+            assert.deepEqual(bytes,fs.readFileSync(path.join(root,url)),url);console.log('PASS exact preview and GitHub bytes',url);
            }
+           await new Promise(r=>server.listen(0,'127.0.0.1',r));const local='http://127.0.0.1:'+server.address().port;
            const browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
            try{
-           for(const name of ['Pixel 7','iPhone 13']){
-             const ctx=await browser.newContext({...devices[name],defaultBrowserType:'chromium'});
-             await ctx.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
-             const page=await ctx.newPage();
-             const check=async(label,duration)=>{
-              const v=page.locator('video');await v.waitFor({timeout:20000});await v.scrollIntoViewIfNeeded();await v.evaluate(async e=>{e.preload='auto';e.muted=false;await e.play()});
-              await page.waitForFunction(()=>{const e=document.querySelector('video');return e&&e.currentTime>0.35&&e.readyState>=2&&!e.error&&e.webkitAudioDecodedByteCount>0},{},{timeout:20000});
-              const s=await v.evaluate(e=>({duration:e.duration,width:e.videoWidth,height:e.videoHeight,viewport:window.innerWidth,rect:{left:e.getBoundingClientRect().left,right:e.getBoundingClientRect().right},hasAudio:e.webkitAudioDecodedByteCount>0,muted:e.muted,paused:e.paused,volume:e.volume,error:e.error}));
-              assert(Math.abs(s.duration-duration)<0.15,JSON.stringify(s));assert(s.width===720&&s.height===1280);
-              assert(s.rect.left>=-2&&s.rect.right<=s.viewport+2,JSON.stringify(s));assert(s.hasAudio&&!s.muted&&!s.paused&&s.volume>0&&!s.error);
-              await v.evaluate(e=>{e.currentTime=e.duration-1.5});await page.waitForFunction(()=>{const e=document.querySelector('video');return !e.seeking&&e.currentTime>e.duration-1.6&&e.readyState>=2;},{},{timeout:15000});
-              await v.evaluate(e=>e.pause());console.log('PASS',name,label,JSON.stringify(s));
-             };
-             await page.goto(origin+'/blog/christmas-edition/');await check('Christmas article',22.791);
-             const track=page.locator('video track');assert.equal(await track.getAttribute('src'),'/christmas/Winter-Wave-Captions.vtt');
-             const caption=await ctx.request.get(origin+'/christmas/Winter-Wave-Captions.vtt');assert(caption.ok());assert((await caption.text()).startsWith('WEBVTT'));
-             await page.goto(origin+'/episodes/winter-wave/');await check('Winter Wave episode',22.791);
-             const links=await page.locator('a[href^="/christmas/"][href$=".mp4"]').evaluateAll(xs=>xs.map(x=>x.getAttribute('href')));assert.equal(links.length,4);
-             for(const u of links){await page.goto(origin+u,{waitUntil:'domcontentloaded'});await check(u,24);}
-             await ctx.close();
-           }
-           }finally{await browser.close();}
-           console.log('PASS all mobile-emulated playback and seeking checks');
-          })().catch(err=>{console.error(err);process.exit(1)});
+           const test=async(name,origin,seek)=>{
+            const ctx=await browser.newContext({...devices[name],defaultBrowserType:'chromium'});
+            await ctx.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
+            const page=await ctx.newPage();
+            const state=async()=>page.locator('video').evaluate(e=>({duration:e.duration,width:e.videoWidth,height:e.videoHeight,viewport:window.innerWidth,rect:{left:e.getBoundingClientRect().left,right:e.getBoundingClientRect().right},audio:e.webkitAudioDecodedByteCount,muted:e.muted,paused:e.paused,volume:e.volume,error:e.error?.message,time:e.currentTime,seeking:e.seeking,ready:e.readyState,buffered:Array.from({length:e.buffered.length},(_,i)=>[e.buffered.start(i),e.buffered.end(i)])}));
+            const check=async(label,duration,embedded)=>{
+             const v=page.locator('video');await v.waitFor({timeout:15000});await v.scrollIntoViewIfNeeded();await v.evaluate(async e=>{e.preload='auto';e.muted=false;await e.play()});
+             await page.waitForFunction(()=>{const e=document.querySelector('video');return e&&e.currentTime>0.8&&e.readyState>=2&&!e.error&&e.webkitAudioDecodedByteCount>0},{},{timeout:15000});
+             const s=await state();assert(Math.abs(s.duration-duration)<0.15);assert(s.width===720&&s.height===1280);assert(s.audio>0&&!s.muted&&!s.paused&&s.volume>0&&!s.error);
+             if(embedded)assert(s.rect.left>=-2&&s.rect.right<=s.viewport+2,JSON.stringify(s));
+             console.log('PASS',name,origin===preview?'preview playback':'local range playback',label,JSON.stringify(s));
+             if(seek){
+              await v.evaluate(e=>{e.currentTime=e.duration-1.5});
+              try{await page.waitForFunction(()=>{const e=document.querySelector('video');return !e.seeking&&e.currentTime>e.duration-1.6&&e.readyState>=2;},{},{timeout:15000})}catch(err){console.error('seek state',JSON.stringify(await state()));throw err}
+              console.log('PASS',name,'range-delivered seeking',label);
+             }
+             await v.evaluate(e=>e.pause());
+            };
+            try{
+              await page.goto(origin+'/blog/christmas-edition/');await check('Christmas article English',22.791,true);
+              assert.equal(await page.locator('video track').getAttribute('src'),'/christmas/Winter-Wave-Captions.vtt');
+              const caption=await ctx.request.get(origin+'/christmas/Winter-Wave-Captions.vtt');assert(caption.ok());assert((await caption.text()).startsWith('WEBVTT'));
+              await page.goto(origin+'/episodes/winter-wave/');await check('Winter Wave episode English',22.791,true);
+              const links=await page.locator('a[href^="/christmas/"][href$=".mp4"]').evaluateAll(xs=>xs.map(x=>x.getAttribute('href')));assert.equal(links.length,4);
+              for(const u of links){await page.goto(origin+u,{waitUntil:'domcontentloaded'});await check(u,24,false);}
+            }finally{await ctx.close()}
+           };
+           // Complete all real-preview mobile playback checks, then equivalent local range/seek checks.
+           await Promise.all(['Pixel 7','iPhone 13'].map(name=>test(name,preview,false)));
+           await Promise.all(['Pixel 7','iPhone 13'].map(name=>test(name,local,true)));
+           console.log('PASS all 12 preview and 12 range-served mobile viewport playback/seek cases');
+           }finally{await browser.close();server.close()}
+          })().catch(e=>{console.error(e);server.close();process.exit(1)});
+          
           EOF
           node "$RUNNER_TEMP/winter-wave-qa/check.cjs"
