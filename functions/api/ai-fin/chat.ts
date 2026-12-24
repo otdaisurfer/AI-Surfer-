@@ -164,7 +164,6 @@ export async function handleAiFinChat(
   }
 
   const missingBindings = [
-    !env.OPENAI_API_KEY && 'OPENAI_API_KEY',
     !env.SUPABASE_URL && 'SUPABASE_URL',
     !env.SUPABASE_SERVICE_ROLE_KEY && 'SUPABASE_SERVICE_ROLE_KEY',
   ].filter(Boolean);
@@ -196,32 +195,29 @@ export async function handleAiFinChat(
       return jsonResponse(request, env, { error: 'Owner authentication required', traceId }, 403);
     }
 
+    // Consent stays on the server-side form path, outside the model and its tools.
+    if (input.lead) {
+      try {
+        const saved = await saveLead(supabase, input.lead, env.HUBSPOT_ACCESS_TOKEN);
+        const synced = saved.hubspotStatus === 'synced';
+        return jsonResponse(request, env, {
+          answer: synced
+            ? 'Your request is saved for the AI SURFER team. You can start the Free AI Wave Check below.'
+            : 'Your request is saved on our site. Team delivery is unconfirmed. Please keep this reference and avoid submitting twice. Reference ' + saved.id,
+          recommendedProductId: 'free-wave-check',
+          knowledgeVersion: null, leadSaved: true, escalationRequired: !synced, traceId,
+        });
+      } catch {
+        return jsonResponse(request, env, { error: 'We could not confirm your contact request. Check your details and retry.', traceId }, 503);
+      }
+    }
+
+    if (!env.OPENAI_API_KEY) {
+      return jsonResponse(request, env, { error: 'AI Fin is temporarily unavailable', traceId }, 503);
+    }
     const effectiveMode = input.mode === 'owner' ? 'owner' : 'public';
     const preview = effectiveMode === 'owner' && input.preview === true;
     const knowledge = await loadKnowledge(supabase, effectiveMode, { preview, limit: 120 });
-
-    let leadSaved = false;
-    if (input.lead) {
-      try {
-        await saveLead(supabase, input.lead, env.HUBSPOT_ACCESS_TOKEN);
-        leadSaved = true;
-      } catch {
-        return jsonResponse(
-          request,
-          env,
-          {
-            answer:
-              'Your chat is safe, but I could not save your contact request. Please try submitting it again.',
-            recommendedProductId: null,
-            knowledgeVersion: null,
-            leadSaved: false,
-            escalationRequired: false,
-            traceId,
-          },
-          503,
-        );
-      }
-    }
 
     setDefaultOpenAIKey(env.OPENAI_API_KEY);
     // AI Fin conversations can contain lead details and owner-only context. Disable
@@ -233,8 +229,6 @@ export async function handleAiFinChat(
       knowledge,
       model: env.OPENAI_MODEL,
       traceId,
-      leadSaved,
-      saveLead: (lead) => saveLead(supabase, lead, env.HUBSPOT_ACCESS_TOKEN),
     });
 
     return jsonResponse(request, env, response, 200);

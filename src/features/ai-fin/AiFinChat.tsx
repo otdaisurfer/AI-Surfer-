@@ -24,6 +24,8 @@ interface LeadFormState {
   consent: boolean;
 }
 
+const waveCheck = getAiFinProductAction('free-wave-check')!;
+
 const EMPTY_LEAD: LeadFormState = {
   name: '',
   email: '',
@@ -46,11 +48,13 @@ function formatProductId(value: string | null | undefined) {
 export default function AiFinChat({ mode, embedded = false }: AiFinChatProps) {
   const isOwner = mode === 'owner';
   const { session, signOut } = useAuth();
-  const { messages, loading, error, lastResponse, send, retry, abort, reset } = useAiFin(mode);
+  const { messages, loading, error, lastResponse, send, retry, canRetry, abort, reset } = useAiFin(mode);
   const [open, setOpen] = useState(isOwner || embedded);
   const [input, setInput] = useState('');
   const [showLeadForm, setShowLeadForm] = useState(false);
   const [lead, setLead] = useState<LeadFormState>(EMPTY_LEAD);
+  const lastForm = useRef<LeadFormState | null>(null);
+  const consentTime = useRef('');
   const [leadStatus, setLeadStatus] = useState<string | null>(null);
   const [locked, setLocked] = useState(false);
   const transcriptRef = useRef<HTMLDivElement | null>(null);
@@ -59,13 +63,13 @@ export default function AiFinChat({ mode, embedded = false }: AiFinChatProps) {
   useEffect(() => {
     if (!transcriptRef.current) return;
     transcriptRef.current.scrollTop = transcriptRef.current.scrollHeight;
-  }, [messages, loading, error]);
+  }, [messages, loading, error, showLeadForm]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || showLeadForm) return;
     const id = window.setTimeout(() => composerRef.current?.focus(), 80);
     return () => window.clearTimeout(id);
-  }, [open]);
+  }, [open, showLeadForm]);
 
   useEffect(() => {
     if (!isOwner || !session || locked) return;
@@ -109,7 +113,7 @@ export default function AiFinChat({ mode, embedded = false }: AiFinChatProps) {
     () =>
       isOwner
         ? "Owner Mode is on. Ask me about products, pricing, leads, proposals, or what we should sell next."
-        : "Hi, I’m AI Fin 🐬. Tell me what kind of business you run and the biggest thing you want AI to help you solve.",
+        : "Hi, I’m AI Fin 🐬. Start the Free AI Wave Check to find your first step, or tell me what you need help with. For follow-up, choose “Have the team contact me”.",
     [isOwner],
   );
 
@@ -135,7 +139,12 @@ export default function AiFinChat({ mode, embedded = false }: AiFinChatProps) {
       return;
     }
 
-    const consentAt = new Date().toISOString();
+    if (loading) return;
+    if (lastForm.current !== lead) {
+      lastForm.current = lead;
+      consentTime.current = new Date().toISOString();
+    }
+    const consentAt = consentTime.current;
     const draft: LeadDraft = {
       name: lead.name.trim(),
       email: lead.email.trim(),
@@ -154,11 +163,11 @@ export default function AiFinChat({ mode, embedded = false }: AiFinChatProps) {
     });
 
     if (result?.leadSaved) {
-      setLeadStatus('You’re in the wave queue 🌊. Your contact request was saved.');
+      lastForm.current = null;
       setLead(EMPTY_LEAD);
       setShowLeadForm(false);
-    } else if (result) {
-      setLeadStatus('Your chat is safe, but the contact request did not save. Please try again.');
+    } else {
+      setLeadStatus('We could not confirm delivery. Check the form and retry with the same details.');
     }
   }
 
@@ -221,7 +230,7 @@ export default function AiFinChat({ mode, embedded = false }: AiFinChatProps) {
         )}
       </header>
 
-      <div ref={transcriptRef} style={styles.transcript} role="log" aria-live="polite" aria-relevant="additions">
+      <div ref={transcriptRef} style={showLeadForm ? { display: 'none' } : styles.transcript} role="log" aria-live="polite" aria-relevant="additions">
         <div style={styles.assistantMessage}>{welcome}</div>
         {messages.map((message) => (
           <div
@@ -240,12 +249,24 @@ export default function AiFinChat({ mode, embedded = false }: AiFinChatProps) {
         {error && (
           <div style={styles.errorCard} role="alert">
             <span>{error}</span>
-            <button type="button" onClick={() => void retry()} style={styles.textButton}>Retry</button>
+            {canRetry && <button type="button" onClick={() => void retry()} style={styles.textButton}>Retry</button>}
           </div>
         )}
       </div>
 
-      {lastResponse && (recommendation || lastResponse.escalationRequired) && (
+      {!isOwner && !showLeadForm && (
+        <a
+          href={waveCheck.href}
+          style={{ ...styles.recommendationButton, margin: '6px 12px', minHeight: 44, flexShrink: 0 }}
+          onClick={() => window.dispatchEvent(new CustomEvent('ai-surfer:funnel', {
+            detail: { event: waveCheck.funnelEvent, offer: 'Free AI Wave Check' },
+          }))}
+        >
+          {waveCheck.label}
+        </a>
+      )}
+
+      {!showLeadForm && lastResponse && (isOwner || lastResponse.recommendedProductId !== 'free-wave-check') && (recommendation || lastResponse.escalationRequired) && (
         <div style={styles.signalBar}>
           <div style={styles.signalText}>
             {recommendation && <span>Best fit: <strong>{recommendation}</strong></span>}
@@ -278,7 +299,7 @@ export default function AiFinChat({ mode, embedded = false }: AiFinChatProps) {
         <form onSubmit={submitLead} style={styles.leadForm}>
           <div style={styles.leadHeader}>
             <strong>Have the AI SURFER team follow up</strong>
-            <button type="button" onClick={() => setShowLeadForm(false)} style={styles.iconButton} aria-label="Close contact form">
+            <button type="button" disabled={loading} onClick={() => setShowLeadForm(false)} style={styles.iconButton} aria-label="Close contact form">
               <ChevronDown size={18} />
             </button>
           </div>
@@ -299,16 +320,16 @@ export default function AiFinChat({ mode, embedded = false }: AiFinChatProps) {
           </div>
           <label style={styles.consentRow}>
             <input type="checkbox" checked={lead.consent} onChange={(e) => setLead({ ...lead, consent: e.target.checked })} />
-            <span>I agree to let Ocean Tide Drop AI SURFER save these details and contact me about my request.</span>
+            <span>I agree to let Ocean Tide Drop AI SURFER save these details in HubSpot and contact me about this request only.</span>
           </label>
           <button type="submit" disabled={loading || !lead.consent} style={{ ...styles.primaryButton, opacity: loading || !lead.consent ? 0.55 : 1 }}>
             Send my request
           </button>
-          {leadStatus && <small style={{ color: '#d9eaff' }}>{leadStatus}</small>}
+          {leadStatus && <small role="status" style={{ color: '#d9eaff' }}>{leadStatus}</small>}
         </form>
       )}
 
-      <form onSubmit={handleSend} style={styles.composer}>
+      <form onSubmit={handleSend} style={showLeadForm ? { display: 'none' } : styles.composer}>
         <input
           ref={composerRef}
           value={input}
@@ -325,12 +346,12 @@ export default function AiFinChat({ mode, embedded = false }: AiFinChatProps) {
 
       <footer style={styles.footer}>
         {!isOwner && (
-          <button type="button" onClick={() => setShowLeadForm((value) => !value)} style={styles.textButton}>
-            <MessageCircle size={14} /> Have the team contact me
+          <button type="button" disabled={loading} onClick={() => setShowLeadForm((value) => !value)} style={styles.textButton}>
+            <MessageCircle size={14} /> {showLeadForm ? 'Back to chat' : 'Have the team contact me'}
           </button>
         )}
         {isOwner && <span>Auto-locks after 15 minutes of inactivity</span>}
-        <button type="button" onClick={reset} style={styles.textButton}>Clear chat</button>
+        <button type="button" disabled={loading} onClick={() => { reset(); setLead(EMPTY_LEAD); lastForm.current = null; setLeadStatus(null); setShowLeadForm(false); }} style={styles.textButton}>Clear chat</button>
       </footer>
     </section>
   );
@@ -422,7 +443,7 @@ const styles: Record<string, React.CSSProperties> = {
   signalBar: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', padding: '10px 16px', fontSize: 12, background: 'rgba(20,217,255,.07)', borderTop: '1px solid rgba(20,217,255,.13)', borderBottom: '1px solid rgba(20,217,255,.13)' },
   signalText: { display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' },
   recommendationButton: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: 999, padding: '8px 12px', background: 'linear-gradient(135deg,#67e8f9,#2dd4bf)', color: '#07111f', fontWeight: 900, textDecoration: 'none', whiteSpace: 'nowrap' },
-  leadForm: { display: 'grid', gap: 9, padding: 14, background: 'rgba(255,79,184,.06)', borderTop: '1px solid rgba(255,79,184,.16)' },
+  leadForm: { display: 'grid', overflowY: 'auto', minHeight: 0, flex: '1 1 auto', gap: 9, padding: 14, background: 'rgba(255,79,184,.06)', borderTop: '1px solid rgba(255,79,184,.16)' },
   leadHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   fieldGrid: { display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8 },
   field: { boxSizing: 'border-box', width: '100%', border: '1px solid rgba(255,255,255,.14)', borderRadius: 10, padding: '11px 12px', background: 'rgba(3,8,26,.72)', color: 'white', outline: 'none', fontSize: 16 },
@@ -432,6 +453,6 @@ const styles: Record<string, React.CSSProperties> = {
   composerInput: { flex: 1, minWidth: 0, border: '1px solid rgba(255,255,255,.15)', borderRadius: 12, padding: '11px 12px', background: 'rgba(255,255,255,.06)', color: 'white', outline: 'none', fontSize: 16 },
   sendButton: { width: 44, height: 44, flex: '0 0 44px', display: 'grid', placeItems: 'center', border: 0, borderRadius: 12, background: 'linear-gradient(135deg,#ff4fb8,#12d9ff)', color: 'white', cursor: 'pointer' },
   footer: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '8px 12px 11px', fontSize: 10.5, color: '#9fb0ce', background: 'rgba(2,6,22,.72)' },
-  textButton: { display: 'inline-flex', alignItems: 'center', gap: 5, border: 0, background: 'transparent', color: '#99e9ff', cursor: 'pointer', padding: 0, font: 'inherit' },
+  textButton: { minHeight: 44, fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 5, border: 0, background: 'transparent', color: '#99e9ff', cursor: 'pointer', padding: 0, fontFamily: 'inherit' },
   lockedCard: { margin: 'auto', maxWidth: 460, display: 'grid', justifyItems: 'center', gap: 14, padding: 28, textAlign: 'center' },
 };
