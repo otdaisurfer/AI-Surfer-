@@ -1,3 +1,4 @@
+import { paidStarter } from "../../tests/starterFixture";
 import { describe, expect, it, vi } from "vitest";
 import { handleWaveStarterSession } from "./wave-starter-session";
 
@@ -15,15 +16,7 @@ describe("Wave Starter checkout verification", () => {
       expect(String(input)).toContain("/v1/checkout/sessions/cs_live_abc123");
       expect(init?.headers).toEqual({ Authorization: "Bearer sk_live_test_only" });
 
-      return new Response(JSON.stringify({
-        id: "cs_live_abc123",
-        object: "checkout.session",
-        amount_total: 49700,
-        currency: "usd",
-        payment_status: "paid",
-        status: "complete",
-        metadata: { offer_slug: "wave-starter" },
-      }), { status: 200, headers: { "Content-Type": "application/json" } });
+      return new Response(JSON.stringify(paidStarter("cs_live_abc123")), { status: 200, headers: { "Content-Type": "application/json" } });
     });
 
     const response = await handleWaveStarterSession(request(), env, fetchStripe);

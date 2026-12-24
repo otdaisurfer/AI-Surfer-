@@ -1,6 +1,6 @@
 import React from "react";
 import { X, Sparkles } from "lucide-react";
-import { PRICING } from "../config/pricing";
+import { tierLabelFor } from "../config/memberTiers";
 import { useNavigate } from "react-router-dom";
 
 export default function UpgradeModal({
@@ -16,7 +16,6 @@ export default function UpgradeModal({
 
   if (!open) return null;
 
-  const plan = PRICING[tier];
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-xl">
@@ -36,7 +35,7 @@ export default function UpgradeModal({
         </div>
 
         <h2 className="text-2xl font-black text-cyan-300 mb-2">
-          Unlock {plan?.label}
+          Unlock {tierLabelFor(tier)}
         </h2>
 
         <p className="text-white/60 text-sm mb-6">
@@ -44,7 +43,7 @@ export default function UpgradeModal({
         </p>
 
         <div className="text-xs text-white/40 mb-6">
-          Starting at ${plan?.price}/mo
+          See current pricing and availability.
         </div>
 
         <button

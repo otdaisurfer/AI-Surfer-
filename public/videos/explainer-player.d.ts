@@ -1,2 +1,2 @@
-export function attachExplainerPlayer(root: HTMLElement): () => void;
-export function initExplainerPlayers(root?: ParentNode): void;
+export function attachExplainerPlayer(root: Element): () => void;
+export function initExplainerPlayers(root?: Document | Element): void;

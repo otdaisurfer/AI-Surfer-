@@ -1,3 +1,5 @@
+import type { IncomingMessage } from "node:http";
+import type { Response } from "express";
 import Stripe from "stripe";
 import { buffer } from "micro";
 import { createClient } from "@supabase/supabase-js";
@@ -18,7 +20,7 @@ export const config = {
 /**
  * 🌊 STRIPE WEBHOOK → REALTIME UPGRADE ENGINE
  */
-export default async function handler(req, res) {
+export default async function handler(req: IncomingMessage, res: Response) {
   const sig = req.headers["stripe-signature"];
   const buf = await buffer(req);
 

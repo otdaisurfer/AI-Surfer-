@@ -27,6 +27,7 @@ function reportElement(
         }}
         result={{
           score: 99,
+          revenueLeaks: [],
           topCategory: "Lead & Sales Follow-Up",
           opportunities: ["Faster response", "Consistent follow-up"],
           recommendedAgent: "Sales Rider",
@@ -57,7 +58,7 @@ describe("FullWaveReport", () => {
     expect(html).not.toContain("on the way");
   });
 
-  it("offers the approved paid implementation ladder instead of the retired $97 audit", () => {
+  it("offers the optional $97 audit before the existing implementation packages", () => {
     const html = renderReport();
 
     expect(html).toContain("Catch Your Next Wave");
@@ -68,7 +69,9 @@ describe("FullWaveReport", () => {
     expect(html).toContain("$1,997");
     expect(html).toContain("Tsunami Growth");
     expect(html).toContain("$3,997");
-    expect(html).not.toContain("Get My $97 AEO Wave Audit");
+    expect(html).toContain("AI Surfer Wave Audit");
+    expect(html.indexOf('data-audit-entry="report"')).toBeGreaterThan(0);
+    expect(html.indexOf('data-audit-entry="report"')).toBeLessThan(html.indexOf('id="wave-check-toolkit-title"'));
   });
 
   it("features the $67 AI Wave Check Toolkit before the higher-tier packages", () => {
@@ -77,7 +80,7 @@ describe("FullWaveReport", () => {
     const handsOnAt = html.indexOf("Want hands-on implementation?");
     const starterAt = html.indexOf("Wave Starter");
 
-    expect(html).toContain("Recommended First Step • Instant Download");
+    expect(html).toContain("Self-guided option");
     expect(html).toContain("12 Copy-and-Paste AI Prompts");
     expect(html).toContain("60-Minute Implementation Checklist");
     expect(html).toContain("6 AI Fin Lead Follow-Up &amp; Content Templates");

@@ -3,7 +3,7 @@ export function trackMoneyFlow(event: {
   value?: number;
 }) {
   const flow = {
-    event: type,
+    event: event.type,
     revenueImpact: event.value || 0,
     timestamp: Date.now(),
   };

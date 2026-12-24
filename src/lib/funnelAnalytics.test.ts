@@ -19,6 +19,6 @@ it("counts known funnel links in the verified property", () => {
   }
   expect(tag.mock.calls.map(call => call[1])).toEqual(["consultation_click", "begin_checkout"]);
   expect(tag.mock.calls[1][2]).toMatchObject({
-    value: 97, currency: "USD", items: [{ item_name: "AEO Wave Audit", quantity: 1 }],
+    value: 97, currency: "USD", items: [{ item_name: "AI Surfer Wave Audit", quantity: 1 }],
   });
 });

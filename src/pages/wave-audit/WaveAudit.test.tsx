@@ -72,6 +72,8 @@ describe("WaveAudit", () => {
 
     expect(container.querySelector("[data-toolkit-upsell='wave-check-results']")).toBeTruthy();
     expect(container.textContent).toContain("AI Wave Check Toolkit");
+    expect(container.querySelectorAll("[data-audit-entry]")).toHaveLength(1);
+    expect(container.querySelector('[data-audit-entry="score"]')).toBeTruthy();
     expect(container.querySelector("a[href='/toolkit']")).toBeTruthy();
 
     const input = container.querySelector<HTMLInputElement>("#wave-audit-email");
@@ -88,7 +90,7 @@ describe("WaveAudit", () => {
     expect(container.textContent).toContain("Your Full AI Wave Report");
     expect(container.textContent).toContain("30-Day Wave Plan");
     expect(container.textContent).toContain("Catch Your Next Wave");
-    expect(container.textContent).toContain("Recommended First Step • Instant Download");
+    expect(container.textContent).toContain("Self-guided option");
     expect(container.textContent).toContain("Get the AI Wave Check Toolkit — $67 →");
     expect(container.textContent).toContain("Want hands-on implementation?");
     expect(container.textContent).toContain("Wave Starter");
@@ -111,7 +113,8 @@ describe("WaveAudit", () => {
     expect(starter?.href).toContain("buy.stripe.com");
     expect(builder?.href).toContain("calendly.com/oceantidedrop/ai-surfer-business-ai-consultation");
     expect(tsunami?.href).toContain("calendly.com/oceantidedrop/ai-surfer-business-ai-consultation");
-    expect(container.textContent).not.toContain("Get My $97 AEO Wave Audit");
+    expect(container.querySelectorAll("[data-audit-entry]")).toHaveLength(1);
+    expect(container.querySelector('[data-audit-entry="report"]')).toBeTruthy();
     expect(saveWaveAuditLead).toHaveBeenCalledWith(expect.objectContaining({
       email: "surfer@example.com",
       submissionId: expect.any(String),

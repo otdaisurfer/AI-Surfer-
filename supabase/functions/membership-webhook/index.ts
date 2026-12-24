@@ -1,6 +1,8 @@
+import { receiptExpand, verifiedStarterEmail } from "./starterReceipt.ts";
 import Stripe from "npm:stripe@14.25.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import type { Stripe as StripeType } from "npm:stripe@14.25.0";
+import { classifyCheckout } from "./checkoutEligibility.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { isOptionalSupportBillingEvent } from "./supportBilling.ts";
 
@@ -19,7 +21,7 @@ const WEBHOOK_SECRET = Deno.env.get("STRIPE_WEBHOOK_SECRET");
 const HUBSPOT_ACCESS_TOKEN = Deno.env.get("HUBSPOT_ACCESS_TOKEN");
 const HUBSPOT_WAVE_STARTER_PRODUCT_ID = "332891806434";
 const HUBSPOT_OWNER_ID = "96366886";
-const HUBSPOT_API_BASE = "https://api.hubapi.com/crm/v3/objects";
+const HUBSPOT_API_BASE = "/crm/v3/objects";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "sk_test_webhook_verification_only", {
   apiVersion: "2024-11-20",
@@ -77,7 +79,7 @@ async function recordWaveStarterPayment(session: StripeType.Checkout.Session) {
     ? session.payment_intent
     : session.payment_intent?.id ?? null;
 
-  const { error } = await admin
+  const { data, error } = await admin
     .from("payments")
     .upsert({
       email: email?.trim().toLowerCase() || null,
@@ -94,9 +96,12 @@ async function recordWaveStarterPayment(session: StripeType.Checkout.Session) {
         source: session.metadata?.source ?? "otdaisurfer-pricing",
         ...waveStarterCustomerContext(session),
       },
-    }, { onConflict: "stripe_checkout_session_id" });
+    }, { onConflict: "stripe_checkout_session_id", ignoreDuplicates: true })
+    .select("stripe_checkout_session_id");
 
   if (error) throw error;
+  // Only the first confirmed insert enqueues CRM work. Existing queued rows require reconciliation.
+  return data?.length === 1 && data[0].stripe_checkout_session_id === session.id;
 }
 
 type HubSpotRecord = {
@@ -108,6 +113,7 @@ async function hubSpotRequest(path: string, init: RequestInit) {
 
   const response = await fetch(`https://api.hubapi.com${path}`, {
     ...init,
+    redirect: "error",
     headers: {
       Authorization: `Bearer ${HUBSPOT_ACCESS_TOKEN}`,
       "Content-Type": "application/json",
@@ -116,8 +122,7 @@ async function hubSpotRequest(path: string, init: RequestInit) {
   });
 
   if (!response.ok) {
-    const body = await response.text();
-    throw new Error(`HubSpot ${response.status}: ${body}`);
+    throw new Error("HubSpot request failed " + response.status);
   }
 
   return response.json();
@@ -320,23 +325,36 @@ Deno.serve(async (req: Request) => {
   try {
     if (isOptionalSupportBillingEvent(event)) return text("ok");
 
-    if (event.type === "checkout.session.completed") {
+    if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
       const session = event.data.object as StripeType.Checkout.Session;
+      const eligibility = classifyCheckout(session);
 
-      if (session.metadata?.offer_slug === "wave-starter") {
-        await recordWaveStarterPayment(session);
+      if (eligibility === "wave-starter") {
+        if (!event.livemode || !session.livemode) return text("ignored");
+        const receipt = await stripe.checkout.sessions.retrieve(session.id, {expand: receiptExpand});
+        if (!verifiedStarterEmail(receipt, session.id)) return text("Payment needs review", 409);
+        if (!await recordWaveStarterPayment(receipt)) return text("ok");
         try {
-          await syncWaveStarterToHubSpot(session);
+          await syncWaveStarterToHubSpot(receipt);
         } catch (err) {
           console.error("Wave Starter HubSpot sync failed", err);
         }
-      } else if (session.metadata?.product_slug === "ai-surfer-membership") {
+      } else if (eligibility === "membership") {
         const email = session.customer_details?.email ?? session.customer_email ?? "";
         const tier = session.metadata?.tier;
         const customerId = customerIdFrom(session.customer);
 
-        if (email && tier) {
-          await upsertCheckoutMembership(email, customerId, tier);
+        if (email && tier && customerId && typeof session.subscription === "string") {
+          if (!Deno.env.get("STRIPE_SECRET_KEY")) throw new Error("Membership verification is not configured");
+          const expected = Deno.env.get("STRIPE_MEMBERSHIP_PRICE_" + tier.toUpperCase());
+          if (!expected) throw new Error("Membership price mapping is not configured");
+          const subscription = await stripe.subscriptions.retrieve(session.subscription);
+          if (customerIdFrom(subscription.customer) === customerId &&
+              subscription.status === "active" &&
+              subscription.items.data.length === 1 &&
+              subscription.items.data[0].price.id === expected) {
+            await upsertCheckoutMembership(email, customerId, tier);
+          }
         }
       }
     }

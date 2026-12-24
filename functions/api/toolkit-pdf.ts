@@ -1,59 +1,31 @@
-import {
-  TOOLKIT_PDF_ASSET_PATH,
-  TOOLKIT_PDF_FILE_NAME,
-  TOOLKIT_PDF_TOKEN,
-} from "../../src/pages/toolkit/toolkitPdfAccess";
+import { COMPLETE_PDF_FILENAME } from "./toolkitPrivateStorage";
+import { readRecoveredToolkit } from "./toolkitBuyerRecovery";
+import { authFrom, privateHeaders, routeDeps, toolkitRoutesConfigured, type ToolkitRouteDeps } from "./toolkitRouteAuth";
+import type { ToolkitLandingEnv } from "./toolkitLanding";
 
-interface AssetBinding {
-  fetch(input: Request | string): Promise<Response>;
+export interface ToolkitPdfEnv extends ToolkitLandingEnv {}
+function denied(status=404,method="GET") {
+  return new Response(method==="HEAD" ? null : "Toolkit download unavailable", {status,headers:privateHeaders("text/plain; charset=utf-8")});
 }
-
-export interface ToolkitPdfEnv {
-  ASSETS?: AssetBinding;
-}
-
-function denied() {
-  return new Response("Not found", {
-    status: 404,
-    headers: {
-      "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff",
-      "X-Robots-Tag": "noindex, nofollow",
-    },
-  });
-}
-
-export async function handleToolkitPdf(request: Request, env: ToolkitPdfEnv) {
-  const method = request.method.toUpperCase();
-  if (method !== "GET" && method !== "HEAD") {
-    return new Response("Method not allowed", {
-      status: 405,
-      headers: { Allow: "GET, HEAD", "Cache-Control": "no-store" },
-    });
+export async function handleToolkitPdf(request: Request, env: ToolkitPdfEnv, injected?: ToolkitRouteDeps) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    const response=denied(405,request.method);response.headers.set("Allow","GET, HEAD");return response;
   }
-
-  const token = new URL(request.url).searchParams.get("token");
-  if (token !== TOOLKIT_PDF_TOKEN || !env.ASSETS) return denied();
-
-  const assetUrl = new URL(TOOLKIT_PDF_ASSET_PATH, request.url);
-  assetUrl.search = "";
-  const asset = await env.ASSETS.fetch(new Request(assetUrl.toString(), { method: "GET" }));
-  if (!asset.ok) return denied();
-
-  const headers = new Headers();
-  headers.set("Content-Type", "application/pdf");
-  headers.set("Content-Disposition", `attachment; filename="${TOOLKIT_PDF_FILE_NAME}"`);
-  headers.set("Cache-Control", "private, no-store");
-  headers.set("CDN-Cache-Control", "no-store");
-  headers.set("Referrer-Policy", "no-referrer");
-  headers.set("X-Content-Type-Options", "nosniff");
-  headers.set("X-Robots-Tag", "noindex, nofollow");
-  const length = asset.headers.get("Content-Length");
-  if (length) headers.set("Content-Length", length);
-
-  if (method === "HEAD") return new Response(null, { status: 200, headers });
-  return new Response(asset.body, { status: 200, headers });
+  const url=new URL(request.url);
+  const files=url.searchParams.getAll("file");
+  if (files.length!==1 || !["toolkit","bundle"].includes(files[0]) ||
+      Array.from(url.searchParams.keys()).some(key=>key!=="file")) return denied(404,request.method);
+  const token=authFrom(request);
+  if (!token) return denied(401,request.method);
+  if (!toolkitRoutesConfigured(env)) return denied(503,request.method);
+  try {
+    const deps=routeDeps(env,injected);
+    const bytes=await readRecoveredToolkit(token,env,deps.store,deps.providers);
+    if (!bytes) return denied(403,request.method);
+    const headers=privateHeaders("application/pdf");
+    headers.set("Content-Disposition",`attachment; filename="${COMPLETE_PDF_FILENAME}"`);
+    headers.set("Content-Length",String(bytes.length));
+    return new Response(request.method==="HEAD" ? null : bytes,{headers});
+  } catch { return denied(503,request.method); }
 }
-
-export const onRequest: PagesFunction<ToolkitPdfEnv> = (context) =>
-  handleToolkitPdf(context.request, context.env);
+export const onRequest: PagesFunction<ToolkitPdfEnv> = context => handleToolkitPdf(context.request, context.env);

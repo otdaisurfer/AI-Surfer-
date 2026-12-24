@@ -12,6 +12,7 @@ import ExplainerVideo from "../../components/ExplainerVideo";
 import { sendGaEvent, sendWaveCheckComplete } from "../../lib/ga4";
 import type { WaveAuditAnswers } from "../../features/wave-audit/types";
 import FullWaveReport from "./FullWaveReport";
+import WaveAuditOffer from "../audit/WaveAuditOffer";
 import ToolkitUpsell from "../toolkit/ToolkitUpsell";
 
 type Question = {
@@ -183,7 +184,7 @@ export default function WaveAudit() {
             Answer engine optimization (AEO) is how a business shows up when someone asks an AI assistant for a recommendation. This Free AI Wave Check is the free starting point: five questions about your business, not a crawl of your website. You answer what you do, how big the team is, where the time goes, where opportunities slip away, and what you want AI to improve first.
           </p>
           <p className="mt-4 leading-7">
-            From those answers you get an AI Opportunity Score and a recommended AI Surfer agent as a practical first step. It is for small and local businesses, including businesses in Charleston, South Carolina, that want to find leads, follow up, create content, handle customer care, or take repetitive work off the team. The deeper AEO Wave Audit is a separate $97 visibility review.
+            From those answers you get an AI Opportunity Score and a recommended AI Surfer agent as a practical first step. It is for small and local businesses, including businesses in Charleston, South Carolina, that want to find leads, follow up, create content, handle customer care, or take repetitive work off the team. The deeper AI Surfer Wave Audit is a separate $97 visibility review.
           </p>
           <h3 className="mt-6 text-lg font-black text-white">Read the guides behind the check</h3>
           <ul className="mt-3 list-disc space-y-2 pl-5">
@@ -212,7 +213,7 @@ export default function WaveAudit() {
             {step > 0 && <button type="button" onClick={goBack} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-400 hover:text-white"><ArrowLeft size={16} /> {t("Back")}</button>}
           </section>
         ) : submitted ? (
-          <FullWaveReport email={email.trim().toLowerCase()} submissionId={submissionId} saveStatus={saveStatus} onRetrySave={() => void retryLeadSave()} answers={answers} result={result} />
+          <FullWaveReport language={language} email={email.trim().toLowerCase()} submissionId={submissionId} saveStatus={saveStatus} onRetrySave={() => void retryLeadSave()} answers={answers} result={result} />
         ) : (
           <section className="mx-auto max-w-4xl">
             <div className="grid gap-6 md:grid-cols-[.8fr_1.2fr]">
@@ -245,6 +246,7 @@ export default function WaveAudit() {
               {saveError && <p role="alert" className="mt-4 rounded-2xl border border-amber-300/25 bg-amber-300/10 px-4 py-3 text-sm font-semibold text-amber-100">{saveError}</p>}
               <p className="mt-4 text-sm text-slate-200">{t("We'll email your 30-day Wave Plan. No spam, unsubscribe anytime.")}</p>
             </div>
+            <WaveAuditOffer entry="score" language={language} />
             <ToolkitUpsell />
           </section>
         )}

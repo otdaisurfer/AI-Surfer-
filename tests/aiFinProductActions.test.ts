@@ -10,9 +10,9 @@ describe("AI Fin product actions", () => {
     }));
   });
 
-  it("routes the AEO Wave Audit to its public entry page", () => {
+  it("routes the AI Surfer Wave Audit to its public entry page", () => {
     expect(getAiFinProductAction("aeo-wave-audit")).toEqual(expect.objectContaining({
-      label: "Explore the AEO Wave Audit",
+      label: "Explore the AI Surfer Wave Audit",
       href: "/services#aeo-wave-audit",
       funnelEvent: "recommendation_cta_click",
     }));

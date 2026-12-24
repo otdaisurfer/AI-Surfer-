@@ -5,6 +5,14 @@ import { strategyCallUrl } from "../pricing/strategyCall";
 import { TOOLKIT_OFFERS } from "../toolkit/constants";
 import walkthroughs from "./walkthroughs.json";
 
+// Keep affected media out of the page until the actual audio, captions and delivery
+// claims have been verified together. Do not merely change a transcript.
+export function heldWalkthroughReason(slug: string): string | undefined {
+  if (slug === "aeo-wave-audit") return "An updated walkthrough is being prepared for the AI Surfer Wave Audit.";
+  if (slug === "wave-check-toolkit" || slug === "wave-check-toolkit-complete") return "Secure PDF and workspace delivery details are being verified. Existing buyers can contact support for help without buying again.";
+  return undefined;
+}
+
 type NextStep = { price: string; label: string; href: string };
 function nextStep(slug: string): NextStep {
   const service = getServiceOffer(slug);
@@ -34,6 +42,7 @@ export default function ProductDetail() {
   if (!product) return <NotFound />;
   const action = nextStep(product.slug);
   const media = "/videos/products/" + product.slug;
+  const holdReason = heldWalkthroughReason(product.slug);
   const service = getServiceOffer(product.slug);
   const external = action.href.startsWith("https://");
   return <main className="min-h-screen bg-slate-950 px-5 py-8 text-white md:py-14">
@@ -47,10 +56,13 @@ export default function ProductDetail() {
           <p className="mt-5 text-xl font-bold">{action.price}</p>
           <a className="mt-3 inline-flex min-h-12 items-center rounded-full bg-cyan-300 px-6 py-3 font-bold text-slate-950" href={action.href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>{action.label}</a>
         </header>
-        <video key={media} controls playsInline preload="none" poster={media + "/poster.jpg"} width="960" height="720" className="block w-full rounded-2xl bg-slate-900" aria-label={product.name + " walkthrough"}>
+        {holdReason ? <section className="rounded-2xl bg-slate-900 p-6 text-slate-200" aria-label="Walkthrough update">
+          <p>{holdReason}</p>
+          {(product.slug === "wave-check-toolkit" || product.slug === "wave-check-toolkit-complete") && <a className="mt-3 inline-block font-semibold text-cyan-200 underline" href="/support">Existing buyer support</a>}
+        </section> : <video key={media} controls playsInline preload="none" poster={media + "/poster.jpg"} width="960" height="720" className="block w-full rounded-2xl bg-slate-900" aria-label={product.name + " walkthrough"}>
           <source src={media + "/video.mp4"} type="video/mp4" />
           <track kind="captions" srcLang="en" label="English" src={media + "/captions.vtt"} />
-        </video>
+        </video>}
       </div>
       <section className="mt-10 max-w-3xl border-t border-cyan-300/25 pt-7">
         <h2 className="text-2xl font-bold">How it works</h2>

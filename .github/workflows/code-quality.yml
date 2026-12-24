@@ -22,10 +22,10 @@ jobs:
           cache: 'npm'
       
       - name: Install dependencies
-        run: npm install
+        run: npm ci --ignore-scripts
       
       - name: Run tests with coverage
-        run: npm test --if-present -- --coverage --watchAll=false
+        run: npm test --if-present -- --run --coverage --maxWorkers=3
         continue-on-error: true
       
       - name: SonarCloud Scan
@@ -48,10 +48,10 @@ jobs:
           cache: 'npm'
       
       - name: Install dependencies
-        run: npm install
+        run: npm ci --ignore-scripts
       
       - name: Generate coverage
-        run: npm test --if-present -- --coverage --watchAll=false
+        run: npm test --if-present -- --run --coverage --maxWorkers=3
         continue-on-error: true
       
       - name: Comment PR with coverage

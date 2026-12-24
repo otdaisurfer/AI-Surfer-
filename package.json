@@ -7,7 +7,7 @@
   "homepage": "https://aisurfer.surf",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/prerender-public-pages.mjs",
+    "build": "node scripts/assert-no-paid-toolkit-assets.mjs public && vite build && node scripts/prerender-public-pages.mjs && node scripts/assert-no-paid-toolkit-assets.mjs dist",
     "check:indexing": "node --test scripts/check-page-metadata.mjs",
     "preview": "vite preview",
     "lint": "eslint .",
@@ -22,7 +22,8 @@
     "worker:browser": "npx wrangler@4.112.0 browser create",
     "worker:retry:dev": "npx wrangler@4.112.0 dev --remote --config wrangler.wave-check-retry.jsonc",
     "worker:retry:deploy": "npx wrangler@4.112.0 deploy --config wrangler.wave-check-retry.jsonc",
-    "worker:retry:check": "npx wrangler@4.112.0 deploy --dry-run --config wrangler.wave-check-retry.jsonc"
+    "worker:retry:check": "npx wrangler@4.112.0 deploy --dry-run --config wrangler.wave-check-retry.jsonc",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [
     "react",
@@ -36,33 +37,46 @@
   "license": "MIT",
   "dependencies": {
     "@google/genai": "^2.10.0",
-    "@openai/agents": "latest",
+    "@modelcontextprotocol/server": "2.6.0",
+    "@openai/agents": "0.17.0",
+    "@stripe/stripe-js": "7.10.0",
     "@supabase/supabase-js": "^2.110.0",
+    "agents": "0.38.1",
     "autoprefixer": "^10.5.2",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "firebase": "12.19.0",
     "framer-motion": "^11.0.0",
     "lucide-react": "^0.294.0",
+    "micro": "10.0.2",
     "motion": "^14.14.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "react-is": "19.3.1",
+    "react-markdown": "10.1.0",
     "react-router-dom": "^7.18.1",
+    "recharts": "3.11.3",
+    "remark-gfm": "4.0.1",
+    "resend": "6.51.2",
+    "stripe": "16.12.0",
     "vite-node": "^6.0.0",
     "zod": "^4.1.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "5.20261217.1",
     "@eslint/js": "^8.0.0",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
-    "@types/node": "^20.19.43",
+    "@types/jsdom": "30.0.0",
+    "@types/node": "22.20.8",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.7.0",
     "@vitejs/plugin-react-oxc": "^0.4.3",
+    "@vitest/coverage-v8": "4.1.12",
     "eslint": "^8.0.0",
-    "jsdom": "^22.0.0",
-    "nodemon": "^3.1.14",
+    "jsdom": "31.3.0",
     "postcss": "^8.0.0",
     "tailwindcss": "^3.0.0",
     "tsx": "^4.22.4",
@@ -73,5 +87,10 @@
   "engines": {
     "node": ">=18.0.0",
     "npm": ">=9.0.0"
+  },
+  "overrides": {
+    "@firebase/firestore": {
+      "@grpc/grpc-js": "1.14.7"
+    }
   }
 }

@@ -1,10 +1,9 @@
-import { BookOpen, Download, Mail, Waves } from "lucide-react";
-import { TOOLKIT_PDF_DOWNLOAD_HREF, TOOLKIT_PDF_FILE_NAME } from "./toolkitPdfAccess";
+import { BookOpen, Mail, Waves } from "lucide-react";
+import ToolkitPaidDownload from "./ToolkitPaidDownload";
 import { usePageMeta } from "./usePageMeta";
 
-export const TOOLKIT_DOWNLOAD_PDF_HREF = TOOLKIT_PDF_DOWNLOAD_HREF;
-export const TOOLKIT_DOWNLOAD_PDF_NAME = TOOLKIT_PDF_FILE_NAME;
-export const TOOLKIT_DOWNLOAD_NOTION_HREF = "https://app.notion.com/p/4353390315fe81ac87e0e77e88964c35";
+export const TOOLKIT_DOWNLOAD_PDF_NAME = "AI-Wave-Check-Toolkit.pdf";
+// Workspace access must be verified independently; never publish a paid page URL.
 export const TOOLKIT_DOWNLOAD_LEAD_LEAK_HREF = "https://buy.stripe.com/cNi4gz1lp9to46K2xx4gg0c";
 export const TOOLKIT_DOWNLOAD_HELP_EMAIL = "mailto:oceantidedropaisurf@gmail.com";
 
@@ -25,8 +24,8 @@ const QUICK_START = [
 
 export default function ToolkitDownload() {
   usePageMeta({
-    title: "You're in — your AI Wave Check Toolkit | Ocean Tide Drop AI SURFER",
-    description: "Download the 20-page AI Wave Check Toolkit PDF and open the Notion toolkit. No giant AI project required.",
+    title: "Secure AI Wave Check Toolkit access | Ocean Tide Drop AI SURFER",
+    description: "Verify your purchase to access the 28-page Toolkit and request private workspace access.",
     robots: "noindex, nofollow",
   });
 
@@ -42,31 +41,29 @@ export default function ToolkitDownload() {
           Ocean Tide Drop AI SURFER
         </p>
         <h1 className="mt-4 max-w-4xl text-4xl font-black tracking-tight text-white md:text-6xl">
-          You&apos;re in — here&apos;s your AI Wave Check Toolkit
+          Access your AI Wave Check Toolkit
         </h1>
         <p className="mt-5 max-w-3xl text-lg leading-8 text-slate-300">
-          Hi, it&apos;s AI Fin. Thanks for getting the $67 toolkit. Bookmark this page, or download the PDF now so you have it on your computer. It is a small, practical next step for a real small business. No giant AI project required.
+          Sign in to verify your existing purchase and download your guide. Already paid? You do not need to pay again.
         </p>
 
         <div className="mt-10 grid gap-4 md:grid-cols-2">
           <article className="flex flex-col rounded-[2rem] border border-cyan-300 bg-gradient-to-br from-cyan-300/15 via-slate-950/80 to-teal-300/10 p-6 shadow-[0_0_48px_rgba(45,212,191,.18)] md:p-8" aria-labelledby="toolkit-pdf-title">
             <div className="inline-flex w-fit rounded-full bg-cyan-300 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-slate-950">
-              Primary · Instant download
+              Primary · Verified buyer download
             </div>
             <h2 id="toolkit-pdf-title" className="mt-5 text-3xl font-black leading-tight">
-              Download the 20-Page Toolkit PDF
+              Download the 28-Page Toolkit PDF
             </h2>
             <p className="mt-3 flex-grow text-sm leading-7 text-slate-200">
-              Save the 20-page guide first. Page 2 is the routing table that lines your Wave Check score up with the next thing to do.
+              Save the 28-page guide first. Page 2 is the routing table that lines your Wave Check score up with the next thing to do.
             </p>
-            <a
-              href={TOOLKIT_DOWNLOAD_PDF_HREF}
-              download={TOOLKIT_DOWNLOAD_PDF_NAME}
+            <ToolkitPaidDownload
+              file="toolkit"
+              fileName={TOOLKIT_DOWNLOAD_PDF_NAME}
+              label="Download the 28-Page Toolkit PDF"
               className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-300 to-teal-300 px-6 py-4 text-center text-base font-black text-slate-950 shadow-[0_10px_30px_rgba(45,212,191,.28)] transition hover:brightness-110"
-            >
-              <Download size={18} aria-hidden="true" />
-              Download the 20-Page Toolkit PDF
-            </a>
+            />
           </article>
 
           <article className="flex flex-col rounded-[2rem] border border-white/10 bg-slate-900/80 p-6 shadow-2xl md:p-8" aria-labelledby="toolkit-notion-title">
@@ -75,18 +72,16 @@ export default function ToolkitDownload() {
               Notion workspace
             </div>
             <h2 id="toolkit-notion-title" className="mt-5 text-3xl font-black leading-tight">
-              Open the Notion Toolkit
+              Request private Notion access
             </h2>
             <p className="mt-3 flex-grow text-sm leading-7 text-slate-300">
-              View it in the browser, or duplicate it into your own Notion workspace so you can check items off and keep your notes.
+              Your purchased workspace remains part of your order. Contact support for verified private access; do not pay again.
             </p>
             <a
-              href={TOOLKIT_DOWNLOAD_NOTION_HREF}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={TOOLKIT_DOWNLOAD_HELP_EMAIL}
               className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full border border-amber-200/40 bg-amber-100/10 px-6 py-4 text-center text-base font-black text-amber-50 transition hover:bg-amber-100/20"
             >
-              Open the Notion Toolkit
+              Request private Notion access
             </a>
           </article>
         </div>
@@ -97,7 +92,7 @@ export default function ToolkitDownload() {
             What&apos;s inside &amp; 15-minute quick start
           </h2>
           <p className="mt-4 max-w-3xl leading-7 text-slate-300">
-            You do not need to read all 20 pages before you do something useful. Give yourself about 15 minutes and take these three steps.
+            You do not need to read all 28 pages before you do something useful. Give yourself about 15 minutes and take these three steps.
           </p>
           <ol className="mt-6 grid gap-4">
             {QUICK_START.map((step, index) => (
@@ -113,7 +108,7 @@ export default function ToolkitDownload() {
         <section className="mt-12 rounded-[2rem] border border-amber-200/25 bg-amber-100/5 p-6 md:p-8" aria-labelledby="toolkit-next-step-title">
           <p className="text-xs font-black uppercase tracking-[0.18em] text-amber-200">Optional next step</p>
           <h2 id="toolkit-next-step-title" className="mt-3 text-3xl font-black">
-            $197 Lead Leak Finder Hands-On Review
+            $197 Lead Leak Review
           </h2>
           <p className="mt-3 max-w-3xl leading-7 text-slate-300">
             When follow-up feels fuzzy, this is a quiet next step: written findings plus a 30-minute video walkthrough of where inquiries slip away. The toolkit still works on its own.
@@ -124,7 +119,7 @@ export default function ToolkitDownload() {
             rel="noopener noreferrer"
             className="mt-6 inline-flex rounded-full border border-amber-200/40 bg-amber-100/10 px-6 py-3 font-black text-amber-50 transition hover:bg-amber-100/20"
           >
-            See the $197 Lead Leak Finder Hands-On Review
+            See the $197 Lead Leak Review
           </a>
         </section>
 

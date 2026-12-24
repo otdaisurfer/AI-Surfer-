@@ -1,6 +1,6 @@
 import React from "react";
 import { Lock } from "lucide-react";
-import { PRICING } from "../config/pricing";
+import { tierLabelFor } from "../config/memberTiers";
 
 export default function LockedPreview({
   children,
@@ -33,7 +33,7 @@ export default function LockedPreview({
           </h3>
 
           <p className="text-white/60 text-sm">
-            Upgrade to <span className="text-cyan-300">{PRICING[requiredTier]?.label}</span> to unlock
+            Upgrade to <span className="text-cyan-300">{tierLabelFor(requiredTier)}</span> to unlock
           </p>
 
           <button

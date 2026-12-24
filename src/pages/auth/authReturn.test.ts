@@ -41,3 +41,15 @@ describe("AEO checkout auth return", () => {
     );
   });
 });
+
+// Toolkit recovery is a clean, same-origin return; no receipt data crosses login.
+describe("Toolkit auth return", () => {
+  it("preserves both clean Toolkit destinations", () => {
+    for (const path of ["/toolkit-download", "/toolkit-access"]) {
+      expect(safeAuthReturnPath(path + "?session_id=synthetic#receipt", "https://aisurfer.surf")).toBe(path);
+    }
+  });
+  it("does not permit an external Toolkit lookalike", () => {
+    expect(safeAuthReturnPath("https://example.invalid/toolkit-access", "https://aisurfer.surf")).toBe("/members");
+  });
+});

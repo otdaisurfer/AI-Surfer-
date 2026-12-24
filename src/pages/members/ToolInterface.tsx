@@ -1,3 +1,4 @@
+import { useFirestoreIdentity } from "../../hooks/useFirestoreIdentity";
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate, Navigate } from "react-router-dom";
 import PageWrapper from "../../components/PageWrapper";
@@ -344,10 +345,13 @@ const TOOLS: Record<string, ToolConfig> = {
   }
 };
 
-export default function ToolInterface() {
+export default function ToolInterface({ googleDriveToken }: { googleDriveToken?: string } = {}) {
   const { toolId } = useParams<{ toolId: string }>();
   const navigate = useNavigate();
-  const { user, userData, loading, accessToken, loginWithGoogle } = useAuth();
+  const { user, userData, loading, loginWithGoogle } = useAuth();
+  const identity = useFirestoreIdentity(user?.id);
+  // Drive needs its own authorized token, never the app login token.
+  const accessToken = user ? googleDriveToken : undefined;
   const [isProcessing, setIsProcessing] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState<'actions' | 'settings'>('actions');
@@ -470,11 +474,12 @@ export default function ToolInterface() {
   const [loadingHistory, setLoadingHistory] = useState(false);
 
   useEffect(() => {
-    if (user && tool) {
+    setHistoryDocs([]);
+    if (identity && tool) {
       setLoadingHistory(true);
       import("firebase/firestore").then(({ query, collection, where, orderBy, getDocs, limit }) => {
         const q = query(
-          collection(db, "users", user.uid, "work"),
+          collection(db, "users", identity.uid, "work"),
           where("toolName", "==", tool.name),
           orderBy("timestamp", "desc"),
           limit(5)
@@ -493,7 +498,7 @@ export default function ToolInterface() {
           .finally(() => setLoadingHistory(false));
       });
     }
-  }, [user, tool, aiResult]);
+  }, [identity, tool, aiResult]);
 
   if (loading) return null;
   if (!user) return <Navigate to="/members" replace />;
@@ -615,9 +620,9 @@ export default function ToolInterface() {
       setLogs(prev => [...prev, `Success: AI output synthesized for ${action}.`]);
 
       // Persist the action and result
-      if (user && fullText) {
-        await addDoc(collection(db, "users", user.uid, "work"), {
-          userId: user.uid,
+      if (identity && fullText) {
+        await addDoc(collection(db, "users", identity.uid, "work"), {
+          userId: identity.uid,
           toolName: tool.name,
           action: action,
           result: fullText,
@@ -837,7 +842,7 @@ export default function ToolInterface() {
                          <div className="p-6 border border-dashed border-white/10 bg-white/2 rounded-md flex flex-col items-center justify-center text-center">
                             <p className="text-zinc-500 text-xs mb-4 font-bold uppercase tracking-wider">Access to active Google Forms schemas required.</p>
                             <button
-                               onClick={() => loginWithGoogle(true)}
+                               onClick={() => loginWithGoogle()}
                                className="bg-amber-400 text-black px-8 py-3 text-[10px] font-black uppercase tracking-widest hover:bg-white transition-all rounded"
                             >
                                Link Workspace Credentials Now &rarr;

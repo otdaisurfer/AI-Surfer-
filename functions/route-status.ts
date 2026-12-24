@@ -5,6 +5,7 @@ import {
   samePath,
 } from "./app-routes";
 import { notFoundResponse } from "./not-found-page";
+import { isToolkitDeliveryPath } from "./api/toolkitLanding";
 import { isBlockedPaidToolkitPdf } from "../src/pages/toolkit/toolkitPdfAccess";
 
 type Next = (request?: Request) => Promise<Response>;
@@ -35,11 +36,19 @@ export async function handleRouteStatus(
   if (pathname === "/api" || pathname.startsWith("/api/")) return next();
 
   const finish = (result: Response) => {
-    if (method !== "HEAD") return result;
-    return new Response(null, {
+    const delivery = isToolkitDeliveryPath(pathname);
+    if (method !== "HEAD" && !delivery) return result;
+    const headers = new Headers(result.headers);
+    if (delivery) {
+      headers.set("Cache-Control", "private, no-store");
+      headers.set("CDN-Cache-Control", "no-store");
+      headers.set("Referrer-Policy", "no-referrer");
+      headers.set("X-Robots-Tag", "noindex, nofollow");
+    }
+    return new Response(method === "HEAD" ? null : result.body, {
       status: result.status,
       statusText: result.statusText,
-      headers: result.headers,
+      headers,
     });
   };
 

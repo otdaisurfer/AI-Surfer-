@@ -26,10 +26,26 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci --ignore-scripts
+
+      - name: Validate private buyer security with synthetic fixtures
+        env:
+          TOOLKIT_TEST_SYNTHETIC: "1"
+        run: node --import ./tests/offline-resolver.mjs --test security-candidate.offline.mjs tests/*.offline.mjs
 
       - name: Run tests
         run: npm test -- --run
 
+      - name: Validate article translations
+        run: |
+          node --test scripts/validate-article-localization.mjs
+          node scripts/validate-article-dom.mjs
+
       - name: Build Vite app
         run: npm run build
+
+      - name: Validate indexing
+        run: npm run check:indexing
+
+      - name: TypeScript validation
+        run: npm run typecheck

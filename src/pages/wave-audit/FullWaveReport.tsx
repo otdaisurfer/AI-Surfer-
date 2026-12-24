@@ -2,8 +2,11 @@ import { useMemo, useState } from "react";
 import { AlertTriangle, Check, Clipboard, Download, Gauge, Target, Waves } from "lucide-react";
 import { buildWaveAuditReport, formatWaveAuditReport } from "../../features/wave-audit/report";
 import type { WaveAuditAnswers, WaveAuditResult } from "../../features/wave-audit/types";
+import WaveAuditOffer from "../audit/WaveAuditOffer";
+import type { Language } from "../../features/languages/Language";
 
 interface FullWaveReportProps {
+  language?: Language;
   email: string;
   submissionId: string;
   saveStatus: "saving" | "saved" | "uncertain";
@@ -89,7 +92,7 @@ function recommendOffer(answers: WaveAuditAnswers): OfferId {
   return "wave-starter";
 }
 
-export default function FullWaveReport({ email, submissionId, saveStatus, onRetrySave, answers, result }: FullWaveReportProps) {
+export default function FullWaveReport({ language = "en", email, submissionId, saveStatus, onRetrySave, answers, result }: FullWaveReportProps) {
   const [copied, setCopied] = useState(false);
   const report = useMemo(() => buildWaveAuditReport(answers, result), [answers, result]);
   const reportText = useMemo(() => formatWaveAuditReport(report, submissionId, result), [report, submissionId, result]);
@@ -139,7 +142,7 @@ export default function FullWaveReport({ email, submissionId, saveStatus, onRetr
 
   return (
     <section className="mx-auto max-w-5xl" aria-labelledby="full-wave-report-title">
-      <div className="rounded-[2rem] border border-cyan-300/25 bg-slate-900/80 p-7 shadow-2xl backdrop-blur-xl md:p-10">
+      <div className="rounded-[2rem] border border-cyan-300/25 bg-slate-900/80 p-4 shadow-2xl backdrop-blur-xl sm:p-7 md:p-10">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-start">
           <div>
             <div className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-cyan-300"><Waves size={18} /> Your Full AI Wave Report</div>
@@ -193,8 +196,9 @@ export default function FullWaveReport({ email, submissionId, saveStatus, onRetr
 
         <div className="mt-10">
           <div className="text-xs font-bold uppercase tracking-[0.18em] text-cyan-300">Catch Your Next Wave</div>
+          <WaveAuditOffer entry="report" language={language} />
           <article className="mt-4 rounded-[2rem] border border-cyan-300 bg-gradient-to-br from-cyan-300/15 via-slate-950/80 to-teal-300/10 p-6 shadow-[0_0_48px_rgba(45,212,191,.18)] md:p-8" aria-labelledby="wave-check-toolkit-title">
-            <div className="inline-flex rounded-full bg-cyan-300 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-slate-950">Recommended First Step • Instant Download</div>
+            <div className="inline-flex rounded-full bg-cyan-300 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-slate-950">Self-guided option</div>
             <div className="mt-5 flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
               <div className="max-w-3xl">
                 <h3 id="wave-check-toolkit-title" className="text-3xl font-black leading-tight md:text-4xl">You spotted your wave. Now ride it without starting from scratch.</h3>

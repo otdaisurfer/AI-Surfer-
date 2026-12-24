@@ -22,7 +22,7 @@
     },
     {
       "@type": "Offer",
-      "name": "AEO Wave Audit",
+      "name": "AI Surfer Wave Audit",
       "price": "97",
       "priceCurrency": "USD",
       "url": "https://aisurfer.surf/pricing#packages",
@@ -67,25 +67,6 @@
         "@id": "https://aisurfer.surf/#organization"
       },
       "description": "Strategy plus deeper implementation for businesses that need multiple AI systems working together across the customer journey."
-    },
-    {
-      "@type": "Offer",
-      "name": "AI SURFER Membership",
-      "price": "17",
-      "priceCurrency": "USD",
-      "url": "https://aisurfer.surf/pricing",
-      "availability": "https://schema.org/InStock",
-      "seller": {
-        "@id": "https://aisurfer.surf/#organization"
-      },
-      "description": "Bronze membership includes Builder Access to the member workspaces assigned to that tier. Renews monthly until cancelled.",
-      "priceSpecification": {
-        "@type": "UnitPriceSpecification",
-        "price": "17",
-        "priceCurrency": "USD",
-        "unitText": "MONTH",
-        "billingDuration": "P1M"
-      }
     }
   ]
 }

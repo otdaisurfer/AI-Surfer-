@@ -136,11 +136,12 @@ export default function Login() {
     }
   };
 
+  const toolkitReturn = destination === "/toolkit-download" || destination === "/toolkit-access";
   const title = mode === "signin" ? "Welcome back, Surfer." : mode === "signup" ? "Create your Surfer account." : "Reset your password.";
   const copy = mode === "signin"
     ? "Choose Google or email below. After sign-in, we will return you to the page you were trying to open."
     : mode === "signup"
-      ? "Create your account, then complete your membership plan to unlock the Members Dashboard."
+      ? toolkitReturn ? "Create a free account with the email used for your existing purchase. No membership or additional payment is required." : "Create your account, then complete your membership plan to unlock the Members Dashboard."
       : "Enter your email and we’ll send you a secure password reset link.";
 
   return (
@@ -159,7 +160,7 @@ export default function Login() {
           {mode !== "forgot" && <label style={styles.label}>Password<input type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} style={styles.input} placeholder="At least 6 characters" /></label>}
           {error && <div role="alert" style={styles.error}>{error}</div>}
           {message && <div role="status" style={styles.success}>{message}</div>}
-          <button disabled={loading} style={styles.button}>{loading ? "Working..." : mode === "signin" ? "Sign In & Enter Members Area 🏄‍♀️" : mode === "signup" ? "Create Account 🚀" : "Send Reset Link 📬"}</button>
+          <button disabled={loading} style={styles.button}>{loading ? "Working..." : mode === "signin" ? (toolkitReturn ? "Sign in to access your purchase" : "Sign In & Enter Members Area 🏄‍♀️") : mode === "signup" ? "Create Account 🚀" : "Send Reset Link 📬"}</button>
         </form>
         <div style={styles.actions}>
           {mode === "signin" && <><button type="button" onClick={() => { clearMessages(); setMode("signup"); }} style={styles.link}>Create Account</button><button type="button" onClick={() => { clearMessages(); setMode("forgot"); }} style={styles.link}>Forgot Password?</button></>}

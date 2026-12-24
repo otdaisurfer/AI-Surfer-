@@ -6,7 +6,7 @@ import { supabase } from "../../lib/supabase";
 import { getImplementationOffer } from "./implementationOffer";
 import ServiceCheckout from "./ServiceCheckout";
 
-type Tier = "free" | "bronze" | "wave" | "tsunami" | "enterprise" | "owner";
+import { tierLabels, type Tier } from "../../config/memberTiers";
 
 type Product = {
   name: string;
@@ -24,15 +24,6 @@ const tierRank: Record<Tier, number> = {
   tsunami: 3,
   enterprise: 4,
   owner: 99,
-};
-
-const tierLabels: Record<Tier, string> = {
-  free: "Base Access",
-  bronze: "Builder Access",
-  wave: "Advanced Access",
-  tsunami: "Transformation Access",
-  enterprise: "Enterprise Access",
-  owner: "Owner",
 };
 
 const products: Product[] = [

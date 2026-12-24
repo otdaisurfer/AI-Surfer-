@@ -5,7 +5,7 @@ const brand = "Ocean Tide Drop AI SURFER";
 
 export const publicPages = {
   services: ["AI Services", "Explore AI SURFER services for small businesses, from search visibility audits to AI workflow setup."],
-  pricing: ["AI SURFER Pricing", "Compare the Free AI Wave Check, AEO Wave Audit, Wave Starter and other AI SURFER offers."],
+  pricing: ["AI SURFER Pricing", "Compare the Free AI Wave Check, AI Surfer Wave Audit, Wave Starter and other AI SURFER offers."],
   products: ["AI SURFER Products", "Explore AI SURFER tools and resources for small businesses."],
   "wave-check": [
     "Free AI Wave Check",
@@ -21,8 +21,8 @@ export const publicPages = {
 };
 
 export const privatePages = {
-  "toolkit-access": ["Your AI Wave Check Toolkit", "Download your AI Wave Check Toolkit and open your Notion workspace."],
-  "toolkit-download": ["You're in — your AI Wave Check Toolkit", "Download the 20-page AI Wave Check Toolkit PDF and open the Notion toolkit. No giant AI project required."],
+  "toolkit-access": ["Secure AI Wave Check Toolkit access", "Verify your purchase to access the 28-page Toolkit and request private workspace access."],
+  "toolkit-download": ["Secure AI Wave Check Toolkit access", "Verify your purchase to access the 28-page Toolkit and request private workspace access."],
 };
 
 const offerCatalogs = {

@@ -16,7 +16,7 @@ export default function About() {
           customer care, or automation.
         </p>
         <p className="mt-5 text-lg leading-8 text-slate-300">
-          From there, businesses can choose the implementation wave that fits: the AEO Wave Audit
+          From there, businesses can choose the implementation wave that fits: the AI Surfer Wave Audit
           ($97), Wave Starter ($497), Wave Builder ($1,997), or Tsunami Growth ($3,997) — covering AI
           visibility, generative search, lead flow, follow-up, content, and automation.
         </p>

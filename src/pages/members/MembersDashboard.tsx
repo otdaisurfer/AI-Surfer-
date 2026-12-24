@@ -140,15 +140,15 @@ export default function MembersDashboard() {
         <div style={{ display: "grid", gap: 18 }}>
           <a href="/#lead-leak-finder" style={{ ...styles.audit, color: "white", textDecoration: "none", display: "grid", gap: 10 }}>
             <span aria-hidden="true" style={{ fontSize: 34 }}>🔍</span>
-            <strong>Lead Leak Finder</strong>
+            <strong>Free Lead Leak Check</strong>
             <span style={styles.productText}>Find where leads slip away and what to fix first.</span>
-            <span style={{ ...styles.cta, color: "#082f49", justifySelf: "start" }}>Open Lead Leak Finder</span>
+            <span style={{ ...styles.cta, color: "#082f49", justifySelf: "start" }}>Open Free Lead Leak Check</span>
           </a>
           <div style={styles.audit}>
           <div style={{ fontSize: 34 }}>🌺</div>
-          <strong>Start with your AI Wave Audit</strong>
+          <strong>Start with your Free AI Wave Check</strong>
           <p>Discover where AI can create the biggest business impact.</p>
-          <button onClick={() => navigate("/wave-audit")} style={styles.cta}>Launch Wave Audit</button>
+          <button onClick={() => navigate("/wave-audit")} style={styles.cta}>Start Free AI Wave Check</button>
           </div>
         </div>
       </section>
