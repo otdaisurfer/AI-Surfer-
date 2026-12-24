@@ -91,10 +91,12 @@ export async function saveLead(
   }
 
   if (receipt) {
-    const hubspotStatus = await syncAiFinRequest(lead, receipt, hubSpotAccessToken);
+    let reason = 'unconfirmed';
+    const hubspotStatus = await syncAiFinRequest(lead, receipt, hubSpotAccessToken,
+      value => { reason = value; });
     // Keep email notification_status independent of CRM delivery. Pending or
     // review rows are for manual reconciliation, never blind note replays.
-    const summary = hubspotStatus === 'synced' ? 'AI Fin • HubSpot synced' : 'AI Fin • HubSpot review';
+    const summary = hubspotStatus === 'synced' ? 'AI Fin • HubSpot synced' : 'AI Fin • HubSpot review • ' + reason;
     try {
       const result = await supabase.from('ai_fin_leads').update({ summary })
         .eq('id', receipt).eq('summary', 'AI Fin • HubSpot pending');
