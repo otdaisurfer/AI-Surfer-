@@ -105,3 +105,66 @@ describe('AI Fin public contact handoff', () => {
     expect(JSON.parse(api.mock.calls[4][1].body).associations[0].to.id).toBe('matched');
   });
 });
+
+describe('HubSpot account verification with contact-only access', () => {
+  const first = { id: '628602377928', createdAt: '2026-12-20T17:47:44.794Z', archived: false };
+  const second = { id: '628619516615', createdAt: '2026-12-20T17:50:36.432Z', archived: false };
+  const complete = { status: 'COMPLETE', results: [second, first] };
+  function setup(batch: unknown, code = 403) {
+    const api = vi.fn()
+      .mockResolvedValueOnce(Response.json({ message: 'sensitive response' }, { status: code }))
+      .mockResolvedValueOnce(Response.json(batch))
+      .mockResolvedValueOnce(Response.json({ results: [] }))
+      .mockResolvedValueOnce(Response.json({ id: '43' }, { status: 201 }))
+      .mockResolvedValueOnce(Response.json({ id: '44' }, { status: 201 }));
+    vi.stubGlobal('fetch', api);
+    return api;
+  }
+
+  it('verifies both records before looking up the visitor and creating a contact and note', async () => {
+    const api = setup(complete);
+    expect(await syncAiFinRequest(lead, 'receipt', 'fake')).toBe('synced');
+    expect(api).toHaveBeenCalledTimes(5);
+    expect(api.mock.calls[1][0]).toBe('https://api.hubapi.com/crm/v3/objects/contacts/batch/read');
+    expect(JSON.parse(api.mock.calls[1][1].body)).toEqual({
+      properties: ['hs_object_id'], propertiesWithHistory: [], inputs: [{ id: first.id }, { id: second.id }],
+    });
+    expect(api.mock.calls[2][0]).toMatch(/contacts\/search$/);
+    expect(JSON.parse(api.mock.calls[4][1].body).associations[0].to.id).toBe('43');
+  });
+
+  it.each([401, 404, 429, 500, 503])('stops at account HTTP %i', async code => {
+    const api = setup(complete, code);
+    const review = vi.fn();
+    expect(await syncAiFinRequest(lead, 'receipt', 'fake', review)).toBe('failed');
+    expect(review).toHaveBeenCalledWith('account HTTP ' + code);
+    expect(api).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    { ...complete, status: 'PENDING' }, { ...complete, numErrors: 1 },
+    { ...complete, results: [first] }, { ...complete, results: [second, second] },
+    { ...complete, results: [first, { ...second, archived: true }] },
+    { ...complete, results: [first, { ...second, createdAt: first.createdAt }] },
+    { ...complete, results: [first, { ...second, id: '999' }] },
+  ])('withholds visitor information if the test records cannot be verified %#', async batch => {
+    const api = setup(batch);
+    expect(await syncAiFinRequest(lead, 'receipt', 'fake')).toBe('failed');
+    expect(api).toHaveBeenCalledTimes(2);
+    expect(JSON.stringify(api.mock.calls)).not.toContain(lead.email);
+  });
+
+  it('keeps only a safe stage in the site record and does not expose the reason to visitors', async () => {
+    const { rows } = simulate({ failNote: true });
+    const result = await submit(lead);
+    expect([...rows.values()][0].summary).toBe('AI Fin • HubSpot review • note HTTP 403');
+    expect(JSON.stringify(result.body)).not.toContain('HTTP 403');
+  });
+
+  it('never passes raw error text to the review record', async () => {
+    const review = vi.fn();
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('private ' + lead.email)));
+    expect(await syncAiFinRequest(lead, 'receipt', 'fake', review)).toBe('failed');
+    expect(review).toHaveBeenCalledWith('account unconfirmed');
+  });
+});
