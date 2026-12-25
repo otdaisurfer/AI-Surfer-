@@ -30,6 +30,12 @@ export const PRODUCT_VISUALS = [
     "href": "/members/products/aeo-blueprint"
   },
   {
+    "slug": "wave-starter",
+    "name": "Wave Starter",
+    "description": "Launch your AI setup with a clear path.",
+    "href": "/members/products/wave-starter"
+  },
+  {
     "slug": "automation-blueprint",
     "name": "Automation Blueprint",
     "description": "Map your automation roadmap.",
