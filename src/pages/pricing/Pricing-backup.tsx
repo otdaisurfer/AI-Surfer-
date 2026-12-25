@@ -1,3 +1,11 @@
+declare module "react" {
+  namespace JSX {
+    interface IntrinsicElements {
+      "stripe-pricing-table": { "pricing-table-id": string; "publishable-key": string };
+    }
+  }
+}
+
 import { useEffect } from "react";
 
 export default function Pricing() {

@@ -9,22 +9,17 @@ export default function AuthForm() {
 
   const signIn = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
     setError(null);
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-    setLoading(false);
-    if (error) setError(error.message);
-    else {
-      // Signed in — you can redirect or handle session state
-      console.log('Signed in:', data);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) setError(error.message);
+    } catch {
+      setError('Sign-in failed. Please try again.');
+    } finally {
+      setLoading(false);
     }
-  };
-
-  const signOut = async () => {
-    await supabase.auth.signOut();
   };
 
   return (
@@ -45,3 +40,8 @@ export default function AuthForm() {
       />
       <button type="submit" disabled={loading}>
         {loading ? 'Signing in…' : 'Sign in'}
+      </button>
+      {error && <p role="alert">{error}</p>}
+    </form>
+  );
+}

@@ -107,7 +107,7 @@ describe("Wave Starter verified success page", () => {
     act(() => root.unmount());
   });
 
-  it("shows a friendly confirmation when Stripe verification is not configured", async () => {
+  it("requires manual review when Stripe verification is not configured", async () => {
     vi.stubGlobal("fetch", vi.fn(async () =>
       new Response(JSON.stringify({
         ok: false,
@@ -124,10 +124,10 @@ describe("Wave Starter verified success page", () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
 
-    expect(container.textContent).toContain("Checkout received");
-    expect(container.textContent).toContain("Thanks — your Wave Starter checkout is in");
-    expect(container.textContent).toContain("You do not need to pay again");
-    expect(container.textContent).toContain("Start your Wave Starter kickoff");
+    expect(container.textContent).toContain("Verification needed");
+    expect(container.textContent).not.toContain("Thanks — your Wave Starter checkout is in");
+    expect(container.textContent).toContain("Please do not pay again");
+    expect(container.querySelector("form")).toBeNull();
     expect(container.textContent).not.toContain("Stripe verification is not configured");
     expect(container.textContent).not.toContain("Payment verified");
     expect(container.textContent).not.toContain("Wave Starter Payment Received");

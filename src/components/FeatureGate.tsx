@@ -1,31 +1,16 @@
-import AuthGate from "./AuthGate";
-import FeatureGate from "./FeatureGate";
-import FreeBaselineModules from "./FreeBaselineModules";
-import PremiumToolCanvas from "./PremiumToolCanvas";
-import VelocityDropUpsell from "./VelocityDropUpsell";
+import type { ReactNode } from "react";
+import { useAuth } from "../hooks/useAuth";
+import { tierLabels } from "../config/memberTiers";
 
-export default function DashboardPage() {
-  return (
-    <AuthGate>
-      {/* Everything inside here requires a logged-in user */}
-      <div style={{ backgroundColor: "#0A0E1A", minHeight: "100vh", color: "#fff", padding: 24 }}>
-        
-        <h1>AI Surfer Dashboard</h1>
-
-        {/* 1. FREE SECTION (Visible to any logged-in user) */}
-        <section style={{ marginBottom: 40 }}>
-          <h2>Baseline Tools</h2>
-          <FreeBaselineModules />
-        </section>
-
-        {/* 2. STRIPE WALLED SECTION (Only visible to paid members) */}
-        <section>
-          <FeatureGate fallback={<VelocityDropUpsell tier1="$249" tier2="$349" />}>
-            <PremiumToolCanvas />
-          </FeatureGate>
-        </section>
-
-      </div>
-    </AuthGate>
-  );
+// This controls navigation only. The destination must check its own permissions.
+export default function FeatureGate({ children, fallback }: {
+  children: ReactNode;
+  fallback: ReactNode;
+}) {
+  const { user, userData, loading } = useAuth();
+  if (loading) return null;
+  const allowed = user && userData && userData.auth_id === user.id
+    && userData.status === "active" && userData.tier !== "free"
+    && Object.hasOwnProperty.call(tierLabels, userData.tier);
+  return allowed ? children : fallback;
 }

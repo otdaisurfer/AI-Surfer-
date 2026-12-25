@@ -3,10 +3,16 @@ import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, describe, expect, it } from "vitest";
-import { TOOLKIT_NOTION_EMBED_SRC, TOOLKIT_NOTION_HREF, TOOLKIT_OFFERS, TOOLKIT_SECTIONS } from "./constants";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { TOOLKIT_OFFERS, TOOLKIT_SECTIONS } from "./constants";
 import Toolkit from "./Toolkit";
 import ToolkitAccess from "./ToolkitAccess";
+
+
+vi.mock("../../lib/supabase", () => ({ supabase: { auth: {
+  getSession: async () => ({ data: { session: null }, error: null }),
+  onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
+} } }));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -20,8 +26,9 @@ afterEach(() => {
 });
 
 describe("AI Wave Check Toolkit page", () => {
-  it("serves the branded PDF and cover from the public folder", () => {
-    expect(existsSync("public/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf")).toBe(true);
+  it("keeps the branded bundle PDF out of the public downloads folder", () => {
+    expect(existsSync("public/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf")).toBe(false);
+    expect(existsSync("public/private-downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf")).toBe(false);
     expect(existsSync("public/images/aifin-toolkit-cover.jpg")).toBe(true);
   });
 
@@ -38,29 +45,26 @@ describe("AI Wave Check Toolkit page", () => {
       expect(html).toContain(offer.cta);
     }
     expect(html).toContain('href="/wave-check"');
-    expect(html).not.toContain(TOOLKIT_NOTION_EMBED_SRC);
+    expect(html).not.toContain("notion.site");
     expect(html).not.toContain("<iframe");
   });
 });
 
 describe("toolkit delivery page", () => {
-  it("gives the PDF, Notion duplicate note, start steps, and Lead Leak Finder next step", () => {
+  it("keeps the paid PDF and workspace locked with recovery guidance", () => {
     const html = markup(<ToolkitAccess />);
 
-    expect(html).toContain("Your AI Wave Check Toolkit is ready!");
+    expect(html).toContain("Access your AI Wave Check Toolkit");
     expect(html).toContain('src="/images/aifin-toolkit-cover.jpg"');
-    expect(html).toMatch(/<a(?=[^>]*href="\/downloads\/AI-Wave-Check-Toolkit-and-Visibility-Report\.pdf")(?=[^>]*\sdownload)[^>]*>/);
-    expect(html).toContain(`href="${TOOLKIT_NOTION_HREF}"`);
-    expect(html).toContain(`src="${TOOLKIT_NOTION_EMBED_SRC}"`);
-    expect(html).toContain('title="AI Wave Check Toolkit &amp; AI Visibility Report Notion Workspace"');
-    expect(html).toContain('loading="lazy"');
-    expect(html).toContain('allowFullScreen=""');
-    expect(html).toContain("border-0");
-    expect(html).toContain('width="100%"');
-    expect(html).toContain('height="600"');
+    expect(html).not.toContain("/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf");
+    expect(html).not.toContain("/api/toolkit-pdf");
+    expect(html).toContain("Checking your secure buyer access");
     expect(html).not.toContain("app.notion.com");
-    expect(html).toContain('target="_blank"');
-    expect(html).toContain("Duplicate");
+    expect(html).not.toContain("notion.site");
+    expect(html).not.toContain("<iframe");
+    expect(html).not.toContain("app.notion.com");
+    expect(html).toContain("Request private workspace access");
+    expect(html).toContain("You do not need to pay again.");
     expect(html).toContain("Download the PDF");
     expect(html).toContain("Duplicate your Notion workspace");
     expect(html).toContain("Take the first small wave");
@@ -101,6 +105,7 @@ describe("toolkit delivery page", () => {
     expect(policies).toHaveLength(1);
 
     const policy = policies[0];
+    if (!policy) throw new Error("Missing content security policy");
     const connect = policy.match(/connect-src [^;]+/)?.[0] ?? "";
     const script = policy.match(/script-src [^;]+/)?.[0] ?? "";
 

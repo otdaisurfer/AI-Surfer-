@@ -17,7 +17,7 @@ const PRODUCT_ACTIONS: Record<ProductId, AiFinProductAction> = {
     funnelEvent: "recommendation_cta_click",
   },
   "aeo-wave-audit": {
-    label: "Explore the AEO Wave Audit",
+    label: "Explore the AI Surfer Wave Audit",
     href: "/services#aeo-wave-audit",
     funnelEvent: "recommendation_cta_click",
   },

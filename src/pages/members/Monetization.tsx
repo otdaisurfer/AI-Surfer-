@@ -13,8 +13,6 @@ import {
   Loader2
 } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
-import { doc, setDoc } from "firebase/firestore";
-import { db } from "../../lib/firebase";
 
 interface PricingTier {
   id: string;
@@ -29,7 +27,7 @@ interface PricingTier {
 
 export default function Monetization() {
   const [loading, setLoading] = useState<string | null>(null);
-  const { user, userData } = useAuth();
+  const { user } = useAuth();
   const [tiers, setTiers] = useState<PricingTier[]>([
     {
       id: "dawn-patrol",
@@ -143,68 +141,25 @@ export default function Monetization() {
   ];
 
   const handleCheckout = async (tierId: string) => {
-    console.log("🌊 Attempting synchronization for tier:", tierId);
+    if (loading) return;
     setLoading(tierId);
     try {
       const response = await fetch("/api/stripe/create-checkout-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ 
-          tierId,
-          userId: user?.uid || null,
-          email: user?.email || null
-        }),
+        body: JSON.stringify({ tierId, userId: user?.id ?? null, email: user?.email ?? null }),
       });
-      
-      const data = await response.json();
-      console.log("💳 Checkout response received:", data);
-
-      if (data.url) {
-        console.log("🚀 Redirecting to Stripe:", data.url);
-        // Using window.location.assign for better reliability in some environments
-        window.location.assign(data.url);
-      } else {
-        throw new Error(data.error || "Failed to create checkout session");
+      if (!response.ok) throw new Error("Checkout unavailable");
+      const data: unknown = await response.json();
+      if (!data || typeof data !== "object" || !("url" in data) || typeof data.url !== "string") {
+        throw new Error("Missing checkout URL");
       }
-    } catch (err: unknown) {
-      console.error("❌ Checkout Error:", err);
-      
-      const errorMsg = err instanceof Error ? err.message : String(err);
-      
-      if (user && window.confirm(`⚠️ SANDBOX MODE OVERRIDE\n\nStripe checkout could not be launched (${errorMsg}).\n\nWould you like to instantly activate the "${tierId}" subscription tier for your account directly in the Firestore database for testing?`)) {
-        try {
-          let mappedTier: 'basic' | 'premium' | 'enterprise' = 'basic';
-          if (tierId.includes('premium') || tierId.includes('breakline') || tierId.includes('hatteras')) {
-            mappedTier = 'premium';
-          } else if (tierId.includes('enterprise') || tierId.includes('cape') || tierId.includes('elite')) {
-            mappedTier = 'enterprise';
-          }
-
-          const userDocRef = doc(db, 'users', user.uid);
-          const currentData = userData || {
-            uid: user.uid,
-            email: user.email || '',
-            displayName: user.displayName || '',
-            photoURL: user.photoURL || '',
-            role: 'user'
-          };
-
-          const updatedUser = {
-            ...currentData,
-            subscriptionStatus: 'active' as const,
-            tier: mappedTier,
-          };
-
-          await setDoc(userDocRef, updatedUser);
-          alert(`⚡ Sandbox Activation Complete!\n\nYour account has been upgraded to ${mappedTier.toUpperCase()} tier directly in Firestore. You now have full credentials!`);
-          window.location.assign("/members");
-        } catch (dbErr) {
-          console.error("Sandbox direct update error:", dbErr);
-          alert("Could not activate sandbox mode automatically: " + (dbErr as Error).message);
-        }
-      } else {
-        alert(errorMsg || "An error occurred during checkout. Check your network or environment configuration.");
-      }
+      const target = new URL(data.url);
+      if (target.origin !== "https://checkout.stripe.com") throw new Error("Unexpected checkout URL");
+      window.location.assign(target.href);
+    } catch {
+      // Only the backend can activate a paid tier after verified payment.
+      alert("Stripe checkout could not open. Your membership has not changed. Please try again.");
     } finally {
       setLoading(null);
     }

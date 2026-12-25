@@ -2,13 +2,13 @@ import { useState } from "react";
 import "./MembersLayout.css";
 import { Link, Outlet } from "react-router-dom";
 
-type TideMode = "auto" | "high" | "low";
+export type TideMode = "auto" | "high" | "low";
 
 type TideInfo = {
   overlay: string;
 };
 
-function getTideInfo(mode: TideMode): TideInfo {
+export function getTideInfo(mode: TideMode): TideInfo {
   if (mode === "high") {
     return {
       overlay: "bg-cyan-950/10",

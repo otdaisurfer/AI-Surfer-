@@ -1,9 +1,7 @@
 export const TOOLKIT_NAME = "AI Wave Check Toolkit & AI Visibility Report";
-export const TOOLKIT_PDF_HREF = "/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf";
+export const TOOLKIT_BUNDLE_FILE_NAME = "AI-Wave-Check-Toolkit-and-Visibility-Report.pdf";
 export const TOOLKIT_COVER_SRC = "/images/aifin-toolkit-cover.jpg";
 export const TOOLKIT_COVER_ALT = "AI Fin, a smiling dolphin in gold headphones, surfing a turquoise wave at sunset";
-export const TOOLKIT_NOTION_HREF = "https://fossil-carob-411.notion.site/4353390315fe811e91e6f72e156959d3";
-export const TOOLKIT_NOTION_EMBED_SRC = "https://fossil-carob-411.notion.site/ebd//4353390315fe811e91e6f72e156959d3";
 export const LEAD_LEAK_FINDER_HREF = "/#lead-leak-finder";
 export const LEAD_LEAK_EMAIL = "mailto:oceantidedrop@gmail.com";
 
@@ -15,7 +13,7 @@ export const TOOLKIT_OFFERS = [
     price: 67,
     href: "https://buy.stripe.com/14AeVd0hl7lg5aO9ZZ4gg0z",
     cta: "Get the $67 AI Wave Check Toolkit",
-    note: "The branded PDF and interactive Notion workspace, ready the moment you check out.",
+    note: "The branded 28-page PDF and interactive Notion workspace, with verified purchaser access.",
   },
   {
     id: "complete",
@@ -63,7 +61,7 @@ export const TOOLKIT_START_STEPS = [
   },
   {
     title: "Duplicate your Notion workspace",
-    text: "Open the workspace, then click Duplicate in Notion so you keep a personal copy.",
+    text: "Request verified private workspace access first. Once granted, use Duplicate in Notion to keep a personal copy.",
   },
   {
     title: "Take the first small wave",

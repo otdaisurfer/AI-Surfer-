@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { handleWaveCheckSubmit } from "./wave-check-submit";
+import { handleWaveCheckSubmit as actualHandle } from "./wave-check-submit";
+const handleWaveCheckSubmit = (...args: Parameters<typeof actualHandle>) =>
+  actualHandle(args[0], args[1], args[2], args[3], args[4], args[5],
+    { url: "https://mkgnyarwiscttobnytin.supabase.co", serviceRoleKey: "fixture-server-key" });
 
 const submission = {
   submission_id: "123e4567-e89b-42d3-a456-426614174000",
@@ -27,7 +30,7 @@ describe("handleWaveCheckSubmit", () => {
     vi.unstubAllGlobals();
   });
 
-  it("authenticates the Supabase REST request with the active legacy anon JWT", async () => {
+  it("authenticates the Supabase REST request with the explicit server credential fixture", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 201 }));
     vi.stubGlobal("fetch", fetchMock);
 
@@ -42,7 +45,7 @@ describe("handleWaveCheckSubmit", () => {
 
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     const headers = init.headers as Record<string, string>;
-    expect(headers.apikey).toMatch(/^eyJ/);
+    expect(headers.apikey).toBe("fixture-server-key");
     expect(headers.Authorization).toBe(`Bearer ${headers.apikey}`);
   });
 
@@ -272,7 +275,7 @@ describe("Zapier drip handoff", () => {
   it("does not re-send a duplicate submission to Zapier", async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(new Response(JSON.stringify({ code: "23505" }), { status: 409 }))
-      .mockResolvedValue(new Response(null, { status: 201 }));
+      .mockResolvedValueOnce(Response.json([{ submission_id: submission.submission_id, email: "surfer@example.com" }]));
     vi.stubGlobal("fetch", fetchMock);
     const waitUntil = vi.fn();
 

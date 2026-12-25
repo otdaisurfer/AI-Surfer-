@@ -14,7 +14,7 @@ describe("AuditIntake", () => {
         <AuditIntake />
       </MemoryRouter>,
     );
-    expect(html).toContain("Paid AEO Wave Audit Intake");
+    expect(html).toContain("Paid AI Surfer Wave Audit Intake");
     expect(html).toContain("Verifying your paid audit");
   });
 });

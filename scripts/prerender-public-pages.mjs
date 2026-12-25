@@ -1,3 +1,4 @@
+import { guardPreviewAnalytics } from "./guard-preview-analytics.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { relative, resolve } from "node:path";
 import { createServer } from "vite";
@@ -123,3 +124,6 @@ function manifestAssetPlugin(assetManifest) {
     },
   };
 }
+
+// Cover prerendered pages, the SPA shell and copied static articles and episodes.
+await guardPreviewAnalytics("dist");

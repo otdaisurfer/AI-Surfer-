@@ -1,11 +1,30 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import type { User } from "@supabase/supabase-js";
+import { createElement, type ReactNode, createContext, useContext, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 
-const AuthContext = createContext();
+type UserProfile = {
+  uid?: string;
+  id?: string;
+  email?: string | null;
+  tier: string;
+  subscription_status: string;
+  created_at: string;
+};
 
-export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [userData, setUserData] = useState(null);
+type AuthValue = {
+  user: User | null;
+  userData: UserProfile | null;
+  loading: boolean;
+  login: (email: string, password: string) => ReturnType<typeof supabase.auth.signInWithPassword>;
+  signup: (email: string, password: string) => ReturnType<typeof supabase.auth.signUp>;
+  logout: () => Promise<void>;
+};
+
+const AuthContext = createContext<AuthValue | undefined>(undefined);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [userData, setUserData] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
   /**
@@ -79,14 +98,14 @@ export function AuthProvider({ children }) {
   /**
    * 🔑 AUTH
    */
-  const login = async (email, password) => {
+  const login = async (email: string, password: string) => {
     return supabase.auth.signInWithPassword({
       email,
       password,
     });
   };
 
-  const signup = async (email, password) => {
+  const signup = async (email: string, password: string) => {
     return supabase.auth.signUp({
       email,
       password,
@@ -99,20 +118,10 @@ export function AuthProvider({ children }) {
     setUserData(null);
   };
 
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        userData,
-        loading,
-        login,
-        signup,
-        logout,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
+  return createElement(AuthContext.Provider, {
+    value: { user, userData, loading, login, signup, logout },
+    children,
+  });
 }
 
 export const useAuth = () => useContext(AuthContext);

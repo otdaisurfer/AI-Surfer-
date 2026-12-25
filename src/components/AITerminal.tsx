@@ -1,4 +1,6 @@
-const runCommand = async (cmd: string) => {
+import type { Dispatch, SetStateAction } from "react";
+
+export const runCommand = async (cmd: string, setLogs: Dispatch<SetStateAction<string[]>>) => {
   setLogs((prev) => [...prev, `> ${cmd}`, "⏳ processing..."]);
 
   try {

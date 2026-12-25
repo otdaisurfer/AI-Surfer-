@@ -1,6 +1,6 @@
 import React from "react";
 import { Lock, Sparkles, ArrowRight, Zap } from "lucide-react";
-import { PRICING } from "../config/pricing";
+import { tierLabelFor } from "../config/memberTiers";
 import { useNavigate } from "react-router-dom";
 
 export default function UpgradeGate({
@@ -8,10 +8,10 @@ export default function UpgradeGate({
   title,
   description,
   currentTier = "free",
-}) {
+}: { requiredTier?: string; title?: string; description?: string; currentTier?: string }) {
   const navigate = useNavigate();
 
-  const tierLabel = PRICING?.[requiredTier]?.label || requiredTier;
+  const tierLabel = tierLabelFor(requiredTier);
 
   return (
     <div className="relative min-h-[75vh] flex items-center justify-center overflow-hidden bg-black">

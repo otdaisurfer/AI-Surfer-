@@ -7,6 +7,10 @@ export function safeAuthReturnPath(value: unknown, origin: string) {
 
   try {
     const candidate = new URL(value, origin);
+    if (candidate.origin === origin && (candidate.pathname === "/toolkit-download" || candidate.pathname === "/toolkit-access")) {
+      // Checkout references must never be propagated through login URLs.
+      return candidate.pathname;
+    }
     const isProtectedPath =
       candidate.pathname === "/members" ||
       candidate.pathname.startsWith("/members/") ||

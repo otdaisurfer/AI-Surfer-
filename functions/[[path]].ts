@@ -7,9 +7,16 @@ interface PagesContext {
   next: () => Promise<Response>;
   env: {
     ASSETS: AssetFetcher;
+    STRIPE_SECRET_KEY?: string;
+    TOOLKIT_GRANT_SECRET?: string;
+    SUPABASE_URL?: string;
+    SUPABASE_ANON_KEY?: string;
+    SUPABASE_SERVICE_ROLE_KEY?: string;
+    TOOLKIT_PDF_SHA256?: string;
   };
 }
 
+import { handleToolkitLanding } from "./api/toolkitLanding";
 import { handleRouteStatus } from "./route-status";
 
 const SPA_SHELL_PATH = "/_shell.html";
@@ -23,7 +30,9 @@ function fetchSpaShell(context: PagesContext): Promise<Response> {
   return context.env.ASSETS.fetch(new Request(shellUrl.toString(), { method: "GET" }));
 }
 
-export const onRequest = (context: PagesContext): Promise<Response> => {
+export const onRequest = async (context: PagesContext): Promise<Response> => {
+  const toolkitReturn = await handleToolkitLanding(context.request, context.env);
+  if (toolkitReturn) return toolkitReturn;
   const method = context.request.method.toUpperCase();
   const next = (incoming?: Request) => {
     if (method === "HEAD" && incoming?.method === "GET") {

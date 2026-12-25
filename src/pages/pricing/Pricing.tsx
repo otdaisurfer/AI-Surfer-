@@ -26,7 +26,9 @@ function trackFunnelEvent(detail: FunnelEvent) {
 
 const offers = [
   {
-    title: "AEO Wave Audit",
+    title: "AI Surfer Wave Audit",
+    productSlug: "aeo-wave-audit",
+    analyticsOffer: "AEO Wave Audit",
     price: "$97",
     priceValue: 97,
     text: "See how your business appears across AI answers, generative search, and traditional search—and get the clearest visibility fixes to make first.",
@@ -37,6 +39,8 @@ const offers = [
   },
   {
     title: "Wave Starter",
+    productSlug: "wave-starter",
+    analyticsOffer: "Wave Starter",
     price: "$497",
     priceValue: 497,
     text: "A focused implementation sprint to turn your clearest AI opportunity into a working business system.",
@@ -50,6 +54,8 @@ const offers = [
   // retail license + sales-tax setup is done (SC tax gate). Strategy call for now.
   {
     title: "Wave Builder",
+    productSlug: "wave-builder",
+    analyticsOffer: "Wave Builder",
     price: "$1,997",
     priceValue: 1997,
     text: "A larger build for businesses ready to connect AI visibility, lead flow, follow-up, and automation into one practical growth system.",
@@ -59,6 +65,8 @@ const offers = [
   },
   {
     title: "Tsunami Growth",
+    productSlug: "tsunami-growth",
+    analyticsOffer: "Tsunami Growth",
     price: "$3,997",
     priceValue: 3997,
     text: "Strategy plus deeper implementation for businesses that need multiple AI systems working together across the customer journey.",
@@ -74,14 +82,14 @@ export default function Pricing() {
   }, []);
 
   const handleOfferClick = (offer: (typeof offers)[number]) => {
-    trackFunnelEvent({ event: "offer_click", offer: offer.title, price: offer.priceValue });
+    trackFunnelEvent({ event: "offer_click", offer: offer.analyticsOffer, price: offer.priceValue });
 
     if (offer.kind === "checkout") {
-      trackFunnelEvent({ event: "checkout_start", offer: offer.title, price: offer.priceValue });
+      trackFunnelEvent({ event: "checkout_start", offer: offer.analyticsOffer, price: offer.priceValue });
       return;
     }
 
-    trackFunnelEvent({ event: "strategy_call_click", offer: offer.title, price: offer.priceValue });
+    trackFunnelEvent({ event: "strategy_call_click", offer: offer.analyticsOffer, price: offer.priceValue });
   };
 
   return (
@@ -91,7 +99,7 @@ export default function Pricing() {
           <p className="text-xs font-black uppercase tracking-[0.2em] text-cyan-200">Ocean Tide Drop AI SURFER</p>
           <h1 className="mt-3 text-3xl font-black text-white md:text-5xl">Simple AI Help for Small Businesses, Starting Free</h1>
           <p className="mx-auto mt-4 max-w-3xl text-base leading-7 text-slate-100 md:text-lg">
-            The free AI Wave Check comes first. Start with the $97 AEO Wave Audit when you want a deeper look at where your business is missing from AI answers.
+            The free AI Wave Check comes first. Start with the $97 AI Surfer Wave Audit when you want a deeper look at where your business is missing from AI answers.
           </p>
           <ExplainerVideo slug="pricing" />
         </div>
@@ -99,7 +107,7 @@ export default function Pricing() {
         <div id="packages" className="mt-8 scroll-mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
           {offers.map((offer) => (
             <article key={offer.title} className={`rounded-3xl border p-7 ${offer.featured ? "border-cyan-300 bg-cyan-300/10" : "border-white/10 bg-white/[0.04]"}`}>
-              <h2 className="text-2xl font-black"><a href={"/products/" + offer.title.toLowerCase().replaceAll(" ", "-")}>{offer.title}</a></h2>
+              <h2 className="text-2xl font-black"><a href={"/products/" + offer.productSlug}>{offer.title}</a></h2>
               <div className="mt-3 text-4xl font-black text-cyan-300">{offer.price}</div>
               <p className="mt-4 leading-7 text-slate-300">{offer.text}</p>
               <a

@@ -106,8 +106,8 @@ test("the Journey feed updates article links without changing any existing item 
 
 const visibleCopy = {
   "/": ["Free AI Wave Check", "Stop losing customers", "Charleston", "What is AEO (Answer Engine Optimization)?"],
-  "/services": ["AI Services for Small Businesses", "AEO Wave Audit", "$197"],
-  "/pricing": ["Simple AI Help for Small Businesses", "AEO Wave Audit", "$97", "$497", "$1,997", "$3,997"],
+  "/services": ["AI Services for Small Businesses", "AI Surfer Wave Audit", "$197"],
+  "/pricing": ["Simple AI Help for Small Businesses", "AI Surfer Wave Audit", "$97", "$497", "$1,997", "$3,997"],
   "/wave-check": ["What type of business do you run?", "Free AI Wave Check"],
   "/products": ["AI Surfer Products", "$97"],
   "/about": ["About AI Surfer", "Charleston", "South Carolina", "not affiliated with the AISurf surf-forecast app"],
@@ -152,7 +152,7 @@ test("homepage FAQ text matches the FAQPage JSON-LD and the specific description
     const words = item.answer.trim().split(/\s+/).length;
     assert.ok(words >= 40 && words <= 60, `${item.question} has ${words} words`);
   }
-  const description = "Ocean Tide Drop AI SURFER helps Charleston, SC small businesses get found in ChatGPT and Google AI Overviews, starting with a $97 AEO Wave Audit.";
+  const description = "Ocean Tide Drop AI SURFER helps Charleston, SC small businesses get found in ChatGPT and Google AI Overviews, starting with a $97 AI Surfer Wave Audit.";
   assert.equal(document.querySelector('meta[name="description"]')?.getAttribute("content"), description);
   assert.equal(document.querySelector('meta[property="og:description"]')?.getAttribute("content"), description);
   assert.equal(document.querySelector('meta[name="twitter:description"]')?.getAttribute("content"), description);
@@ -175,7 +175,7 @@ test("every sitemap URL has a lastmod date", async () => {
 test("the $97 audit keeps one name on public pages and in llms.txt", async () => {
   for (const file of ["index.html", "pricing.html", "about.html", "services.html", "llms.txt", "blog/what-does-an-aeo-audit-include-and-cost/index.html"]) {
     const html = await load(file);
-    assert.match(html, /AEO Wave Audit/);
+    assert.match(html, /AI Surfer Wave Audit/);
     assert.doesNotMatch(html, /AEO \+ GEO/);
   }
 });
@@ -196,7 +196,7 @@ test("pricing initial HTML includes the public audit offer and unchanged Stripe 
   const dom = new JSDOM(await load("pricing.html"));
   const root = dom.window.document.querySelector("#root");
   assert.match(root.textContent, /\$97/);
-  assert.match(root.textContent, /Start with the \$97 AEO Wave Audit/);
+  assert.match(root.textContent, /Start with the \$97 AI Surfer Wave Audit/);
   assert.ok(root.querySelector('a[href="https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a"]'));
   assert.ok(root.querySelector('a[href="https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b"]'));
   assert.equal(root.querySelector('a[href="https://buy.stripe.com/cNi00j5BFcFAcDg7RR4gg03"]'), null);

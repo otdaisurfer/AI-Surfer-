@@ -1,20 +1,20 @@
-import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import ToolkitDownload, {
   TOOLKIT_DOWNLOAD_HELP_EMAIL,
   TOOLKIT_DOWNLOAD_LEAD_LEAK_HREF,
-  TOOLKIT_DOWNLOAD_NOTION_HREF,
-  TOOLKIT_DOWNLOAD_PDF_HREF,
-  TOOLKIT_DOWNLOAD_PDF_NAME,
 } from "./ToolkitDownload";
 import { TOOLKIT_PDF_ASSET_PATH, TOOLKIT_PDF_PUBLIC_PATH } from "./toolkitPdfAccess";
 
-const TOOLKIT_PDF_SHA256 = "ce72e0c83ba011fae6c0733cee77e59990669a4170586a990384676ddbba4969";
+
+vi.mock("../../lib/supabase", () => ({ supabase: { auth: {
+  getSession: async () => ({ data: { session: null }, error: null }),
+  onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
+} } }));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -27,41 +27,33 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-function escapeRegExp(value: string) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 describe("AI Wave Check Toolkit download page", () => {
-  it("bundles the exact 20-page toolkit PDF outside the public download URL", () => {
+  it("keeps paid PDFs out of the static build", () => {
     expect(existsSync(`public${TOOLKIT_PDF_PUBLIC_PATH}`)).toBe(false);
-    const path = `public${TOOLKIT_PDF_ASSET_PATH}`;
-    expect(existsSync(path)).toBe(true);
-    const bytes = readFileSync(path);
-    expect(createHash("sha256").update(bytes).digest("hex")).toBe(TOOLKIT_PDF_SHA256);
+    expect(existsSync(`public${TOOLKIT_PDF_ASSET_PATH}`)).toBe(false);
   });
 
-  it("offers the PDF download, Notion toolkit, and $197 Lead Leak Finder review", () => {
+  it("keeps the PDF locked until a checkout session is verified", () => {
     const html = markup(<ToolkitDownload />);
 
-    expect(html).toContain("You&#x27;re in — here&#x27;s your AI Wave Check Toolkit");
-    expect(html).toContain("No giant AI project required.");
-    expect(html).toMatch(
-      new RegExp(
-        `<a(?=[^>]*href="${escapeRegExp(TOOLKIT_DOWNLOAD_PDF_HREF)}")(?=[^>]*download="${TOOLKIT_DOWNLOAD_PDF_NAME}")[^>]*>`,
-      ),
-    );
+    expect(html).toContain("Access your AI Wave Check Toolkit");
+    expect(html).toContain("You do not need to pay again.");
+    expect(html).toContain("Checking your secure buyer access");
+    expect(html).not.toContain("/api/toolkit-pdf");
+    expect(html).not.toContain("token=");
     expect(html).not.toContain(`href="${TOOLKIT_PDF_PUBLIC_PATH}"`);
     expect(html).not.toContain(TOOLKIT_PDF_ASSET_PATH);
-    expect(html).toContain("Download the 20-Page Toolkit PDF");
-    expect(html).toContain(`href="${TOOLKIT_DOWNLOAD_NOTION_HREF}"`);
+    expect(html).not.toMatch(/<a[^>]*download=/);
+    expect(html).not.toContain("app.notion.com");
+    expect(html).not.toContain("fossil-carob-411.notion.site");
     expect(html).toContain('target="_blank"');
     expect(html).toContain('rel="noopener noreferrer"');
-    expect(html).toContain("Open the Notion Toolkit");
-    expect(html).toContain("duplicate it into your own Notion workspace");
+    expect(html).toContain("Request private Notion access");
+    expect(html).toContain("Your purchased workspace remains part of your order.");
     expect(html).toContain("Match your Wave Check score to the routing table on page 2.");
     expect(html).toContain("Pick one of the 12 plug-and-play prompts or 6 AI Fin follow-up templates.");
     expect(html).toContain("Walk through the 60-minute 21-step automation checklist.");
-    expect(html).toContain("$197 Lead Leak Finder Hands-On Review");
+    expect(html).toContain("$197 Lead Leak Review");
     expect(html).toContain("written findings");
     expect(html).toContain("30-minute video walkthrough");
     expect(html).toContain(`href="${TOOLKIT_DOWNLOAD_LEAD_LEAK_HREF}"`);
