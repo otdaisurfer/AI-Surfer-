@@ -1,6 +1,12 @@
+export type HomepageFaqLink = {
+  href: string;
+  label: string;
+};
+
 export type HomepageFaq = {
   question: string;
   answer: string;
+  links?: HomepageFaqLink[];
 };
 
 export const homepageFaqs: HomepageFaq[] = [
@@ -13,6 +19,16 @@ export const homepageFaqs: HomepageFaq[] = [
     question: "How much does an AEO audit cost?",
     answer:
       "Ocean Tide Drop AI SURFER's AEO Wave Audit is a one-time $97. It includes a personalized 100-point AEO analysis, six AI visibility categories, your top three visibility gaps, a 10-question Customer Question Map, Biggest Wave analysis, a 30-Day Wave Plan, and a personalized AI Surfer recommendation. The Free AI Wave Check at /wave-check costs nothing.",
+    links: [
+      {
+        href: "/blog/what-does-an-aeo-audit-include-and-cost/",
+        label: "What an AEO audit includes, and what it costs",
+      },
+      {
+        href: "/blog/charleston-small-business-chatgpt-google-ai-overviews/",
+        label: "How a Charleston, SC small business can get recommended by ChatGPT",
+      },
+    ],
   },
   {
     question: "Do you work with businesses outside Charleston?",
@@ -28,6 +44,16 @@ export const homepageFaqs: HomepageFaq[] = [
     question: "How long until my business shows up in AI answers?",
     answer:
       "There is no guaranteed timeline. AI answers depend on readable pages, matching business details, and content that answers customer questions clearly. The $97 AEO Wave Audit names the visibility gaps to fix first. Ocean Tide Drop AI SURFER does not promise when ChatGPT, Gemini, Perplexity, or Google AI Overviews will cite your business.",
+    links: [
+      {
+        href: "/blog/charleston-small-business-chatgpt-google-ai-overviews/",
+        label: "A practical AEO playbook for Charleston, SC small businesses",
+      },
+      {
+        href: "/blog/what-does-an-aeo-audit-include-and-cost/",
+        label: "What an AEO audit includes, and what it costs",
+      },
+    ],
   },
 ];
 
