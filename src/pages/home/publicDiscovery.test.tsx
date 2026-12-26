@@ -46,6 +46,11 @@ describe("public discovery pages", () => {
     ]) {
       expect(readFileSync(file, "utf8")).toContain("G-GVHNNP6Q6C");
     }
+    for (const file of ["public/episodes/index.html", "public/404.html"]) {
+      const html = readFileSync(file, "utf8");
+      expect(html).toContain('href="/blog/"');
+      expect(html).toContain('href="/episodes/"');
+    }
   });
 
   it("links the main pages to the guides and episodes", () => {
