@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/prerender-public-pages.mjs",
-    "check:indexing": "node --test scripts/check-page-metadata.mjs",
+    "check:indexing": "node --test scripts/check-page-metadata.mjs scripts/indexnow.check.mjs",
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "vitest",

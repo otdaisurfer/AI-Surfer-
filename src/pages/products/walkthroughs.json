@@ -1,0 +1,170 @@
+[
+  {
+    "slug": "business-starter-kit",
+    "name": "Business Starter Kit",
+    "category": "Getting started",
+    "question": "Where could I try AI without changing how my whole shop works?",
+    "step": "Pick one repeat task, like answering questions about holiday hours. The free Wave Check helps you choose a first use for AI.",
+    "outcome": "Try the suggestion on one real question. Read the draft and check the details before you use it."
+  },
+  {
+    "slug": "free-ai-wave-check",
+    "name": "Free AI Wave Check",
+    "category": "Getting started",
+    "question": "My team is stretched thin. Which job should we tackle first?",
+    "step": "Answer five questions about your business, team, time drains, missed opportunities and priorities.",
+    "outcome": "Your answers produce an opportunity score and a recommended first step. A busy salon might start with replies to appointment inquiries."
+  },
+  {
+    "slug": "aeo-wave-audit",
+    "name": "AEO Wave Audit",
+    "category": "Visibility review",
+    "question": "If a customer asks an AI assistant about roof repair, can it find the right information about my company?",
+    "step": "The audit checks six visibility categories and scores them out of one hundred. It highlights the three biggest gaps.",
+    "outcome": "Use the ten-question customer map and thirty-day plan to choose your first fix. For a roofer, that might be explaining which repairs you handle and where."
+  },
+  {
+    "slug": "ai-lead-leak-finder",
+    "name": "Lead Leak Review",
+    "category": "Lead follow-up",
+    "question": "A cleaning customer asked for a quote. Where did the conversation stop?",
+    "step": "We follow the inquiry from your website through the first reply and follow-up. A form can work even when the next handoff fails.",
+    "outcome": "You get priorities for fixing the gaps. If nobody owns the callback, assign an owner and check whether the next inquiry gets a reply."
+  },
+  {
+    "slug": "ai-opportunity-report",
+    "name": "AI Opportunity Report",
+    "category": "Planning",
+    "question": "I have six ideas for AI. Which one deserves my time?",
+    "step": "Start with the work your team repeats. For a retailer, that might be drafting product descriptions or answering pickup questions.",
+    "outcome": "The report organizes opportunities into priorities and recommended next steps. Use the first recommendation to decide what to try."
+  },
+  {
+    "slug": "wave-scout",
+    "name": "Wave Scout",
+    "category": "Lead discovery",
+    "question": "How can a commercial cleaner spend less time reviewing leads that do not fit?",
+    "step": "Agree on qualification criteria, like service area and the type of property you serve. Those criteria guide the lead discovery workflow.",
+    "outcome": "The service sets up a way to review potential matches. Your team can check the shortlist before choosing whom to contact."
+  },
+  {
+    "slug": "aeo-blueprint",
+    "name": "AEO Blueprint",
+    "category": "Search planning",
+    "question": "What should my restaurant explain online so customers can find the right answers?",
+    "step": "Start with customer questions about menus, hours or dietary options. Map each question to the page that should answer it.",
+    "outcome": "The blueprint organizes the work into a visibility roadmap. Use it to choose which page to improve first and what to check afterward."
+  },
+  {
+    "slug": "wave-starter",
+    "name": "Wave Starter",
+    "category": "Focused implementation",
+    "question": "Can I fix just one workflow before I take on a bigger build?",
+    "step": "Choose a specific job, like routing a new quote request to the right person. Agree on the input, destination and sign of success.",
+    "outcome": "Wave Starter focuses setup on that priority. Walk a sample request through the workflow to check that it reaches the intended destination."
+  },
+  {
+    "slug": "automation-blueprint",
+    "name": "Automation Blueprint",
+    "category": "Workflow planning",
+    "question": "We copy each order into three tools. Which handoff should we automate?",
+    "step": "Trace a single order. List the trigger, the fields you copy, the destination and the person who handles exceptions.",
+    "outcome": "The blueprint maps how the tools could connect. Use the map to agree on the workflow before choosing an implementation."
+  },
+  {
+    "slug": "content-creator",
+    "name": "Content Creator",
+    "category": "Content workflow",
+    "question": "How can my shop publish consistently when nobody has time to start with a blank page?",
+    "step": "Use a real customer question as the starting point. A question about local pickup could become a short post and an FAQ draft.",
+    "outcome": "The service builds a repeatable content workflow. Give someone responsibility for checking the facts and voice before anything goes out."
+  },
+  {
+    "slug": "big-kahuna",
+    "name": "Big Kahuna",
+    "category": "Business strategy",
+    "question": "Should I fix follow-up, write new pages or buy ads first?",
+    "step": "Bring the competing priorities into one strategy review. Look at the customer problem each idea addresses and what it takes to act.",
+    "outcome": "You get a practical growth roadmap. Use it to pick the first priority. Implementation and paid advertising are scoped separately."
+  },
+  {
+    "slug": "sales-rider",
+    "name": "Sales Rider",
+    "category": "Sales follow-up",
+    "question": "What happens after someone asks my team for an estimate?",
+    "step": "Map the first reply, the next follow-up and the point where a salesperson takes over. Those steps shape the AI-assisted sales workflow.",
+    "outcome": "Use a sample estimate request to check the handoff. A rep should know who needs a reply and what the customer has already asked."
+  },
+  {
+    "slug": "customer-care-cove",
+    "name": "Customer Care Cove",
+    "category": "Customer support",
+    "question": "Could we answer everyday questions faster and still let customers reach a person?",
+    "step": "Start with routine questions your team can answer reliably, such as store hours or pickup instructions. Agree on the approved answers.",
+    "outcome": "Set a handoff for exceptions. A return outside the policy, for example, should reach someone who can make the decision."
+  },
+  {
+    "slug": "automation-architect",
+    "name": "Automation Architect",
+    "category": "Connected workflows",
+    "question": "How do we keep form submissions, customer records and follow-ups in sync?",
+    "step": "Map a request from the form to the customer record and the person responsible. Agree on which fields move between the tools.",
+    "outcome": "The service connects the agreed workflows. Trace one sample request end to end and check that the owner sees the correct next action."
+  },
+  {
+    "slug": "wave-builder",
+    "name": "Wave Builder",
+    "category": "Connected implementation",
+    "question": "Our quote form works, but sales and follow-up still live in separate places. Can we connect them?",
+    "step": "On a strategy call, trace a real inquiry from discovery to follow-up. Identify the gaps between the systems.",
+    "outcome": "Agree on the scope for a connected build. Use a sample inquiry to define what a successful handoff should look like."
+  },
+  {
+    "slug": "tsunami-growth",
+    "name": "Tsunami Growth",
+    "category": "Multi-system implementation",
+    "question": "What if a customer moves through several teams before the job is finished?",
+    "step": "Map the full journey, from first inquiry through delivery and support. Identify which systems and people own each stage.",
+    "outcome": "Start with a strategy call to agree on priorities and dependencies. That scope guides deeper implementation across multiple systems."
+  },
+  {
+    "slug": "prompt-architect",
+    "name": "Prompt Architect",
+    "category": "Member tool",
+    "question": "How do I get a useful AI draft without rewriting my instructions every time?",
+    "step": "Give the tool a task, business context and the format you want. For example, ask for a two-sentence reply to a salon booking question.",
+    "outcome": "Check the draft against your policy. Refine the prompt with the missing detail, then reuse those instructions for a similar request."
+  },
+  {
+    "slug": "wave-check-toolkit",
+    "name": "AI Wave Check Toolkit",
+    "category": "Self-guided toolkit",
+    "question": "I have my Wave Check result. How do I turn it into something I can do today?",
+    "step": "Use the toolkit roadmap to choose a task, such as checking whether a customer can find your service information.",
+    "outcome": "Work through the self-audit, try a prompt and record the next action in the workspace. Review the toolkit options for access details."
+  },
+  {
+    "slug": "wave-check-toolkit-complete",
+    "name": "AI Wave Check Toolkit (Complete Edition)",
+    "category": "Self-guided toolkit",
+    "question": "How would I use the Complete Edition to work through a follow-up problem?",
+    "step": "Start with a missed follow-up. Use the toolkit sequence to draft a message, then edit it to match the customer's question.",
+    "outcome": "Use the PDF and workspace to track the next step. The offer lists those same two resources for both editions. Review the options before choosing."
+  },
+  {
+    "slug": "small-business-prompt-pack",
+    "name": "Small Business Prompt Pack",
+    "category": "Guided prompts",
+    "question": "How can I write a customer reply without asking AI to invent the details?",
+    "step": "Start with a business prompt and add your actual facts. A retailer could supply its pickup hours and ask for a short customer reply.",
+    "outcome": "Read the draft against the facts you supplied. Edit the wording, then save the version that works. Ask about pack availability."
+  },
+  {
+    "slug": "lead-leak-review-workbook",
+    "name": "Lead Leak Review Workbook",
+    "category": "Self-guided workbook",
+    "question": "How can I investigate a missed inquiry on my own?",
+    "step": "Use a recent lead as your example. Write down where it came from, how long the first reply took and what follow-up happened.",
+    "outcome": "Look for the first missed step. Pick one fix and track the next few inquiries in the workbook to see whether it helped."
+  }
+]

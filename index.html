@@ -97,7 +97,7 @@
     <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />
 
     <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-PB5GTDQHXT"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GVHNNP6Q6C"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
@@ -116,7 +116,7 @@
           || /^\/(login|reset-password|audit\/report)(\/|$)/.test(url.pathname);
       }
       function protectAnalytics(value) {
-        if (isPrivateUrl(value)) window['ga-disable-G-PB5GTDQHXT'] = true;
+        if (isPrivateUrl(value)) window['ga-disable-G-GVHNNP6Q6C'] = true;
       }
       protectAnalytics(location.href);
       protectAnalytics(document.referrer);
@@ -130,7 +130,7 @@
       for (const event of ['popstate', 'hashchange']) {
         window.addEventListener(event, () => protectAnalytics(location.href));
       }
-      gtag('config', 'G-PB5GTDQHXT', { send_page_view: false });
+      gtag('config', 'G-GVHNNP6Q6C', { send_page_view: false });
     </script>
     <link rel="stylesheet" href="/christmas/theme.css">
   </head>

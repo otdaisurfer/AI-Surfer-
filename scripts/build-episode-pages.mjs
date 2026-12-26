@@ -184,7 +184,7 @@ ${cards}
 }
 
 function injectGa4(html) {
-  if (html.includes("G-PB5GTDQHXT")) return html;
+  if (html.includes("G-GVHNNP6Q6C")) return html;
   if (!html.includes("</head>")) throw new Error("Missing </head>");
   return html.replace("</head>", `${staticGa4Snippet}</head>`);
 }

@@ -31,6 +31,10 @@ describe("WaveAudit", () => {
     expect(html).toContain("Free AI Wave Check");
     expect(html).not.toContain("AI Wave Audit");
     expect(html).toContain("What type of business do you run?");
+    const page = new DOMParser().parseFromString(html, "text/html");
+    const start = page.querySelector('a[href="#audit-question"]');
+    expect(start?.textContent).toBe("Start my five-question check");
+    expect(page.querySelector("#audit-question")?.getAttribute("tabindex")).toBe("-1");
     expect(html).not.toContain("Take your Wave Check further");
     expect(html).toMatch(/Question\s*<!-- -->1<!-- -->\s*of\s*<!-- -->5/);
     expect(html).not.toContain("Unlock My Full AI Wave Report");
@@ -56,7 +60,11 @@ describe("WaveAudit", () => {
     };
 
     await act(async () => root.render(<MemoryRouter><WaveAudit /></MemoryRouter>));
-    await clickChoice("E-commerce");
+    await clickChoice("E-commerce", false);
+    await clickChoice("E-commerce"); // Two quick taps advance only one question.
+    expect(container.querySelector("#audit-question")?.textContent).toContain("How big");
+    await clickChoice("Back", false);
+    await clickChoice("Local business");
     await clickChoice("Just me");
     await clickChoice("A little of everything");
     await clickChoice("Finding new leads");
@@ -108,6 +116,8 @@ describe("WaveAudit", () => {
       email: "surfer@example.com",
       submissionId: expect.any(String),
     }));
+    expect(gtag.mock.calls.filter(([, name]) => name === "wave_check_first_answer")).toHaveLength(1);
+    expect(gtag.mock.calls.filter(([, name]) => name === "wave_check_fifth_answer")).toHaveLength(1);
     expect(gtag.mock.calls.filter(([, name]) => name === "generate_lead")).toHaveLength(1);
     expect(gtag.mock.calls.filter(([, name]) => name === "wave_check_complete")).toHaveLength(1);
 
@@ -148,7 +158,10 @@ describe("WaveAudit", () => {
 
     expect(container.textContent).not.toContain("Your Full AI Wave Report");
     expect(container.textContent).toContain("Saving...");
-    expect(gtag).not.toHaveBeenCalled();
+    expect(gtag.mock.calls).toEqual([
+      ["event", "wave_check_first_answer", {}],
+      ["event", "wave_check_fifth_answer", {}],
+    ]);
 
     await act(async () => root.unmount());
     container.remove();

@@ -1,8 +1,11 @@
+import walkthroughs from "../src/pages/products/walkthroughs.json";
+
 /** React routes served by the SPA. Static files such as /blog are discovered from the asset response, not this list. */
 export const APP_ROUTE_PATTERNS = [
   "/",
   "/pricing",
   "/products",
+  "/products/:slug",
   "/about",
   "/contact",
   "/support",
@@ -52,6 +55,7 @@ function matchPattern(pattern: string, pathname: string): boolean {
 
 export function isAppRoute(pathname: string): boolean {
   const path = normalizePathname(pathname);
+  if (path.startsWith("/products/")) return walkthroughs.some(item => path === `/products/${item.slug}`);
   return APP_ROUTE_PATTERNS.some((pattern) => matchPattern(pattern, path));
 }
 

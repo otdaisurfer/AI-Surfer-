@@ -13,25 +13,36 @@ describe('AI Fin agent model selection', () => {
   it('uses the current low-cost OpenAI model by default', () => {
     const agent = createAiFinAgent(context);
 
-    expect(agent.model).toBe('gpt-4.1-mini');
+    expect(agent.model).toBe('gpt-6-luna');
   });
 
   it('replaces legacy internal model aliases from the deployment environment', () => {
     const agent = createAiFinAgent({ ...context, model: 'gpt-5.6-terra' });
 
-    expect(agent.model).toBe('gpt-4.1-mini');
+    expect(agent.model).toBe('gpt-6-luna');
   });
 
   it('replaces the ChatGPT Sol alias from the deployment environment', () => {
     const agent = createAiFinAgent({ ...context, model: 'gpt-5.6-sol' });
 
-    expect(agent.model).toBe('gpt-4.1-mini');
+    expect(agent.model).toBe('gpt-6-luna');
+  });
+
+  it.each([
+    '  ', 'gpt-5.6-luna', 'gpt-4.1', 'gpt-4.1-mini', 'gpt-4o', 'gpt-4o-mini',
+    'gpt-4.1-2025-04-14', 'gpt-4.1-mini-2025-04-14', 'gpt-4o-2024-05-13',
+    'gpt-4o-2024-08-06', 'gpt-4o-2024-11-20', 'gpt-4o-mini-2024-07-18',
+    ' GPT-4.1-MINI  ', ' gpt-6-luna ',
+  ])('uses bounded Luna settings for %j', (model) => {
+    const agent = createAiFinAgent({ ...context, model });
+    expect(agent.model).toBe('gpt-6-luna');
+    expect(agent.modelSettings).toMatchObject({ reasoning: { effort: 'none' }, maxTokens: 1024 });
   });
 
   it('preserves an explicitly configured public model', () => {
-    const agent = createAiFinAgent({ ...context, model: 'gpt-4.1' });
+    const agent = createAiFinAgent({ ...context, model: 'gpt-5-mini' });
 
-    expect(agent.model).toBe('gpt-4.1');
+    expect(agent.model).toBe('gpt-5-mini');
   });
 });
 

@@ -10,6 +10,7 @@ import type {
 
 export interface AiFinUiMessage extends ConversationMessage {
   id: string;
+  formOnly?: boolean;
 }
 
 interface SendOptions {
@@ -37,19 +38,20 @@ export function useAiFin(mode: AccessMode) {
   const send = useCallback(
     async (text: string, options: SendOptions = {}) => {
       const trimmed = text.trim();
-      if (!trimmed || loading) return null;
+      if (!trimmed || loading || activeController.current) return null;
 
       const userMessage: AiFinUiMessage = {
         id: crypto.randomUUID(),
         role: 'user',
+        formOnly: !!options.lead,
         content: trimmed,
       };
 
-      const conversation = messages.slice(-20).map(({ role, content }) => ({ role, content }));
+      const conversation = options.lead ? [] : messages.filter(message => !message.formOnly).slice(-20).map(({ role, content }) => ({ role, content }));
       const controller = new AbortController();
       const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
       activeController.current = controller;
-      lastRequest.current = { text: trimmed, options };
+      lastRequest.current = options.lead ? null : { text: trimmed, options };
 
       setMessages((current) => [...current, userMessage]);
       setLoading(true);
@@ -89,7 +91,7 @@ export function useAiFin(mode: AccessMode) {
         setLastResponse(parsed);
         setMessages((current) => [
           ...current,
-          { id: crypto.randomUUID(), role: 'assistant', content: parsed.answer },
+          { id: crypto.randomUUID(), role: 'assistant', content: parsed.answer, formOnly: !!options.lead },
         ]);
         return parsed;
       } catch (requestError) {
@@ -130,6 +132,7 @@ export function useAiFin(mode: AccessMode) {
     error,
     lastResponse,
     send,
+    canRetry: !!error && !!lastRequest.current,
     retry,
     abort,
     reset,

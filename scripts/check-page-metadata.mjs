@@ -16,7 +16,8 @@ const episodeThree = "building-ai-surfer-one-wave-at-a-time-episode-3";
 const articles = [...guideArticles, christmasArticle, episodeThree, ...archivedArticles];
 const slugs = ["services", "pricing", "products", "wave-check", "about", "contact", "support", "toolkit"];
 const episodePaths = episodes.map((episode) => `/episodes/${episode.slug}/`);
-const paths = ["/", "/episodes/", ...episodePaths, ...slugs.map((slug) => "/" + slug), "/blog/", ...articles.map((slug) => `/blog/${slug}/`)];
+const walkthroughs = JSON.parse(await readFile("src/pages/products/walkthroughs.json", "utf8"));
+const paths = ["/", ...walkthroughs.map(item => "/products/" + item.slug), "/episodes/", ...episodePaths, ...slugs.map((slug) => "/" + slug), "/blog/", ...articles.map((slug) => `/blog/${slug}/`)];
 const load = (file) => readFile(`dist/${file}`, "utf8");
 
 test("robots and sitemap advertise only the current public URLs", async () => {

@@ -19,7 +19,7 @@ describe("guest service purchase path", () => {
     const html = renderToStaticMarkup(<MemoryRouter initialEntries={["/pricing"]}><RouterApp /></MemoryRouter>);
     const page = document.createElement("div"); page.innerHTML = html;
     for (const slug of ["aeo-wave-audit", "wave-scout", "content-creator", "big-kahuna"]) {
-      expect(page.querySelector(`a[href="/services#${slug}"]`)).not.toBeNull();
+      expect(page.querySelector(`a[href="/products/${slug}"]`)).not.toBeNull();
     }
   });
 });

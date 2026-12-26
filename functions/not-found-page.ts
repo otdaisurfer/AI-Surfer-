@@ -7,22 +7,32 @@ export const NOT_FOUND_HTML = `<!DOCTYPE html>
   <meta name="robots" content="noindex">
   <meta name="aisurfer-path" content="404">
   <style>
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #040814; color: #f5fbff; font-family: Georgia, serif; text-align: center; }
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #040814; color: #f5fbff; font-family: Georgia, serif; text-align: center; }
+    header { width: 100%; padding: 24px 16px 0; }
+    header nav { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    header a { padding: 8px 14px; font-size: .9rem; }
     main { padding: 64px 24px; }
     p:first-child { color: #18eef1; font-weight: 700; letter-spacing: .16em; }
     h1 { margin: 8px 0 18px; font-size: clamp(2rem, 6vw, 4rem); }
     a { color: #041018; background: #18eef1; text-decoration: none; font-weight: 700; border-radius: 999px; padding: 12px 22px; display: inline-block; }
   </style>
 <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin>
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-PB5GTDQHXT"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GVHNNP6Q6C"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-  gtag('config', 'G-PB5GTDQHXT');
+  gtag('config', 'G-GVHNNP6Q6C');
 </script>
 </head>
 <body>
+  <header>
+    <nav aria-label="Main">
+      <a href="/">Ocean Tide Drop AI SURFER</a>
+      <a href="/blog/">Our Journey</a>
+      <a href="/episodes/">Episodes</a>
+    </nav>
+  </header>
   <main>
     <p>404</p>
     <h1>That wave drifted out to sea.</h1>

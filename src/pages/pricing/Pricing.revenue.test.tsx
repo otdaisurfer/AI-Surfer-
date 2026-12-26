@@ -35,7 +35,7 @@ describe("launch revenue conversion path", () => {
 
   it("links the Packages navigation target to the purchase and booking buttons", () => {
     const { container, root } = renderPricing();
-    const buttons = container.querySelectorAll("#packages a");
+    const buttons = container.querySelectorAll("#packages a[target='_blank']");
     expect(Array.from(buttons, (button) => button.getAttribute("href"))).toEqual([
       "https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a",
       "https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b",
