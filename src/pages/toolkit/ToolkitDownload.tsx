@@ -1,12 +1,14 @@
 import { BookOpen, Download, Mail, Waves } from "lucide-react";
+import { CONTACT_EMAIL, LEAD_LEAK_EMAIL, LEAD_LEAK_FINDER_CHECKOUT_URL } from "./constants";
 import { TOOLKIT_PDF_DOWNLOAD_HREF, TOOLKIT_PDF_FILE_NAME } from "./toolkitPdfAccess";
 import { usePageMeta } from "./usePageMeta";
+import { useToolkitPurchase } from "./useToolkitPurchase";
 
 export const TOOLKIT_DOWNLOAD_PDF_HREF = TOOLKIT_PDF_DOWNLOAD_HREF;
 export const TOOLKIT_DOWNLOAD_PDF_NAME = TOOLKIT_PDF_FILE_NAME;
 export const TOOLKIT_DOWNLOAD_NOTION_HREF = "https://app.notion.com/p/4353390315fe81ac87e0e77e88964c35";
-export const TOOLKIT_DOWNLOAD_LEAD_LEAK_HREF = "https://buy.stripe.com/cNi4gz1lp9to46K2xx4gg0c";
-export const TOOLKIT_DOWNLOAD_HELP_EMAIL = "mailto:oceantidedropaisurf@gmail.com";
+export const TOOLKIT_DOWNLOAD_LEAD_LEAK_HREF = LEAD_LEAK_FINDER_CHECKOUT_URL;
+export const TOOLKIT_DOWNLOAD_HELP_EMAIL = LEAD_LEAK_EMAIL;
 
 const QUICK_START = [
   {
@@ -19,11 +21,12 @@ const QUICK_START = [
   },
   {
     title: "Walk the checklist",
-    text: "Walk through the 60-minute 21-step automation checklist.",
+    text: "Walk through the 60-minute implementation checklist.",
   },
 ] as const;
 
 export default function ToolkitDownload() {
+  useToolkitPurchase();
   usePageMeta({
     title: "You're in — your AI Wave Check Toolkit | Ocean Tide Drop AI SURFER",
     description: "Download the 20-page AI Wave Check Toolkit PDF and open the Notion toolkit. No giant AI project required.",
@@ -136,7 +139,7 @@ export default function ToolkitDownload() {
           <p className="mt-3 leading-7 text-slate-300">
             Email{" "}
             <a href={TOOLKIT_DOWNLOAD_HELP_EMAIL} className="font-bold text-cyan-300 hover:text-white">
-              oceantidedropaisurf@gmail.com
+              {CONTACT_EMAIL}
             </a>{" "}
             and I&apos;ll point you to the right page in the toolkit.
           </p>

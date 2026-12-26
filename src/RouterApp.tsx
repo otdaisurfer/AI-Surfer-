@@ -56,6 +56,7 @@ export default function RouterApp() {
             <Route path="/" element={<SitesLanding />} />
             <Route path="/pricing" element={<Pricing />} />
             <Route path="/products" element={<Products />} />
+            <Route path="/products/wave-check-toolkit-complete" element={<Navigate to="/toolkit" replace />} />
             <Route path="/products/:slug" element={<ProductDetail />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />

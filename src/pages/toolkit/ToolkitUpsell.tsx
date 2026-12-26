@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
-import { TOOLKIT_NAME, TOOLKIT_OFFERS } from "./constants";
+import { TOOLKIT_NAME, TOOLKIT_OFFER, TOOLKIT_PAGE_COUNT } from "./constants";
 
-function rememberCheckout(offer: (typeof TOOLKIT_OFFERS)[number]) {
+function rememberCheckout() {
   if (typeof window === "undefined") return;
-  const detail = { event: "checkout_start", offer: offer.name, price: offer.price };
+  const detail = { event: "checkout_start", offer: TOOLKIT_OFFER.name, price: TOOLKIT_OFFER.price };
   window.dispatchEvent(new CustomEvent("ai-surfer:funnel", { detail }));
   const dataLayer = (window as Window & { dataLayer?: Array<Record<string, unknown>> }).dataLayer;
   dataLayer?.push(detail);
@@ -18,28 +18,26 @@ export default function ToolkitUpsell() {
       <p className="text-xs font-black uppercase tracking-[0.18em] text-[#ffc14a]">Your next friendly step</p>
       <h2 className="mt-2 text-3xl font-black text-white">Take your Wave Check further</h2>
       <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-200">
-        Your score shows where to look. The {TOOLKIT_NAME} ($67–$97) walks you through what to do next:
-        a 28-page guide plus a Notion workspace with the roadmap, visibility test, copy-paste prompts, social templates, and follow-up sequence.
+        Your score shows where to look. The {TOOLKIT_NAME} is a one-time $67 guide:
+        a {TOOLKIT_PAGE_COUNT}-page PDF plus a Notion workspace with the 60-minute roadmap, 12 copy-paste prompts, 6 templates, and a 4-touch follow-up sequence.
+        The full 30-day action plan lives in the toolkit.
       </p>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <Link
           to="/toolkit"
           className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-[#18eef1] to-[#8bc6ff] px-6 py-3 text-center font-black text-[#041018]"
         >
-          See the AI Wave Check Toolkit
+          See the $67 AI Wave Check Toolkit
         </Link>
-        {TOOLKIT_OFFERS.map((offer) => (
-          <a
-            key={offer.id}
-            href={offer.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => rememberCheckout(offer)}
-            className={`inline-flex items-center justify-center rounded-full px-6 py-3 text-center text-sm font-black ${offer.id === "complete" ? "bg-gradient-to-r from-[#ffc14a] to-[#ff9b49] text-[#1a1203]" : "border border-[#18eef1]/40 bg-[#18eef1]/10 text-[#d9fbff]"}`}
-          >
-            {offer.cta}
-          </a>
-        ))}
+        <a
+          href={TOOLKIT_OFFER.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={rememberCheckout}
+          className="inline-flex items-center justify-center rounded-full border border-[#18eef1]/40 bg-[#18eef1]/10 px-6 py-3 text-center text-sm font-black text-[#d9fbff]"
+        >
+          {TOOLKIT_OFFER.cta}
+        </a>
       </div>
     </aside>
   );

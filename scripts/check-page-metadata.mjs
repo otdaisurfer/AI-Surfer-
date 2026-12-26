@@ -112,7 +112,7 @@ test("the Journey feed updates article links without changing any existing item 
 const visibleCopy = {
   "/": ["Free AI Wave Check", "Stop losing customers", "Charleston", "What is AEO (Answer Engine Optimization)?"],
   "/services": ["AI Services for Small Businesses", "AEO Wave Audit", "$197", "Charleston, SC", "Charleston, South Carolina, not Charleston, West Virginia"],
-  "/pricing": ["Simple AI Help for Small Businesses", "AEO Wave Audit", "$97", "$497", "$1,997", "$3,997", "Charleston, SC", "Charleston, South Carolina, not Charleston, West Virginia"],
+  "/pricing": ["Simple AI Help for Small Businesses", "AI Wave Check Toolkit", "$67", "AEO Wave Audit", "$97", "$497", "$1,997", "$3,997", "Charleston, SC", "Charleston, South Carolina, not Charleston, West Virginia"],
   "/wave-check": ["What type of business do you run?", "Free AI Wave Check"],
   "/products": ["AI Surfer Products", "$97"],
   "/about": ["About AI Surfer", "Charleston", "South Carolina", "Shannon", "29414", "$0", "$97", "$197", "$497", "$1,997", "$3,997", "$17/mo", "(843) 870-4590", "oceantidedropservice@gmail.com", "not affiliated with the AISurf surf-forecast app"],
@@ -251,10 +251,14 @@ for (const [file, heading] of [["privacy.html", "Privacy Policy"], ["terms.html"
 test("pricing initial HTML includes the public audit offer and unchanged Stripe destination", async () => {
   const dom = new JSDOM(await load("pricing.html"));
   const root = dom.window.document.querySelector("#root");
+  assert.match(root.textContent, /\$67/);
   assert.match(root.textContent, /\$97/);
-  assert.match(root.textContent, /Start with the \$97 AEO Wave Audit/);
+  assert.match(root.textContent, /The \$67 AI Wave Check Toolkit is the self-guided next step/);
+  assert.match(root.textContent, /The \$97 AEO Wave Audit is a separate done-for-you visibility review/);
+  assert.ok(root.querySelector('a[href="https://buy.stripe.com/14AeVd0hl7lg5aO9ZZ4gg0z"]'));
   assert.ok(root.querySelector('a[href="https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a"]'));
   assert.ok(root.querySelector('a[href="https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b"]'));
+  assert.equal(root.textContent.includes("Complete Edition"), false);
   assert.equal(root.querySelector('a[href="https://buy.stripe.com/cNi00j5BFcFAcDg7RR4gg03"]'), null);
   dom.window.close();
 });

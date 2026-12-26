@@ -6,6 +6,7 @@ export const APP_ROUTE_PATTERNS = [
   "/pricing",
   "/products",
   "/products/:slug",
+  "/products/wave-check-toolkit-complete",
   "/about",
   "/contact",
   "/support",
@@ -55,6 +56,7 @@ function matchPattern(pattern: string, pathname: string): boolean {
 
 export function isAppRoute(pathname: string): boolean {
   const path = normalizePathname(pathname);
+  if (path === "/products/wave-check-toolkit-complete") return true;
   if (path.startsWith("/products/")) return walkthroughs.some(item => path === `/products/${item.slug}`);
   return APP_ROUTE_PATTERNS.some((pattern) => matchPattern(pattern, path));
 }

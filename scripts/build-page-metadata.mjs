@@ -11,7 +11,7 @@ export const publicPages = {
   ],
   pricing: [
     "AI SURFER Pricing",
-    "Compare AI SURFER pricing for Charleston, SC small businesses (Charleston, South Carolina, not Charleston, WV), including the Free AI Wave Check, $97 AEO Wave Audit, Wave Starter, and later implementation waves.",
+    "Compare AI SURFER pricing for Charleston, SC small businesses (Charleston, South Carolina, not Charleston, WV), including the Free AI Wave Check, $67 AI Wave Check Toolkit, $97 AEO Wave Audit, Wave Starter, and later implementation waves.",
     "AI SURFER Pricing for Charleston, SC Small Businesses | Ocean Tide Drop AI SURFER",
   ],
   products: ["AI SURFER Products", "Explore AI SURFER tools and resources for small businesses."],
@@ -29,7 +29,7 @@ export const publicPages = {
   support: ["Support", "Help with AI SURFER purchases, downloads, refunds, and what to do after checkout."],
   privacy: ["Privacy Policy", "How Ocean Tide Drop AI SURFER collects, uses, and protects information for small businesses in Charleston, South Carolina."],
   terms: ["Terms of Service", "Terms for Ocean Tide Drop AI SURFER audits, implementation, and AI services."],
-  toolkit: ["AI Wave Check Toolkit", "A 28-page AI Wave Check Toolkit and AI Visibility Report, plus an interactive Notion workspace."],
+  toolkit: ["AI Wave Check Toolkit", "A one-time $67 AI Wave Check Toolkit with a 20-page PDF and an interactive Notion workspace."],
 };
 
 export const privatePages = {

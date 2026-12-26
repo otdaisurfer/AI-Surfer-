@@ -60,13 +60,15 @@ describe("AI Wave Check Toolkit download page", () => {
     expect(html).toContain("duplicate it into your own Notion workspace");
     expect(html).toContain("Match your Wave Check score to the routing table on page 2.");
     expect(html).toContain("Pick one of the 12 plug-and-play prompts or 6 AI Fin follow-up templates.");
-    expect(html).toContain("Walk through the 60-minute 21-step automation checklist.");
+    expect(html).toContain("Walk through the 60-minute implementation checklist.");
     expect(html).toContain("$197 Lead Leak Finder Hands-On Review");
     expect(html).toContain("written findings");
     expect(html).toContain("30-minute video walkthrough");
     expect(html).toContain(`href="${TOOLKIT_DOWNLOAD_LEAD_LEAK_HREF}"`);
     expect(html).toContain("Need a hand?");
     expect(html).toContain(`href="${TOOLKIT_DOWNLOAD_HELP_EMAIL}"`);
+    expect(html).toContain("oceantidedropservice@gmail.com");
+    expect(html).not.toContain("oceantidedropaisurf@gmail.com");
   });
 
   it("asks search engines not to index the paid download page", async () => {

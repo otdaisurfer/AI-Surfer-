@@ -141,15 +141,7 @@
     "category": "Self-guided toolkit",
     "question": "I have my Wave Check result. How do I turn it into something I can do today?",
     "step": "Use the toolkit roadmap to choose a task, such as checking whether a customer can find your service information.",
-    "outcome": "Work through the self-audit, try a prompt and record the next action in the workspace. Review the toolkit options for access details."
-  },
-  {
-    "slug": "wave-check-toolkit-complete",
-    "name": "AI Wave Check Toolkit (Complete Edition)",
-    "category": "Self-guided toolkit",
-    "question": "How would I use the Complete Edition to work through a follow-up problem?",
-    "step": "Start with a missed follow-up. Use the toolkit sequence to draft a message, then edit it to match the customer's question.",
-    "outcome": "Use the PDF and workspace to track the next step. The offer lists those same two resources for both editions. Review the options before choosing."
+    "outcome": "Work through the 20-page PDF, try one of the 12 prompts, and record the next action in the Notion workspace. The toolkit is a one-time $67."
   },
   {
     "slug": "small-business-prompt-pack",

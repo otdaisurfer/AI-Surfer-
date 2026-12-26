@@ -18,6 +18,7 @@ afterEach(() => {
   vi.useRealTimers();
   saveWaveAuditLead.mockReset();
   delete window.gtag;
+  sessionStorage.clear();
 });
 
 describe("WaveAudit", () => {
@@ -86,7 +87,7 @@ describe("WaveAudit", () => {
     await act(async () => form?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
 
     expect(container.textContent).toContain("Your Full AI Wave Report");
-    expect(container.textContent).toContain("30-Day Wave Plan");
+    expect(container.textContent).not.toContain("30-Day Wave Plan");
     expect(container.textContent).toContain("Catch Your Next Wave");
     expect(container.textContent).toContain("Recommended First Step • Instant Download");
     expect(container.textContent).toContain("Get the AI Wave Check Toolkit — $67 →");
@@ -118,6 +119,7 @@ describe("WaveAudit", () => {
     }));
     expect(gtag.mock.calls.filter(([, name]) => name === "wave_check_first_answer")).toHaveLength(1);
     expect(gtag.mock.calls.filter(([, name]) => name === "wave_check_fifth_answer")).toHaveLength(1);
+    expect(gtag.mock.calls.filter(([, name]) => name === "wave_check_start")).toHaveLength(1);
     expect(gtag.mock.calls.filter(([, name]) => name === "generate_lead")).toHaveLength(1);
     expect(gtag.mock.calls.filter(([, name]) => name === "wave_check_complete")).toHaveLength(1);
 
@@ -158,10 +160,54 @@ describe("WaveAudit", () => {
 
     expect(container.textContent).not.toContain("Your Full AI Wave Report");
     expect(container.textContent).toContain("Saving...");
-    expect(gtag.mock.calls).toEqual([
-      ["event", "wave_check_first_answer", {}],
-      ["event", "wave_check_fifth_answer", {}],
+    expect(gtag.mock.calls.map(([, name]) => name)).toEqual([
+      "wave_check_start",
+      "wave_check_first_answer",
+      "wave_check_fifth_answer",
     ]);
+
+    await act(async () => root.unmount());
+    container.remove();
+  });
+
+  it("still shows results and the $67 toolkit when email capture fails", async () => {
+    const gtag = vi.fn();
+    window.gtag = gtag;
+    vi.useFakeTimers();
+    saveWaveAuditLead.mockResolvedValueOnce({
+      status: "uncertain",
+      submissionId: "5ed95f2f-1321-4aa8-bc88-f8f952cc6975",
+      message: "save failed",
+    });
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    const clickChoice = async (label: string, advances = true) => {
+      const button = [...container.querySelectorAll("button")].find((candidate) => candidate.textContent?.includes(label));
+      await act(async () => button?.dispatchEvent(new MouseEvent("click", { bubbles: true })));
+      if (advances) await act(async () => vi.advanceTimersByTime(180));
+    };
+
+    await act(async () => root.render(<MemoryRouter><WaveAudit /></MemoryRouter>));
+    await clickChoice("E-commerce");
+    await clickChoice("Just me");
+    await clickChoice("A little of everything");
+    await clickChoice("Finding new leads");
+    await clickChoice("Sales & follow-up", false);
+
+    const input = container.querySelector<HTMLInputElement>("#wave-audit-email");
+    const valueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+    await act(async () => {
+      valueSetter?.call(input, "surfer@example.com");
+      input?.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await act(async () => container.querySelector("form")?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+
+    expect(container.textContent).toContain("Your Full AI Wave Report");
+    expect(container.textContent).toContain("Get the AI Wave Check Toolkit — $67 →");
+    expect(container.textContent).toContain("Retry Save");
+    expect(gtag.mock.calls.filter(([, name]) => name === "generate_lead")).toHaveLength(1);
 
     await act(async () => root.unmount());
     container.remove();
