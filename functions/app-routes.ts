@@ -7,6 +7,7 @@ export const APP_ROUTE_PATTERNS = [
   "/products",
   "/products/:slug",
   "/about",
+  "/aeo-wave-audit",
   "/contact",
   "/support",
   "/services",

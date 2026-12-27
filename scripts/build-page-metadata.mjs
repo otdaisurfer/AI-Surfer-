@@ -18,12 +18,17 @@ export const publicPages = {
   "wave-check": [
     "Free AI Wave Check",
     "Free 5-question AI Wave Check for small businesses. Get your AI opportunity score, your biggest visibility or follow-up gap, and a clear first step in about 2 minutes.",
-    "Free AI Wave Check: 5-Question AEO & AI Visibility Checker | AI SURFER",
+    "Free AI Wave Check: 5 Questions for Small Businesses | AI SURFER",
   ],
   about: [
     "About AI SURFER",
     "Meet founder Shannon and Ocean Tide Drop AI SURFER in Charleston, SC 29414. Practical AEO and AI visibility for Charleston, SC and US small businesses.",
     "About Ocean Tide Drop AI SURFER | Charleston, SC",
+  ],
+  "aeo-wave-audit": [
+    "AEO Wave Audit",
+    "The $97 AEO Wave Audit from Ocean Tide Drop AI SURFER shows Charleston, SC and US small businesses how they appear in AI answers, what the review includes, and how it differs from the Free AI Wave Check.",
+    "AEO Wave Audit | $97 AI Visibility Review | Ocean Tide Drop AI SURFER",
   ],
   contact: ["Contact AI SURFER", "Contact Ocean Tide Drop AI SURFER about AI, search visibility and workflows for your small business."],
   support: ["Support", "Help with AI SURFER purchases, downloads, refunds, and what to do after checkout."],

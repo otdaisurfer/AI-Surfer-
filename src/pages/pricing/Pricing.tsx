@@ -95,6 +95,8 @@ export default function Pricing() {
           </p>
           <p className="mx-auto mt-4 max-w-3xl text-base leading-7 text-slate-100 md:text-lg">
             If you are comparing AEO cost or local AI visibility, read{" "}
+            <a href="/aeo-wave-audit" className="font-bold text-cyan-200 hover:text-white">what the $97 AEO Wave Audit includes</a>
+            {", "}
             <a href="/blog/what-does-an-aeo-audit-include-and-cost/" className="font-bold text-cyan-200 hover:text-white">what an AEO audit includes and what it costs</a>
             {" "}and{" "}
             <a href="/blog/charleston-small-business-chatgpt-google-ai-overviews/" className="font-bold text-cyan-200 hover:text-white">how a Charleston, SC small business can get recommended by ChatGPT and Google AI Overviews</a>.

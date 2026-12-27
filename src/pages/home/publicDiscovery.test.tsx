@@ -54,7 +54,7 @@ describe("public discovery pages", () => {
   });
 
   it("links the main pages to the guides and episodes", () => {
-    for (const route of ["/", "/pricing", "/services", "/about", "/products", "/toolkit", "/contact", "/wave-check"]) {
+    for (const route of ["/", "/pricing", "/services", "/about", "/aeo-wave-audit", "/products", "/toolkit", "/contact", "/wave-check"]) {
       const html = renderToStaticMarkup(
         <MemoryRouter initialEntries={[route]}>
           <AuthProvider><RouterApp /></AuthProvider>

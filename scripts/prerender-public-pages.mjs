@@ -33,6 +33,8 @@ try {
   const { renderPublicPage } = await vite.ssrLoadModule("/src/prerender/renderPublicPage.tsx");
   const { homepageFaqHead } = await vite.ssrLoadModule("/src/pages/home/homepageFaq.ts");
   const { homepageEntityHead } = await vite.ssrLoadModule("/src/pages/home/homepageSchema.ts");
+  const { aeoWaveAuditHead } = await vite.ssrLoadModule("/src/pages/aeo-wave-audit/aeoWaveAuditFaq.ts");
+  const { contactFaqHead } = await vite.ssrLoadModule("/src/pages/contact/contactFaq.ts");
   const products = JSON.parse(await readFile("src/pages/products/walkthroughs.json", "utf8"));
   await mkdir("dist/products", { recursive: true });
   const pages = [
@@ -58,6 +60,14 @@ try {
     if (page.pathname === "/") {
       if (!html.includes("</head>")) throw new Error("Homepage is missing </head>");
       html = html.replace("</head>", `    ${homepageEntityHead()}\n    ${homepageFaqHead()}\n  </head>`);
+    }
+    if (page.pathname === "/aeo-wave-audit") {
+      if (!html.includes("</head>")) throw new Error("AEO Wave Audit page is missing </head>");
+      html = html.replace("</head>", `    ${aeoWaveAuditHead()}\n  </head>`);
+    }
+    if (page.pathname === "/contact") {
+      if (!html.includes("</head>")) throw new Error("Contact page is missing </head>");
+      html = html.replace("</head>", `    ${contactFaqHead()}\n  </head>`);
     }
     html = injectRoot(html, body);
     assertPrerender(html, page.pathname);
