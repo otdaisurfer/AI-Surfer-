@@ -25,7 +25,7 @@
       "@id": "https://aisurfer.surf/pricing#aeo-wave-audit",
       "name": "AEO Wave Audit",
       "description": "See how your business appears across AI answers, generative search, and traditional search—and get the clearest visibility fixes to make first.",
-      "url": "https://aisurfer.surf/pricing#packages",
+      "url": "https://aisurfer.surf/aeo-wave-audit",
       "provider": {
         "@id": "https://aisurfer.surf/#organization"
       },
