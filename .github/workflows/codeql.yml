@@ -11,6 +11,9 @@ on:
 jobs:
   analyze:
     runs-on: ubuntu-latest
+    env:
+      # Release review requires a fresh extraction, not a cached base database.
+      CODEQL_OVERLAY_DATABASE_MODE: none
 
     permissions:
       actions: read
@@ -25,6 +28,7 @@ jobs:
         uses: github/codeql-action/init@v3
         with:
           languages: javascript, typescript
+          trap-caching: false
 
       - name: Autobuild
         uses: github/codeql-action/autobuild@v3
