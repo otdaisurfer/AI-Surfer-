@@ -1,3 +1,4 @@
+import PurchaseHelpLink from "../support/PurchaseHelpLink";
 import ProductVisual from "../../components/ProductVisual";
 import type { ServiceOffer } from "./serviceOffers";
 import { SUPPORT_TERMS } from "./serviceOffers";
@@ -11,6 +12,7 @@ export default function ServiceCheckout({ offer }: { offer: ServiceOffer }) {
       <p className="mt-5 text-3xl font-black text-cyan-300">
         ${offer.price.toLocaleString("en-US")} <span className="text-sm font-normal text-slate-300">one-time service</span>
       </p>
+      {(offer.slug === "aeo-wave-audit" || offer.slug === "wave-starter") && <PurchaseHelpLink />}
       <a href={offer.checkoutUrl} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex rounded-full bg-cyan-300 px-6 py-3 font-black text-slate-950">
         Buy {offer.name}
       </a>

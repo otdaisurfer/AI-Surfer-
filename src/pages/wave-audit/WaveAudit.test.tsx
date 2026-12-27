@@ -44,10 +44,7 @@ describe("WaveAudit", () => {
     const gtag = vi.fn();
     window.gtag = gtag;
     vi.useFakeTimers();
-    saveWaveAuditLead.mockResolvedValueOnce({
-      status: "saved",
-      submissionId: "5ed95f2f-1321-4aa8-bc88-f8f952cc6975",
-    });
+    saveWaveAuditLead.mockImplementationOnce(async ({ submissionId }: { submissionId: string }) => ({ status: "saved", submissionId }));
     const container = document.createElement("div");
     document.body.appendChild(container);
     const root = createRoot(container);
@@ -70,11 +67,10 @@ describe("WaveAudit", () => {
     await clickChoice("Finding new leads");
     await clickChoice("Sales & follow-up", false);
 
-    expect(container.querySelector("[data-toolkit-upsell='wave-check-results']")).toBeTruthy();
-    expect(container.textContent).toContain("AI Wave Check Toolkit");
-    expect(container.querySelectorAll("[data-audit-entry]")).toHaveLength(1);
-    expect(container.querySelector('[data-audit-entry="score"]')).toBeTruthy();
-    expect(container.querySelector("a[href='/toolkit']")).toBeTruthy();
+    expect(container.textContent).toContain("Your score");
+    expect(container.textContent).toContain("free 30-day plan");
+    expect(container.querySelector('a[href="/support#purchase-help"]')).toBeTruthy();
+    expect(container.querySelector('[data-toolkit-upsell], [data-audit-entry], a[href*="buy.stripe.com"]')).toBeNull();
 
     const input = container.querySelector<HTMLInputElement>("#wave-audit-email");
     expect(input).toBeTruthy();
@@ -128,11 +124,15 @@ describe("WaveAudit", () => {
     container.remove();
   });
 
-  it("keeps the report locked while save confirmation is pending", async () => {
+  it("keeps the preview, retries one receipt and reports only a confirmed save", async () => {
     const gtag = vi.fn();
     window.gtag = gtag;
     vi.useFakeTimers();
-    saveWaveAuditLead.mockReturnValueOnce(new Promise(() => undefined));
+    let fail!: (err: Error) => void;
+    saveWaveAuditLead.mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }))
+      .mockResolvedValueOnce({ status: "uncertain" })
+      .mockResolvedValueOnce({ status: "saved", submissionId: "different" })
+      .mockImplementationOnce(async ({ submissionId }: { submissionId: string }) => ({ status: "saved", submissionId }));
     const container = document.createElement("div");
     document.body.appendChild(container);
     const root = createRoot(container);
@@ -165,6 +165,29 @@ describe("WaveAudit", () => {
       ["event", "wave_check_first_answer", {}],
       ["event", "wave_check_fifth_answer", {}],
     ]);
+
+    const submit = () => {
+      container.querySelector("form")?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    };
+    await act(async () => { submit(); });
+    expect(saveWaveAuditLead).toHaveBeenCalledTimes(1);
+    await act(async () => { fail(new Error("offline")); });
+    for (let attempt = 0; attempt < 3; attempt++) {
+      expect(container.querySelector('[role="alert"]')?.textContent).toContain("still here");
+      expect(container.textContent).toContain("Your score");
+      expect(container.textContent).not.toContain("Your Full AI Wave Report");
+      expect(input?.disabled).toBe(false);
+      expect(container.querySelector('a[href*="buy.stripe.com"]')).toBeNull();
+      expect(container.querySelector('a[href="/support#purchase-help"]')).toBeTruthy();
+      expect(gtag.mock.calls.filter(([, name]) => ["generate_lead", "wave_check_complete"].includes(name))).toHaveLength(0);
+      await act(async () => { submit(); });
+    }
+    expect(saveWaveAuditLead).toHaveBeenCalledTimes(4);
+    expect(new Set(saveWaveAuditLead.mock.calls.map(([payload]) => payload.submissionId)).size).toBe(1);
+    expect(container.textContent).toContain("Your Full AI Wave Report");
+    for (const event of ["generate_lead", "wave_check_complete"]) {
+      expect(gtag.mock.calls.filter(([, name]) => name === event)).toHaveLength(1);
+    }
 
     await act(async () => root.unmount());
     container.remove();

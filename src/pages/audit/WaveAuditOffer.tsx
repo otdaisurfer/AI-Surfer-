@@ -1,3 +1,4 @@
+import PurchaseHelpLink from "../support/PurchaseHelpLink";
 import type { Language } from "../../features/languages/Language";
 import { getServiceOffer } from "../members/serviceOffers";
 
@@ -60,6 +61,7 @@ export default function WaveAuditOffer({ language, entry }: Props) {
       <p className="mt-4 font-bold text-cyan-200">AI Surfer Wave Audit · {price} USD</p>
       <p className="mt-2 leading-6 text-slate-100">{t.benefit}</p>
       <p className="mt-3 text-sm leading-6 text-slate-300">{t.steps}</p>
+      <PurchaseHelpLink language={language} />
       <a href={audit.checkoutUrl} target="_blank" rel="noopener noreferrer nofollow"
         data-audit-entry={entry} aria-describedby="wave-audit-terms"
         className="mt-5 flex min-h-12 w-full items-center justify-center rounded-2xl bg-teal-300 px-4 py-3 text-center font-bold leading-snug text-slate-950 hover:bg-teal-200 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-white">

@@ -3,7 +3,8 @@ export const TOOLKIT_BUNDLE_FILE_NAME = "AI-Wave-Check-Toolkit-and-Visibility-Re
 export const TOOLKIT_COVER_SRC = "/images/aifin-toolkit-cover.jpg";
 export const TOOLKIT_COVER_ALT = "AI Fin, a smiling dolphin in gold headphones, surfing a turquoise wave at sunset";
 export const LEAD_LEAK_FINDER_HREF = "/#lead-leak-finder";
-export const LEAD_LEAK_EMAIL = "mailto:oceantidedrop@gmail.com";
+export const TOOLKIT_SUPPORT_EMAIL = "oceantidedropservice@gmail.com";
+export const TOOLKIT_SUPPORT_MAILTO = `mailto:${TOOLKIT_SUPPORT_EMAIL}`;
 
 export const TOOLKIT_OFFERS = [
   {
@@ -12,7 +13,7 @@ export const TOOLKIT_OFFERS = [
     priceLabel: "$67",
     price: 67,
     href: "https://buy.stripe.com/14AeVd0hl7lg5aO9ZZ4gg0z",
-    cta: "Get the $67 AI Wave Check Toolkit",
+    cta: "Get the $67 AI Wave Check Toolkit (Essential)",
     note: "The branded 28-page PDF and interactive Notion workspace, with verified purchaser access.",
   },
   {
@@ -22,8 +23,7 @@ export const TOOLKIT_OFFERS = [
     price: 97,
     href: "https://buy.stripe.com/4gMbJ11lp9to1YC5JJ4gg0y",
     cta: "Get the $97 Complete Edition",
-    note: "The Complete Edition checkout for this same PDF and Notion workspace.",
-    featured: true,
+    note: "Includes the same 28-page PDF and private Notion workspace as Essential. You only need one edition.",
   },
 ] as const;
 

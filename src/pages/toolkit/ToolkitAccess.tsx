@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import {
-  LEAD_LEAK_EMAIL,
+  TOOLKIT_SUPPORT_MAILTO,
+  TOOLKIT_SUPPORT_EMAIL,
   LEAD_LEAK_FINDER_HREF,
   TOOLKIT_COVER_ALT,
   TOOLKIT_COVER_SRC,
@@ -13,7 +14,7 @@ import { usePageMeta } from "./usePageMeta";
 export default function ToolkitAccess() {
   usePageMeta({
     title: "Secure AI Wave Check Toolkit access | Ocean Tide Drop AI SURFER",
-    description: "Verify your purchase to access the Toolkit PDF and request private workspace access.",
+    description: "Verify your purchase to access the 28-page Toolkit PDF and request private workspace access.",
     robots: "noindex, nofollow",
   });
 
@@ -38,11 +39,11 @@ export default function ToolkitAccess() {
           <ToolkitPaidDownload
             file="bundle"
             fileName={TOOLKIT_BUNDLE_FILE_NAME}
-            label="Download the toolkit PDF"
+            label="Download the 28-page Toolkit PDF"
             className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-[#18eef1] to-[#8bc6ff] px-6 py-4 text-center font-black text-[#041018]"
           />
           <a
-            href="mailto:oceantidedropaisurf@gmail.com"
+            href={TOOLKIT_SUPPORT_MAILTO}
             className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-[#ffc14a] to-[#ff9b49] px-6 py-4 text-center font-black text-[#1a1203]"
           >
             Request private workspace access
@@ -74,14 +75,14 @@ export default function ToolkitAccess() {
             <a href={LEAD_LEAK_FINDER_HREF} className="inline-flex font-black text-[#ffc14a]">
               Start the Free Lead Leak Check →
             </a>
-            <a href={LEAD_LEAK_EMAIL} className="inline-flex font-bold text-[#18eef1]">
-              Email oceantidedrop@gmail.com
+            <a href={TOOLKIT_SUPPORT_MAILTO} className="inline-flex font-bold text-[#18eef1]">
+              Email {TOOLKIT_SUPPORT_EMAIL}
             </a>
           </div>
         </section>
 
         <p className="mt-10 text-sm text-[#8ea3b6]">
-          Want another look at the offer? <Link to="/toolkit" className="font-bold text-[#18eef1]">Back to the toolkit page</Link>
+          Need help? <Link to="/support#purchase-help" className="font-bold text-[#18eef1]">Recover your purchase</Link>
         </p>
       </div>
     </main>

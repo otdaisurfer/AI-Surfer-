@@ -33,6 +33,7 @@ const vite = await createServer({
 try {
   const { renderPublicPage } = await vite.ssrLoadModule("/src/prerender/renderPublicPage.tsx");
   const { homepageFaqHead } = await vite.ssrLoadModule("/src/pages/home/homepageFaq.ts");
+  const { homepageEntityHead } = await vite.ssrLoadModule("/src/pages/home/homepageSchema.ts");
   const products = JSON.parse(await readFile("src/pages/products/walkthroughs.json", "utf8"));
   await mkdir("dist/products", { recursive: true });
   const pages = [
@@ -57,7 +58,7 @@ try {
     }
     if (page.pathname === "/") {
       if (!html.includes("</head>")) throw new Error("Homepage is missing </head>");
-      html = html.replace("</head>", `    ${homepageFaqHead()}\n  </head>`);
+      html = html.replace("</head>", `    ${homepageEntityHead()}\n    ${homepageFaqHead()}\n  </head>`);
     }
     html = injectRoot(html, body);
     assertPrerender(html, page.pathname);

@@ -56,6 +56,23 @@ export async function handleRouteStatus(
 
   const url = new URL(request.url);
   const legacyPath = pathname.replace(/\/$/, "");
+  // Retired purchase URL reported by Search Console. Support handles billing,
+  // downloads and purchase recovery without granting access or starting checkout.
+  // Keep this exact and production-host scoped; do not forward old query tokens.
+  if (
+    legacyPath === "/purchases" &&
+    (url.host === "aisurfer.surf" || url.host === "www.aisurfer.surf")
+  ) {
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: "https://aisurfer.surf/support#purchase-help",
+        "Cache-Control": "private, no-store",
+        "CDN-Cache-Control": "no-store",
+        "Referrer-Policy": "no-referrer",
+      },
+    });
+  }
   if (legacyPath === "/reviews" || legacyPath === "/home") {
     url.pathname = legacyPath === "/reviews" ? "/pricing" : "/";
     return Response.redirect(url.toString(), 301);

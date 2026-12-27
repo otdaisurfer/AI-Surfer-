@@ -13,8 +13,10 @@ describe("Wave Audit guest checkout (no live Stripe or analytics calls)", () => 
   it.each((Object.keys(languages) as Language[]).flatMap(language => (["guest", "report", "score"] as const).map(entry => [language, entry] as const)))("keeps one deliberate $97 payment link in %s (%s)", (language, entry) => {
     const html = renderToStaticMarkup(<WaveAuditOffer language={language} entry={entry} />);
     const doc = new DOMParser().parseFromString(html, "text/html");
-    const link = doc.querySelector("a");
-    expect(doc.querySelectorAll("a")).toHaveLength(1);
+    const link = doc.querySelector<HTMLAnchorElement>("a[data-audit-entry]");
+    expect(doc.querySelectorAll("a")).toHaveLength(2);
+    expect(doc.querySelectorAll('a[href^="https://buy.stripe.com/"]')).toHaveLength(1);
+    expect(doc.querySelector('a[href="/support#purchase-help"]')?.textContent?.trim()).toBeTruthy();
     expect(doc.querySelector("article")?.lang).toBe(language);
     expect(link?.href).toBe(destination);
     expect(link?.target).toBe("_blank");
@@ -41,7 +43,7 @@ describe("Wave Audit guest checkout (no live Stripe or analytics calls)", () => 
       await act(async () => { vi.advanceTimersByTime(2000); });
       expect(window.location.href).toBe(locationBefore);
       expect(tag).not.toHaveBeenCalled();
-      expect(container.querySelector("a")?.href).toBe(destination);
+      expect(container.querySelector<HTMLAnchorElement>("a[data-audit-entry]")?.href).toBe(destination);
     } finally {
       await act(async () => root.unmount());
       container.remove();

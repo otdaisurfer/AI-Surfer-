@@ -1,3 +1,4 @@
+import PurchaseHelpLink from "../support/PurchaseHelpLink";
 import { useParams } from "react-router-dom";
 import { getServiceOffer } from "../members/serviceOffers";
 import NotFound from "../not-found/NotFound";
@@ -54,11 +55,11 @@ export default function ProductDetail() {
           <h1 className="mt-3 text-4xl font-black tracking-tight md:text-5xl">{product.name}</h1>
           <p className="mt-5 text-lg leading-8 text-slate-200">{service?.description ?? product.question}</p>
           <p className="mt-5 text-xl font-bold">{action.price}</p>
+          {(service || product.slug === "wave-check-toolkit" || product.slug === "wave-check-toolkit-complete") && <PurchaseHelpLink />}
           <a className="mt-3 inline-flex min-h-12 items-center rounded-full bg-cyan-300 px-6 py-3 font-bold text-slate-950" href={action.href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>{action.label}</a>
         </header>
         {holdReason ? <section className="rounded-2xl bg-slate-900 p-6 text-slate-200" aria-label="Walkthrough update">
           <p>{holdReason}</p>
-          {(product.slug === "wave-check-toolkit" || product.slug === "wave-check-toolkit-complete") && <a className="mt-3 inline-block font-semibold text-cyan-200 underline" href="/support">Existing buyer support</a>}
         </section> : <video key={media} controls playsInline preload="none" poster={media + "/poster.jpg"} width="960" height="720" className="block w-full rounded-2xl bg-slate-900" aria-label={product.name + " walkthrough"}>
           <source src={media + "/video.mp4"} type="video/mp4" />
           <track kind="captions" srcLang="en" label="English" src={media + "/captions.vtt"} />

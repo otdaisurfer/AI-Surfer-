@@ -143,6 +143,8 @@ describe("Wave Starter verified success page", () => {
 
     expect(container.textContent).toContain("Verification needed");
     expect(fetchMock).not.toHaveBeenCalled();
+    expect(container.querySelector('a[href="/support#purchase-help"]')).toBeTruthy();
+    expect(container.querySelector('a[href="/pricing"]')).toBeNull();
 
     act(() => root.unmount());
   });

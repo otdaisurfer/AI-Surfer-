@@ -15,6 +15,14 @@ describe("homepage FAQ", () => {
     }
   });
 
+  it("links the cost and timeline answers to both AEO guides", () => {
+    const cost = homepageFaqs.find((item) => item.question === "How much does an AEO audit cost?");
+    const timeline = homepageFaqs.find((item) => item.question === "How long until my business shows up in AI answers?");
+    const hrefs = [...(cost?.links ?? []), ...(timeline?.links ?? [])].map((link) => link.href);
+    expect(hrefs).toContain("/blog/what-does-an-aeo-audit-include-and-cost/");
+    expect(hrefs).toContain("/blog/charleston-small-business-chatgpt-google-ai-overviews/");
+  });
+
   it("uses the same question and answer text in FAQPage JSON-LD", () => {
     const schema = homepageFaqJsonLd();
     expect(schema["@context"]).toBe("https://schema.org");

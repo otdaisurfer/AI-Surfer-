@@ -45,6 +45,9 @@ describe("AI Wave Check Toolkit page", () => {
       expect(html).toContain(offer.cta);
     }
     expect(html).toContain('href="/wave-check"');
+    expect(html).toContain("Both editions include the same guide and workspace. You only need one.");
+    expect(html.indexOf('href="/support#purchase-help"')).toBeGreaterThan(0);
+    expect(html.indexOf('href="/support#purchase-help"')).toBeLessThan(html.indexOf('href="https://buy.stripe.com/'));
     expect(html).not.toContain("notion.site");
     expect(html).not.toContain("<iframe");
   });
@@ -70,7 +73,7 @@ describe("toolkit delivery page", () => {
     expect(html).toContain("Take the first small wave");
     expect(html).toContain("$197 Lead Leak Review");
     expect(html).toContain('href="/#lead-leak-finder"');
-    expect(html).toContain('href="mailto:oceantidedrop@gmail.com"');
+    expect(html).toContain('href="mailto:oceantidedropservice@gmail.com"');
   });
 
   it("asks search engines not to index the delivery page", async () => {

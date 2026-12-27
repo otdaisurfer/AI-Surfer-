@@ -127,6 +127,13 @@ describe("shared site branding", () => {
     expect(html).toContain(">Support<");
     expect(html).toContain("oceantidedropservice@gmail.com");
     expect(html).toContain("Refunds and billing help");
+    const recovery = new DOMParser().parseFromString(html, "text/html").querySelector("#purchase-help");
+    expect(recovery?.textContent).toContain("Do not pay again");
+    expect(Array.from(recovery!.querySelectorAll("a"), a => a.getAttribute("href"))).toEqual([
+      "/toolkit-download", "/toolkit-access", "/audit/success?payment_link=1",
+      "mailto:oceantidedropservice@gmail.com?subject=AI%20Surfer%20support",
+    ]);
+    expect(recovery?.querySelector("form, iframe, [download]")).toBeNull();
     expect(html).toContain('href="/pricing"');
     expect(html).toContain('href="/products"');
     expect(html).toContain('href="/toolkit"');
@@ -154,7 +161,11 @@ describe("shared site branding", () => {
     expect(instant).not.toContain('href="/downloads/AI-Wave-Check-Toolkit.pdf"');
     expect(instant).not.toContain("app.notion.com");
     expect(instant).toContain("Request private Notion access");
-    expect(instant).toContain('href="https://buy.stripe.com/cNi4gz1lp9to46K2xx4gg0c"');
+    expect(instant).toContain('href="/products/ai-lead-leak-finder"');
+    for (const page of [instant, delivery]) {
+      expect(page).not.toContain("buy.stripe.com");
+      expect(page).toContain("mailto:oceantidedropservice@gmail.com");
+    }
   });
 
   it.each([

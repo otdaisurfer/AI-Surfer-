@@ -50,9 +50,9 @@ describe("AI Wave Check Toolkit download page", () => {
     expect(html).toContain('rel="noopener noreferrer"');
     expect(html).toContain("Request private Notion access");
     expect(html).toContain("Your purchased workspace remains part of your order.");
-    expect(html).toContain("Match your Wave Check score to the routing table on page 2.");
-    expect(html).toContain("Pick one of the 12 plug-and-play prompts or 6 AI Fin follow-up templates.");
-    expect(html).toContain("Walk through the 60-minute 21-step automation checklist.");
+    expect(html).toContain("Find your Wave Check result in the table on page 3.");
+    expect(html).toContain("Try one of 12 prompts, 2 bonus prompts or 6 social templates.");
+    expect(html).toContain("Use the 60-minute roadmap on page 5. See page 22 for the 5-touch follow-up sequence.");
     expect(html).toContain("$197 Lead Leak Review");
     expect(html).toContain("written findings");
     expect(html).toContain("30-minute video walkthrough");

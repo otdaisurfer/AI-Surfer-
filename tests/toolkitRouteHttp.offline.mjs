@@ -200,3 +200,28 @@ test('versioned public-looking object path is denied before static asset lookup'
   assert.equal(r.status,404);
  }
 });
+
+for (const [path, id] of [['/toolkit-download', IDs[0]], ['/toolkit-access', IDs[1]]]) {
+  test(path + ' without a receipt offers help, then restores the verified order without repurchase', async () => {
+    const c = fixture();
+    const get = async () => ({ access_token: 'a', user: { id: A } });
+    const request = async (url, options) => {
+      assert.equal(url, '/api/toolkit-session');
+      assert.equal(options.body, undefined);
+      const headers = new Headers(options.headers);
+      if (options.method === 'POST') headers.set('Origin', BASE);
+      return handleToolkitSession(new Request(BASE + url, { ...options, headers }), ENV, c.deps);
+    };
+    assert.equal(await handleToolkitLanding(req(path), ENV), null);
+    assert.equal(await checkToolkit(get, false, request), 'recovery');
+    assert.equal(await checkToolkit(get, true, request), 'receiptHelp');
+    deny(await c.pdf(), 403);
+    assert.equal(c.count(), 0);
+    assert.equal(c.hits.storage, 0);
+    assert.equal(c.hits.stripe, 0);
+    assert.equal(await recoverFromVerifiedReceipt('a', id, ENV, c.store, c.providers), true);
+    assert.equal(await checkToolkit(get, false, request), 'ready');
+    assert.equal((await c.pdf()).status, 200);
+    assert.equal(c.count(), 1);
+  });
+}

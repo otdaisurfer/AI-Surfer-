@@ -68,7 +68,7 @@ function StarterReturn() {
       if (!sessionId) {
         setVerification({
           status: "error",
-          message: "This page is missing its Stripe checkout session. Use the link Stripe sent after payment or contact us for help.",
+          message: "This page is missing its Stripe checkout session. Contact us to verify your receipt. Do not pay again.",
         });
         return;
       }
@@ -228,8 +228,8 @@ function StarterReturn() {
               : verification.message}
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <Link to="/pricing" className="inline-flex justify-center rounded-full bg-gradient-to-r from-cyan-300 to-teal-300 px-7 py-4 font-black text-slate-950">
-              Back to pricing
+            <Link to="/support#purchase-help" className="inline-flex justify-center rounded-full bg-gradient-to-r from-cyan-300 to-teal-300 px-7 py-4 font-black text-slate-950">
+              Get purchase help
             </Link>
             <a href={SUPPORT_HREF} className="inline-flex justify-center rounded-full border border-white/15 px-7 py-4 font-black text-cyan-300">
               Email {SUPPORT_EMAIL}

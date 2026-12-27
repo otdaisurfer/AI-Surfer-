@@ -148,7 +148,7 @@ export default function MembersDashboard() {
           <div style={{ fontSize: 34 }}>🌺</div>
           <strong>Start with your Free AI Wave Check</strong>
           <p>Discover where AI can create the biggest business impact.</p>
-          <button onClick={() => navigate("/wave-audit")} style={styles.cta}>Start Free AI Wave Check</button>
+          <button onClick={() => navigate("/wave-check")} style={styles.cta}>Start Free AI Wave Check</button>
           </div>
         </div>
       </section>

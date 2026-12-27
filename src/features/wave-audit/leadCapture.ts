@@ -64,8 +64,8 @@ export async function saveWaveAuditLead(
         const contentType = response.headers.get("Content-Type") || "";
         if (contentType.includes("application/json")) {
           const body = await response.json() as { status?: string; submissionId?: string };
-          if (body.status === "saved") {
-            return { status: "saved", submissionId: body.submissionId || payload.submissionId };
+          if (body.status === "saved" && body.submissionId === payload.submissionId) {
+            return { status: "saved", submissionId: payload.submissionId };
           }
         }
       }

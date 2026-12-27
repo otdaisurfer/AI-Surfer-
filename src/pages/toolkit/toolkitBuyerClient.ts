@@ -5,7 +5,8 @@ export type BuyerResult = 'ready' | 'signin' | 'recovery' | 'unavailable' | 'cha
 export const TOOLKIT_FILENAME = 'AI-Wave-Check-Toolkit-and-Visibility-Report.pdf';
 const MAX_BYTES = 5 * 1024 * 1024;
 export function toolkitLoginPath(path: string) {
-  return '/login?returnTo=' + encodeURIComponent(path === '/toolkit-access' ? '/toolkit-access' : '/toolkit-download');
+  const complete = path === '/toolkit-access' || path === '/toolkit-access/';
+  return '/login?returnTo=' + encodeURIComponent(complete ? '/toolkit-access' : '/toolkit-download');
 }
 function headers(session: BuyerSession, accept: string) {
   return { Authorization: `Bearer ${session.access_token}`, Accept: accept };
@@ -14,7 +15,7 @@ async function sameSession(getSession: GetSession, original: BuyerSession) {
   const now = await getSession();
   return !!now && now.user.id === original.user.id && now.access_token === original.access_token;
 }
-export async function checkToolkit(getSession: GetSession, claim = false, request: typeof fetch = fetch): Promise<BuyerResult> {
+export async function checkToolkit(getSession: GetSession, claim = false, request: typeof fetch = fetch): Promise<BuyerResult | 'receiptHelp'> {
   try {
     const session = await getSession();
     if (!session) return 'signin';
@@ -23,7 +24,10 @@ export async function checkToolkit(getSession: GetSession, claim = false, reques
     if (!await sameSession(getSession, session)) return 'changed';
     if (response.ok && body?.verified === true) return 'ready';
     if (response.status === 401) return 'signin';
-    if ([403,409].includes(response.status) && body?.code === 'receipt_recovery_required') return 'recovery';
+    if ([403,409].includes(response.status) && body?.code === 'receipt_recovery_required') {
+      // A failed claim needs verified help. Repeating the same request cannot supply a missing receipt.
+      return claim ? 'receiptHelp' : 'recovery';
+    }
     return 'unavailable';
   } catch { return 'unavailable'; }
 }

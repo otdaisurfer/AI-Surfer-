@@ -1,24 +1,25 @@
 import { BookOpen, Mail, Waves } from "lucide-react";
+import { TOOLKIT_SUPPORT_MAILTO, TOOLKIT_SUPPORT_EMAIL } from "./constants";
 import ToolkitPaidDownload from "./ToolkitPaidDownload";
 import { usePageMeta } from "./usePageMeta";
 
 export const TOOLKIT_DOWNLOAD_PDF_NAME = "AI-Wave-Check-Toolkit.pdf";
 // Workspace access must be verified independently; never publish a paid page URL.
-export const TOOLKIT_DOWNLOAD_LEAD_LEAK_HREF = "https://buy.stripe.com/cNi4gz1lp9to46K2xx4gg0c";
-export const TOOLKIT_DOWNLOAD_HELP_EMAIL = "mailto:oceantidedropaisurf@gmail.com";
+export const TOOLKIT_DOWNLOAD_LEAD_LEAK_HREF = "/products/ai-lead-leak-finder";
+export const TOOLKIT_DOWNLOAD_HELP_EMAIL = TOOLKIT_SUPPORT_MAILTO;
 
 const QUICK_START = [
   {
     title: "Match your score",
-    text: "Match your Wave Check score to the routing table on page 2.",
+    text: "Find your Wave Check result in the table on page 3.",
   },
   {
     title: "Pick one ready-made piece",
-    text: "Pick one of the 12 plug-and-play prompts or 6 AI Fin follow-up templates.",
+    text: "Try one of 12 prompts, 2 bonus prompts or 6 social templates.",
   },
   {
-    title: "Walk the checklist",
-    text: "Walk through the 60-minute 21-step automation checklist.",
+    title: "Plan your first hour",
+    text: "Use the 60-minute roadmap on page 5. See page 22 for the 5-touch follow-up sequence.",
   },
 ] as const;
 
@@ -56,7 +57,7 @@ export default function ToolkitDownload() {
               Download the 28-Page Toolkit PDF
             </h2>
             <p className="mt-3 flex-grow text-sm leading-7 text-slate-200">
-              Save the 28-page guide first. Page 2 is the routing table that lines your Wave Check score up with the next thing to do.
+              Save the 28-page guide. Start with the table in Section 1 to match your result to a first step.
             </p>
             <ToolkitPaidDownload
               file="toolkit"
@@ -131,7 +132,7 @@ export default function ToolkitDownload() {
           <p className="mt-3 leading-7 text-slate-300">
             Email{" "}
             <a href={TOOLKIT_DOWNLOAD_HELP_EMAIL} className="font-bold text-cyan-300 hover:text-white">
-              oceantidedropaisurf@gmail.com
+              {TOOLKIT_SUPPORT_EMAIL}
             </a>{" "}
             and I&apos;ll point you to the right page in the toolkit.
           </p>

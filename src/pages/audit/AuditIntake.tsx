@@ -1,3 +1,4 @@
+import PurchaseHelpLink from "../support/PurchaseHelpLink";
 import { FormEvent, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
@@ -89,7 +90,7 @@ export default function AuditIntake() {
   useEffect(() => {
     if (!session?.access_token) return;
     if (!stripeSessionId) {
-      setError("Your Stripe checkout receipt is missing. Return from the payment confirmation link to continue.");
+      setError("We could not find a checkout reference. Use purchase recovery for help. Do not pay again.");
       setStatus("error");
       return;
     }
@@ -153,6 +154,7 @@ export default function AuditIntake() {
 
         {status === "verifying" && <div role="status" className="mt-8 rounded-2xl border border-cyan-300/20 bg-cyan-300/5 p-5 text-center text-cyan-100">Verifying your paid audit…</div>}
         {status === "error" && <div role="alert" className="mt-8 rounded-2xl border border-rose-300/25 bg-rose-300/10 p-5 text-rose-100">{error}</div>}
+        {status === "error" && <PurchaseHelpLink />}
 
         {status === "saved" && (
           <div role="status" className="mt-8 rounded-3xl border border-emerald-300/25 bg-emerald-300/10 p-7 text-center">
