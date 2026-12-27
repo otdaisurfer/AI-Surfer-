@@ -1,3 +1,4 @@
+import WhatsAppContactLink from "../../components/WhatsAppContactLink";
 import { FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
 import ExplainerVideo from "../../components/ExplainerVideo";
@@ -92,6 +93,7 @@ export default function Contact() {
           <p className="flex items-center gap-2"><MapPin className="h-4 w-4 text-cyan-200" /> Charleston, South Carolina</p>
           <a className="flex items-center gap-2 break-all hover:text-white" href="mailto:oceantidedropservice@gmail.com"><Mail className="h-4 w-4 text-cyan-200" /> oceantidedropservice@gmail.com</a>
           <a className="flex items-center gap-2 hover:text-white" href="tel:8438704590"><Phone className="h-4 w-4 text-cyan-200" /> Call/Text (843) 870-4590</a>
+          <WhatsAppContactLink />
           <Link className="font-bold text-cyan-200" to="/pricing">See pricing</Link>
         </div>
 

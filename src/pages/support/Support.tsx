@@ -1,3 +1,4 @@
+import WhatsAppContactLink from "../../components/WhatsAppContactLink";
 import { Link } from "react-router-dom";
 
 const SUPPORT_EMAIL = "oceantidedropservice@gmail.com";
@@ -46,6 +47,7 @@ export default function Support() {
                 {SUPPORT_PHONE_DISPLAY}
               </a>
             </li>
+            <li><WhatsAppContactLink /></li>
             <li>Charleston, South Carolina</li>
           </ul>
         </section>

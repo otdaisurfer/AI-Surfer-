@@ -1,3 +1,4 @@
+import WhatsAppContactLink from "../../components/WhatsAppContactLink";
 import { campaignLinks, LanguagePicker, useLanguage } from "../../features/languages/Language";
 import { translate } from "../../features/languages/copy";
 import WaveHandlerVisual from "../../components/WaveHandlerVisual";
@@ -566,6 +567,7 @@ export default function SitesLanding() {
           <a href="/support">{t("Support")}</a>
           <a href="/members" data-funnel-cta="members">{t("Members")}</a>
           <a href="tel:8438704590">{t("Call/Text (843) 870-4590")}</a>
+          <WhatsAppContactLink />
         </div>
         <p>© 2026 Ocean Tide Drop AI SURFER. Built for the next wave.</p>
       </footer>
