@@ -480,11 +480,11 @@ const copy: Record<string, Record<Exclude<Language,"en">,string>> = {
     "pt-BR": "Charleston, SC · Ligue ou envie mensagem: (843) 870-4590",
     "de": "Charleston, SC · Anrufen oder schreiben: (843) 870-4590"
   },
-  "Shannon, based in Charleston, SC, is building AI SURFER to give small businesses a practical first step with AI.": {
-    "es": "Shannon, en Charleston, SC, está creando AI SURFER para dar a los pequeños negocios un primer paso práctico con la IA.",
-    "fr": "Shannon, à Charleston (Caroline du Sud), construit AI SURFER pour offrir aux petites entreprises un premier pas concret avec l’IA.",
-    "pt-BR": "Shannon, em Charleston, SC, está construindo o AI SURFER para dar aos pequenos negócios um primeiro passo prático com IA.",
-    "de": "Shannon aus Charleston, SC, baut AI SURFER, damit kleine Unternehmen einen praktischen ersten Schritt mit KI machen können."
+  "Shannon founded AI SURFER in Charleston, SC to help small businesses across the United States get started with AI.": {
+    "es": "Shannon fundó AI SURFER en Charleston, Carolina del Sur, para ayudar a las pequeñas empresas de todo Estados Unidos a dar sus primeros pasos con la IA.",
+    "fr": "Shannon a fondé AI SURFER à Charleston, en Caroline du Sud, pour aider les petites entreprises de tous les États-Unis à faire leurs premiers pas avec l’IA.",
+    "pt-BR": "Shannon fundou a AI SURFER em Charleston, na Carolina do Sul, para ajudar pequenas empresas de todos os Estados Unidos a dar os primeiros passos com IA.",
+    "de": "Shannon gründete AI SURFER in Charleston, South Carolina, um kleinen Unternehmen in den gesamten USA den Einstieg in die KI zu erleichtern."
   },
   "Want to save your free Wave Check?": {
     "es": "¿Quieres guardar tu Wave Check gratis?",

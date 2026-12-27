@@ -195,7 +195,7 @@ export default function SitesLanding() {
           </div>
           <p className="wave-check-hero-footnote">{t("No credit card. Results on screen right away.")}</p>
           <p className="trust-line">{t("Charleston, SC · Call or text (843) 870-4590")}</p>
-          <p className="founder-note">{t("Shannon, based in Charleston, SC, is building AI SURFER to give small businesses a practical first step with AI.")}</p>
+          <p className="founder-note" lang={language}>{t("Shannon founded AI SURFER in Charleston, SC to help small businesses across the United States get started with AI.")}</p>
         </div>
       </section>
 

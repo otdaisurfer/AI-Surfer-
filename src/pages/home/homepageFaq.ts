@@ -13,7 +13,7 @@ export const homepageFaqs: HomepageFaq[] = [
   {
     question: "What is AEO (Answer Engine Optimization)?",
     answer:
-      "Answer Engine Optimization, or AEO, is the work of making a business easier for AI answer engines to find, understand, and cite. Ocean Tide Drop AI SURFER helps Charleston small businesses show up in tools such as ChatGPT, Gemini, Perplexity, and Google AI Overviews with clear pages, consistent details, and direct answers.",
+      "Answer Engine Optimization, or AEO, is the work of making a business easier for AI answer engines to find, understand, and cite. Ocean Tide Drop AI SURFER helps small businesses across the United States improve their visibility in ChatGPT, Gemini, Perplexity, and Google AI Overviews with clear pages, consistent details, and direct answers.",
   },
   {
     question: "How much does an AEO audit cost?",
@@ -33,7 +33,7 @@ export const homepageFaqs: HomepageFaq[] = [
   {
     question: "Do you work with businesses outside Charleston?",
     answer:
-      "Yes. Ocean Tide Drop AI SURFER is based in Charleston, South Carolina, and helps small businesses in Charleston and beyond. You can use the free AI Wave Check or the $97 AI Surfer Wave Audit to find a practical first step with AI, improve visibility in AI search and answer engines, and recover missed leads.",
+      "Yes. Ocean Tide Drop AI SURFER serves small businesses across the United States from Charleston, South Carolina. Try the Free AI Wave Check to identify a first step, or choose the $97 AI Surfer Wave Audit for a closer look at how customers find you in AI answers.",
   },
   {
     question: "What is the free AI Wave Check?",
