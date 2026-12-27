@@ -8,7 +8,6 @@ import { sendFunnelCtaClick } from '../src/lib/ga4.ts';
 
 const code = fs.readFileSync(new URL('../public/lead-tracking.js', import.meta.url), 'utf8');
 const whatsapp = 'https://wa.me/18438704590';
-const scripts = new Map();
 function harness({path='/contact', origin='https://aisurfer.surf', root=true, ready=true, consent='granted', privacy={}, anchors=[], existingWrap=false, domReady='complete', noGtag=false}={}) {
   const listeners = new Map();
   const calls=[];
