@@ -12,7 +12,7 @@ export const PRODUCT_CATALOG = Object.freeze([
   },
   {
     id: 'aeo-wave-audit',
-    name: 'AEO Wave Audit',
+    name: 'AI Surfer Wave Audit',
     setupPriceCents: 9_700,
     monthlyPriceCents: null,
     effectiveDate: '2026-09-13',
@@ -51,7 +51,7 @@ export const PRODUCT_CATALOG = Object.freeze([
 const RECOMMENDATIONS: Record<ProblemCategory, { productId: ProductId; rationale: string }> = {
   visibility: {
     productId: 'aeo-wave-audit',
-    rationale: 'The AEO Wave Audit is the best diagnostic next step when the primary constraint is being understood, trusted, cited, and recommended by AI search systems.',
+    rationale: 'The AI Surfer Wave Audit is the best diagnostic next step when the primary constraint is being understood, trusted, cited, and recommended by AI search systems.',
   },
   opportunity: {
     productId: 'wave-starter',

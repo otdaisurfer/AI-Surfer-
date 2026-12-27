@@ -44,7 +44,7 @@ describe("shared site branding", () => {
       return stagePosition;
     }, funnelStart);
     expect(html.match(/class="product-card-cta"/g)).toHaveLength(2);
-    expect(html).toContain("Lead Leak Finder");
+    expect(html).toContain("Free Lead Leak Check");
     expect(html).toContain('href="#lead-leak-finder"');
   });
 
@@ -127,6 +127,13 @@ describe("shared site branding", () => {
     expect(html).toContain(">Support<");
     expect(html).toContain("oceantidedropservice@gmail.com");
     expect(html).toContain("Refunds and billing help");
+    const recovery = new DOMParser().parseFromString(html, "text/html").querySelector("#purchase-help");
+    expect(recovery?.textContent).toContain("Do not pay again");
+    expect(Array.from(recovery!.querySelectorAll("a"), a => a.getAttribute("href"))).toEqual([
+      "/toolkit-download", "/toolkit-access", "/audit/success?payment_link=1",
+      "mailto:oceantidedropservice@gmail.com?subject=AI%20Surfer%20support",
+    ]);
+    expect(recovery?.querySelector("form, iframe, [download]")).toBeNull();
     expect(html).toContain('href="/pricing"');
     expect(html).toContain('href="/products"');
     expect(html).toContain('href="/toolkit"');
@@ -141,16 +148,24 @@ describe("shared site branding", () => {
     expect(offer).toContain("https://buy.stripe.com/4gMbJ11lp9to1YC5JJ4gg0y");
 
     const delivery = renderToStaticMarkup(<MemoryRouter initialEntries={["/toolkit-access"]}><AuthProvider><RouterApp /></AuthProvider></MemoryRouter>);
-    expect(delivery).toContain("Your AI Wave Check Toolkit is ready!");
-    expect(delivery).toContain("/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf");
+    expect(delivery).toContain("Access your AI Wave Check Toolkit");
+    expect(delivery).toContain("You do not need to pay again.");
+    expect(delivery).not.toContain("/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf");
+    expect(delivery).not.toContain("fossil-carob-411.notion.site");
 
     const instant = renderToStaticMarkup(<MemoryRouter initialEntries={["/toolkit-download"]}><AuthProvider><RouterApp /></AuthProvider></MemoryRouter>);
-    expect(instant).toContain("your AI Wave Check Toolkit");
-    expect(instant).toContain('href="/api/toolkit-pdf?token=');
-    expect(instant).toContain('download="AI-Wave-Check-Toolkit.pdf"');
+    expect(instant).toContain("Access your AI Wave Check Toolkit");
+    expect(instant).toContain("Checking your secure buyer access");
+    expect(instant).not.toContain('href="/api/toolkit-pdf?token=');
+    expect(instant).not.toMatch(/<a[^>]*download=/);
     expect(instant).not.toContain('href="/downloads/AI-Wave-Check-Toolkit.pdf"');
-    expect(instant).toContain('href="https://app.notion.com/p/4353390315fe81ac87e0e77e88964c35"');
-    expect(instant).toContain('href="https://buy.stripe.com/cNi4gz1lp9to46K2xx4gg0c"');
+    expect(instant).not.toContain("app.notion.com");
+    expect(instant).toContain("Request private Notion access");
+    expect(instant).toContain('href="/products/ai-lead-leak-finder"');
+    for (const page of [instant, delivery]) {
+      expect(page).not.toContain("buy.stripe.com");
+      expect(page).toContain("mailto:oceantidedropservice@gmail.com");
+    }
   });
 
   it.each([
@@ -162,6 +177,7 @@ describe("shared site branding", () => {
     expect(html).toContain('href="mailto:oceantidedropservice@gmail.com?subject=');
     expect(html).toContain("verify your payment in Stripe");
     expect(html).not.toContain("Your AEO Wave Audit Is Paid");
+    expect(html).not.toContain("Your AI Surfer Wave Audit Is Paid");
     expect(html).not.toContain("synthetic-session");
     expect(html).not.toContain('href="/audit/intake');
   });
@@ -172,6 +188,7 @@ describe("shared site branding", () => {
     expect(html).toContain('href="/audit/intake?session_id=synthetic%2Bsession%2F"');
     expect(html).toContain("Sign in to verify your Stripe payment");
     expect(html).not.toContain("Your AEO Wave Audit Is Paid");
+    expect(html).not.toContain("Your AI Surfer Wave Audit Is Paid");
   });
 
   it("renders a 404 page for unknown routes", () => {

@@ -9,7 +9,7 @@ const sectionClass = "rounded-3xl border border-white/10 bg-white/[0.04] p-6";
 
 const NEXT_STEPS = [
   { href: "/wave-check", label: "Free AI Wave Check", text: "Five questions to find the clearest first opportunity." },
-  { href: "/pricing", label: "Pricing", text: "AEO Wave Audit, Wave Starter, and the larger implementation waves." },
+  { href: "/pricing", label: "Pricing", text: "AI Surfer Wave Audit, Wave Starter, and the larger implementation waves." },
   { href: "/products", label: "Products", text: "The full AI SURFER product lineup and what each one is for." },
   { href: "/services", label: "Services", text: "One-time services and optional monthly support." },
   { href: "/toolkit", label: "AI Wave Check Toolkit", text: "The $67 toolkit and the $97 Complete Edition." },
@@ -28,15 +28,31 @@ export default function Support() {
           </p>
         </header>
 
+        <section id="purchase-help" className={sectionClass} aria-labelledby="purchase-title">
+          <h2 id="purchase-title" className="text-2xl font-black">Recover a purchase</h2>
+          <p className="mt-3 leading-7">Already paid or unsure whether your payment went through? Do not pay again.</p>
+          <p className="mt-3 leading-7 text-slate-300">
+            For the Toolkit, sign in with your checkout email. We verify your purchase before giving access.
+            No membership is required. Choose by product name if you paid $97.
+          </p>
+          <ul className="mt-3 divide-y divide-white/10 font-bold text-cyan-200">
+            <li><a className="block py-3 underline" href="/toolkit-download">Toolkit Essential ($67) — verify access</a></li>
+            <li><a className="block py-3 underline" href="/toolkit-access">Toolkit Complete ($97) — verify access</a></li>
+            <li><a className="block py-3 underline" href="/audit/success?payment_link=1">Wave Audit ($97) — see how to send your details</a></li>
+            <li><a className="block py-3 underline" href={SUPPORT_MAILTO}>Wave Starter, other orders or missing receipts — contact support</a></li>
+          </ul>
+          <p className="mt-3 leading-7 text-slate-300">If access is missing, write from your checkout email with the product, purchase date and receipt number if available. We’ll verify payment first. Never send card details, passwords, recovery codes or private links.</p>
+        </section>
+
         <section className={sectionClass} aria-labelledby="support-contact-title">
           <h2 id="support-contact-title" className="text-2xl font-black">Contact</h2>
           <p className="mt-3 leading-7 text-slate-300">
-            Email is the fastest way to reach us about billing, checkout, and delivery. Include the email you used at Stripe and, if you have it, your Stripe receipt.
+            Email is the fastest way to reach us about billing, checkout, and delivery. Use the email address you used at checkout.
           </p>
           <ul className="mt-4 space-y-2 leading-7 text-slate-200">
             <li>
               Email{" "}
-              <a href={SUPPORT_MAILTO} className="font-bold text-cyan-300">
+              <a href={SUPPORT_MAILTO} className="break-all font-bold text-cyan-300">
                 {SUPPORT_EMAIL}
               </a>
             </li>
@@ -56,7 +72,7 @@ export default function Support() {
             Payments are processed by Stripe. Because a service may include reserved time, analysis, setup, or custom work, refund eligibility depends on the specific offer, the work already performed, and any written terms for that purchase.
           </p>
           <p className="mt-3 leading-7 text-slate-300">
-            If you need to cancel, think a charge was made in error, or can’t find what you bought, email {SUPPORT_EMAIL} promptly and attach your Stripe receipt. We’ll look up the payment and reply with the next step.
+            If you need to cancel, think a charge was made in error, or can’t find what you bought, email <span className="break-all">{SUPPORT_EMAIL}</span> with the product name and receipt number if available. We’ll look up the payment and reply with the next step.
           </p>
           <p className="mt-4">
             <Link to="/terms" className="font-bold text-cyan-300">Read the refund and cancellation terms</Link>
@@ -67,8 +83,8 @@ export default function Support() {
           <h2 id="support-checkout-title" className="text-2xl font-black">After checkout</h2>
           <ul className="mt-3 list-disc space-y-2 pl-6 leading-7 text-slate-300">
             <li>Keep the receipt Stripe sends. That receipt is the record of your payment.</li>
-            <li>The AI Wave Check Toolkit download is on the thank-you page Stripe returns you to after a toolkit purchase.</li>
-            <li>Wave Starter buyers land on the Wave Starter thank-you page and can send kickoff details from there.</li>
+            <li>Use the Toolkit links above to verify access. Private workspace access requires separate verification.</li>
+            <li>Wave Starter buyers can provide kickoff details after verification. If you lost your return page, contact support above.</li>
             <li>If a page asks you to pay again and you already have a receipt, don’t submit a second payment. Email us first.</li>
           </ul>
         </section>

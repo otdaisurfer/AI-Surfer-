@@ -12,7 +12,7 @@ import ExplainerVideo from "../../components/ExplainerVideo";
 import { sendGaEvent, sendWaveCheckComplete } from "../../lib/ga4";
 import type { WaveAuditAnswers } from "../../features/wave-audit/types";
 import FullWaveReport from "./FullWaveReport";
-import ToolkitUpsell from "../toolkit/ToolkitUpsell";
+import PurchaseHelpLink from "../support/PurchaseHelpLink";
 
 type Question = {
   key: keyof WaveAuditAnswers;
@@ -107,56 +107,42 @@ export default function WaveAudit() {
     setStep((current) => current - 1);
   };
 
-  const persistLead = async (receipt: string) => {
-    if (!result || !email.trim()) return false;
+  const saveInFlight = useRef(false);
+  const lastAttempt = useRef<{ email: string; receipt: string } | null>(null);
+  const submitLead = async (event?: FormEvent<HTMLFormElement>) => {
+    event?.preventDefault();
+    const normalized = email.trim().toLowerCase();
+    if (!result || !normalized || saveInFlight.current || submitted) return;
+    saveInFlight.current = true;
+    setSubmitting(true);
     setSaveStatus("saving");
     setSaveError("");
+    let confirmed = "";
     try {
-      const saved = await saveWaveAuditLead({ email, answers, result, source: "wave-audit", submissionId: receipt });
-      setSaveStatus(saved.status);
-      if (saved.status !== "saved") {
-        setSaveError("We couldn't confirm your report was saved. Please try again so we don't lose your Wave Check.");
-        return false;
-      }
-      return true;
-    } catch (error) {
-      console.error("Wave Audit save failed:", error);
+      const receipt = lastAttempt.current?.email === normalized
+        ? lastAttempt.current.receipt
+        : globalThis.crypto.randomUUID();
+      lastAttempt.current = { email: normalized, receipt };
+      const saved = await saveWaveAuditLead({ email: normalized, answers, result, source: "wave-audit", submissionId: receipt });
+      if (saved.status === "saved" && saved.submissionId === receipt) confirmed = receipt;
+    } catch {
+      // The server may have saved the record before the connection failed.
+    } finally {
+      saveInFlight.current = false;
+      setSubmitting(false);
+    }
+    if (!confirmed) {
       setSaveStatus("uncertain");
-      setSaveError("We couldn't save your report yet. Please try again.");
-      return false;
+      setSaveError("We couldn't confirm the save. Your score and first step are still here. Try again.");
+      return;
     }
+    setSubmissionId(confirmed);
+    setSaveStatus("saved");
+    setSubmitted(true);
+    reportSavedReceipt(confirmed);
   };
 
-  const submitLead = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!result || !email.trim() || submitting) return;
-    setSubmitting(true);
-    const receipt = submissionId || globalThis.crypto.randomUUID();
-    setSubmissionId(receipt);
-
-    const saved = await saveWaveAuditLead({ email, answers, result, source: "wave-audit", submissionId: receipt });
-    setSaveStatus(saved.status);
-
-    if (saved.status === "saved") {
-      setSaveError("");
-      setSubmitted(true);
-      reportSavedReceipt(receipt);
-    } else {
-      setSaveError("We couldn't confirm your report was saved. Please try again so we don't lose your Wave Check.");
-    }
-    setSubmitting(false);
-  };
-
-  const retryLeadSave = async () => {
-    if (!submissionId) return;
-    setSubmitting(true);
-    const saved = await persistLead(submissionId);
-    if (saved) {
-      setSubmitted(true);
-      reportSavedReceipt(submissionId);
-    }
-    setSubmitting(false);
-  };
+  const retryLeadSave = () => submitLead();
 
   return (
     <main className="relative min-h-screen overflow-x-hidden bg-slate-950 text-white">
@@ -183,7 +169,7 @@ export default function WaveAudit() {
             Answer engine optimization (AEO) is how a business shows up when someone asks an AI assistant for a recommendation. This Free AI Wave Check is the free starting point: five questions about your business, not a crawl of your website. You answer what you do, how big the team is, where the time goes, where opportunities slip away, and what you want AI to improve first.
           </p>
           <p className="mt-4 leading-7">
-            From those answers you get an AI Opportunity Score and a recommended AI Surfer agent as a practical first step. It is for small and local businesses, including businesses in Charleston, South Carolina, that want to find leads, follow up, create content, handle customer care, or take repetitive work off the team. The deeper AEO Wave Audit is a separate $97 visibility review.
+            From those answers you get an AI Opportunity Score and a recommended AI Surfer agent as a practical first step. It is for small and local businesses, including businesses in Charleston, South Carolina, that want to find leads, follow up, create content, handle customer care, or take repetitive work off the team. The deeper AI Surfer Wave Audit is a separate $97 visibility review.
           </p>
           <h3 className="mt-6 text-lg font-black text-white">Read the guides behind the check</h3>
           <ul className="mt-3 list-disc space-y-2 pl-5">
@@ -212,7 +198,7 @@ export default function WaveAudit() {
             {step > 0 && <button type="button" onClick={goBack} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-400 hover:text-white"><ArrowLeft size={16} /> {t("Back")}</button>}
           </section>
         ) : submitted ? (
-          <FullWaveReport email={email.trim().toLowerCase()} submissionId={submissionId} saveStatus={saveStatus} onRetrySave={() => void retryLeadSave()} answers={answers} result={result} />
+          <FullWaveReport language={language} email={email.trim().toLowerCase()} submissionId={submissionId} saveStatus={saveStatus} onRetrySave={() => void retryLeadSave()} answers={answers} result={result} />
         ) : (
           <section className="mx-auto max-w-4xl">
             <div className="grid gap-6 md:grid-cols-[.8fr_1.2fr]">
@@ -223,7 +209,7 @@ export default function WaveAudit() {
                 <div className="mt-6 rounded-2xl border border-amber-200/20 bg-amber-100/5 p-4"><div className="text-xs uppercase tracking-wider text-amber-200">Opportunity level</div><div className="mt-1 text-lg font-bold">{result.confidenceLabel}</div></div>
               </div>
               <div className="rounded-[2rem] border border-cyan-300/20 bg-slate-900/75 p-7 shadow-2xl backdrop-blur-xl md:p-9">
-                <div className="text-xs font-bold uppercase tracking-[0.18em] text-cyan-300">Your teaser Wave Map</div>
+                <div className="text-xs font-bold uppercase tracking-[0.18em] text-cyan-300">Your first step</div>
                 <h2 className="mt-3 text-3xl font-black">Your Biggest Wave: {result.topCategory}</h2>
                 <div className="mt-6 space-y-3">{result.opportunities.map((item) => <div key={item} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm leading-6 text-slate-200">{item}</div>)}</div>
                 <div className="mt-6 rounded-2xl border border-cyan-300/20 bg-cyan-300/5 p-5"><div className="text-xs uppercase tracking-wider text-cyan-200">Recommended AI Surfer Agent</div><div className="mt-1 text-2xl font-black">{result.recommendedAgent}</div>
@@ -231,21 +217,18 @@ export default function WaveAudit() {
                 </div>
               </div>
             </div>
-            <p className="mt-6 text-center text-sm text-slate-400">
-              Not sure which wave fits? <a href="/pricing" className="font-bold text-cyan-300 hover:text-white">Compare the packages on the pricing page →</a>
-            </p>
             <div className="mt-6 rounded-[2rem] border border-white/10 bg-slate-900/80 p-7 shadow-2xl backdrop-blur-xl md:p-9">
-              <h2 className="text-3xl font-black">{t("Where should we send your full AI Wave Report?")}</h2>
+              <h2 className="text-3xl font-black">{t("Want to save your free Wave Check?")}</h2>
               {language !== "en" && <p lang={language}>{t("Your full report is in English.")}</p>}
               <form onSubmit={submitLead} className="mt-6 flex flex-col gap-3 sm:flex-row">
                 <label className="sr-only" htmlFor="wave-audit-email">{t("Email address")}</label>
-                <input id="wave-audit-email" name="email" type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@yourbusiness.com" className="min-w-0 flex-1 rounded-full border border-white/15 bg-slate-950/70 px-5 py-4 text-white outline-none transition focus:border-cyan-300" />
-                <button disabled={submitting} type="submit" className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-300 to-teal-300 px-6 py-4 font-black text-slate-950 disabled:cursor-not-allowed disabled:opacity-70">{submitting ? <Loader2 size={18} className="animate-spin" /> : <ArrowRight size={18} />}{t(submitting ? "Saving..." : "Email Me My Full Report")}</button>
+                <input id="wave-audit-email" name="email" type="email" required disabled={submitting} autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@yourbusiness.com" className="min-w-0 flex-1 rounded-full border border-white/15 bg-slate-950/70 px-5 py-4 text-white outline-none transition focus:border-cyan-300" />
+                <button disabled={submitting} type="submit" className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-300 to-teal-300 px-6 py-4 font-black text-slate-950 disabled:cursor-not-allowed disabled:opacity-70">{submitting ? <Loader2 size={18} className="animate-spin" /> : <ArrowRight size={18} />}{t(submitting ? "Saving..." : "Save and view my report")}</button>
               </form>
-              {saveError && <p role="alert" className="mt-4 rounded-2xl border border-amber-300/25 bg-amber-300/10 px-4 py-3 text-sm font-semibold text-amber-100">{saveError}</p>}
-              <p className="mt-4 text-sm text-slate-200">{t("We'll email your 30-day Wave Plan. No spam, unsubscribe anytime.")}</p>
+              {saveError && <p role="alert" className="mt-4 rounded-2xl border border-amber-300/25 bg-amber-300/10 px-4 py-3 text-sm font-semibold text-amber-100">{t(saveError)}</p>}
+              <p className="mt-4 text-sm text-slate-200">{t("Enter your email to save your answers and open your free 30-day plan here.")}</p>
             </div>
-            <ToolkitUpsell />
+            <PurchaseHelpLink language={language} />
           </section>
         )}
       </div>

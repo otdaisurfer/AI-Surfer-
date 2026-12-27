@@ -43,6 +43,56 @@ const publishedContent = [
 
 describe("handleRouteStatus", () => {
   it.each([
+    "https://www.aisurfer.surf/purchases",
+    "https://aisurfer.surf/purchases",
+    "https://www.aisurfer.surf/purchases/",
+    "https://aisurfer.surf/purchases/?session_id=synthetic-test&next=https://example.invalid",
+    "http://www.aisurfer.surf/purchases",
+  ])("redirects only the retired purchase URL %s to canonical support", async (url) => {
+    for (const method of ["GET", "HEAD"]) {
+      const next = vi.fn(async () => homeShell());
+      const response = await handleRouteStatus(new Request(url, { method }), next);
+      expect(response.status).toBe(302);
+      expect(response.headers.get("Location")).toBe("https://aisurfer.surf/support#purchase-help");
+      expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+      expect(response.headers.get("CDN-Cache-Control")).toBe("no-store");
+      expect(response.headers.get("Referrer-Policy")).toBe("no-referrer");
+      expect(await response.text()).toBe("");
+      expect(next).not.toHaveBeenCalled();
+    }
+  });
+
+  it.each([
+    "https://aisurfer.surf/purchases/history",
+    "https://aisurfer.surf/purchases-extra",
+    "https://aisurfer.surf/purchase",
+    "https://aisurfer.surf/bronze",
+    "https://preview.aisurferotd.pages.dev/purchases",
+    "https://aisurfer.surf.example.invalid/purchases",
+  ])("preserves real missing-route behavior for %s", async (url) => {
+    const response = await handleRouteStatus(new Request(url), async () => homeShell());
+    expect(response.status).toBe(404);
+    expect(response.headers.has("Location")).toBe(false);
+  });
+
+  it("does not redirect non-read purchase requests", async () => {
+    const next = vi.fn(async () => new Response("unchanged", { status: 405 }));
+    const response = await handleRouteStatus(
+      new Request("https://www.aisurfer.surf/purchases", { method: "POST" }),
+      next,
+    );
+    expect(response.status).toBe(405);
+    expect(next).toHaveBeenCalledOnce();
+    expect(response.headers.has("Location")).toBe(false);
+  });
+
+  it("does not create a redirect loop at canonical support", async () => {
+    const response = await handleRouteStatus(request("/support"), async () => documentFor("/support"));
+    expect(response.status).toBe(200);
+    expect(response.headers.has("Location")).toBe(false);
+  });
+
+  it.each([
     "/",
     "/pricing",
     "/services",
@@ -186,16 +236,9 @@ describe("handleRouteStatus", () => {
   it("preserves static assets and existing error responses", async () => {
     const assetResponse = await handleRouteStatus(request("/assets/app.js"), async () => new Response("js", { status: 200 }));
     const textResponse = await handleRouteStatus(request("/llms.txt"), async () => new Response("guide", { status: 200, headers: { "Content-Type": "text/plain" } }));
-    const downloadResponse = await handleRouteStatus(
-      request("/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf"),
-      async () => new Response("pdf", { status: 200, headers: { "Content-Type": "application/pdf" } }),
-    );
     const missingResponse = await handleRouteStatus(request("/missing.png"), async () => new Response("missing", { status: 404 }));
     expect(assetResponse.status).toBe(200);
     expect(await textResponse.text()).toBe("guide");
-    expect(downloadResponse.status).toBe(200);
-    expect(downloadResponse.headers.get("Content-Type")).toBe("application/pdf");
-    expect(await downloadResponse.text()).toBe("pdf");
     expect(missingResponse.status).toBe(404);
     expect(await missingResponse.text()).not.toContain('rel="canonical"');
   });
@@ -230,6 +273,8 @@ describe("handleRouteStatus", () => {
   it.each([
     "/downloads/AI-Wave-Check-Toolkit.pdf",
     "/private-downloads/AI-Wave-Check-Toolkit.pdf",
+    "/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf",
+    "/private-downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf",
   ])("does not serve the paid toolkit PDF at %s", async (path) => {
     const next = vi.fn(async () => new Response("pdf", {
       status: 200,
@@ -244,6 +289,7 @@ describe("handleRouteStatus", () => {
   it.each([
     "/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf",
     "/downloads/AI-Wave-Check-Toolkit.pdf",
+    "/private-downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf",
   ])("does not replace a missing toolkit download %s with the app shell", async (path) => {
     const fallback = vi.fn(async () => new Response("app shell"));
     const response = await handleRouteStatus(

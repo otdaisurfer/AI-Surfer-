@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import type { AccessMode, LeadDraft } from './contracts';
 import { useAiFin } from './useAiFin';
 import { getAiFinProductAction } from './productActions';
+import { PRODUCT_CATALOG } from './catalog';
 import './AiFinChat.css';
 
 const OWNER_TIMEOUT_MS = 15 * 60 * 1000;
@@ -106,7 +107,8 @@ export default function AiFinChat({ mode, embedded = false }: AiFinChatProps) {
   }, [abort, isOwner, locked, session, signOut]);
 
   const accessToken = isOwner ? session?.access_token : undefined;
-  const recommendation = formatProductId(lastResponse?.recommendedProductId);
+  const analyticsRecommendation = formatProductId(lastResponse?.recommendedProductId);
+  const recommendation = PRODUCT_CATALOG.find((product) => product.id === lastResponse?.recommendedProductId)?.name ?? analyticsRecommendation;
   const recommendationAction = getAiFinProductAction(lastResponse?.recommendedProductId);
 
   const welcome = useMemo(
@@ -283,7 +285,7 @@ export default function AiFinChat({ mode, embedded = false }: AiFinChatProps) {
                   window.dispatchEvent(new CustomEvent('ai-surfer:funnel', {
                     detail: {
                       event: recommendationAction.funnelEvent,
-                      offer: recommendation ?? lastResponse.recommendedProductId,
+                      offer: analyticsRecommendation ?? lastResponse.recommendedProductId,
                     },
                   }));
                 }

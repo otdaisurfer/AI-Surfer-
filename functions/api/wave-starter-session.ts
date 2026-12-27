@@ -1,3 +1,4 @@
+import { receiptUrl, verifiedStarterEmail } from "../../supabase/functions/membership-webhook/starterReceipt.ts";
 interface WaveStarterSessionEnv {
   STRIPE_SECRET_KEY?: string;
 }
@@ -25,7 +26,7 @@ function json(body: unknown, status = 200) {
 }
 
 function validSessionId(value: string | null) {
-  return Boolean(value && /^cs_(test_|live_)?[A-Za-z0-9_]+$/.test(value));
+  return Boolean(value && /^cs_live_[A-Za-z0-9_]{1,250}$/.test(value));
 }
 
 export async function handleWaveStarterSession(
@@ -53,8 +54,9 @@ export async function handleWaveStarterSession(
   let stripeResponse: Response;
   try {
     stripeResponse = await fetchStripe(
-      `https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId!)}`,
+      receiptUrl(sessionId!),
       {
+        redirect: "error",
         headers: {
           Authorization: `Bearer ${env.STRIPE_SECRET_KEY}`,
         },
@@ -71,7 +73,7 @@ export async function handleWaveStarterSession(
     // Keep the response intentionally generic.
   }
 
-  if (!stripeResponse.ok || session.object !== "checkout.session") {
+  if (!stripeResponse.ok || session?.object !== "checkout.session") {
     return json({ ok: false, error: "Checkout session could not be verified." }, 404);
   }
 
@@ -92,6 +94,10 @@ export async function handleWaveStarterSession(
       status: session.status ?? "unknown",
       paymentStatus: session.payment_status ?? "unknown",
     });
+  }
+
+  if (!verifiedStarterEmail(session, sessionId!)) {
+    return json({ ok: false, error: "This payment needs review. Please contact support before paying again." }, 409);
   }
 
   return json({

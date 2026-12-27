@@ -1,0 +1,102 @@
+name: Checkout review (isolated)
+on:
+  push:
+    branches: [review/checkout-fulfillment-20261223]
+
+permissions:
+  contents: read
+
+jobs:
+  release-guard:
+    name: Unfiltered public asset check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/assert-no-paid-toolkit-assets.mjs public
+
+  isolated:
+    name: Isolated tests and build without the two legacy PDFs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VITE_SUPABASE_URL: https://example.supabase.co
+      VITE_SUPABASE_ANON_KEY: test-anon-key
+      TOOLKIT_TEST_SYNTHETIC: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare temporary copy without modifying the checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/isolated"
+          git archive HEAD -- . \
+            ':(exclude)public/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf' \
+            ':(exclude)public/private-downloads/AI-Wave-Check-Toolkit.pdf' \
+            | tar -x -C "$RUNNER_TEMP/isolated"
+          cd "$RUNNER_TEMP/isolated"
+          node scripts/assert-no-paid-toolkit-assets.mjs public
+      - name: Install and audit locked dependencies
+        run: |
+          cd "$RUNNER_TEMP/isolated"
+          npm ci --ignore-scripts
+          npm audit --audit-level=high
+      - name: TypeScript and application tests
+        run: |
+          cd "$RUNNER_TEMP/isolated"
+          npm run typecheck
+          npm test -- --run --coverage --maxWorkers=3
+      - name: Fulfillment and asset checks using synthetic fixtures
+        run: |
+          cd "$RUNNER_TEMP/isolated"
+          node --import ./tests/offline-resolver.mjs --test security-candidate.offline.mjs tests/*.offline.mjs
+          node --test scripts/check-no-paid-toolkit-assets.mjs
+      - name: Translations, build and indexing
+        run: |
+          cd "$RUNNER_TEMP/isolated"
+          node --test scripts/validate-article-localization.mjs
+          node scripts/validate-article-dom.mjs
+          npm run build
+          test -f dist/index.html
+          test -f dist/_redirects
+          test -f dist/wave-check.html
+          test -f dist/pricing.html
+          npm run check:indexing
+
+  lead-privacy:
+    name: Native lead privacy (synthetic)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: fixture_admin
+          POSTGRES_PASSWORD: synthetic-ci-only
+          POSTGRES_DB: fixture_db
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U fixture_admin -d fixture_db"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - env:
+          PGHOST: 127.0.0.1
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+          PGUSER: fixture_admin
+          PGPASSWORD: synthetic-ci-only
+          PGDATABASE: fixture_db
+        run: psql -X -v ON_ERROR_STOP=1 -f tests/leadPrivacy.native.sql

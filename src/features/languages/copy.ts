@@ -486,17 +486,17 @@ const copy: Record<string, Record<Exclude<Language,"en">,string>> = {
     "pt-BR": "Shannon fundou a AI SURFER em Charleston, na Carolina do Sul, para ajudar pequenas empresas de todos os Estados Unidos a dar os primeiros passos com IA.",
     "de": "Shannon gründete AI SURFER in Charleston, South Carolina, um kleinen Unternehmen in den gesamten USA den Einstieg in die KI zu erleichtern."
   },
-  "Where should we send your full AI Wave Report?": {
-    "es": "¿Adónde enviamos tu informe completo de AI Wave?",
-    "fr": "Où devons-nous envoyer votre rapport AI Wave complet ?",
-    "pt-BR": "Para onde enviamos seu relatório completo do AI Wave?",
-    "de": "Wohin sollen wir deinen vollständigen AI-Wave-Bericht schicken?"
+  "Want to save your free Wave Check?": {
+    "es": "¿Quieres guardar tu Wave Check gratis?",
+    "fr": "Voulez-vous enregistrer votre Wave Check gratuit ?",
+    "pt-BR": "Quer salvar seu Wave Check gratuito?",
+    "de": "Möchtest du deinen kostenlosen Wave Check speichern?"
   },
-  "Email Me My Full Report": {
-    "es": "Enviadme el informe completo",
-    "fr": "Recevoir mon rapport complet",
-    "pt-BR": "Receber meu relatório completo",
-    "de": "Vollständigen Bericht per E-Mail senden"
+  "Save and view my report": {
+    "es": "Guardar y ver mi informe",
+    "fr": "Enregistrer et voir mon rapport",
+    "pt-BR": "Salvar e ver meu relatório",
+    "de": "Speichern und Bericht ansehen"
   },
   "See how it works (45 sec)": {
     "es": "Mira cómo funciona (45 s)",
@@ -504,11 +504,17 @@ const copy: Record<string, Record<Exclude<Language,"en">,string>> = {
     "pt-BR": "Veja como funciona (45 s)",
     "de": "So funktioniert’s (45 Sek.)"
   },
-  "We'll email your 30-day Wave Plan. No spam, unsubscribe anytime.": {
-    "es": "Te enviaremos tu plan de 30 días. Sin spam. Puedes darte de baja cuando quieras.",
-    "fr": "Nous vous enverrons votre plan de 30 jours. Pas de spam, désinscription à tout moment.",
-    "pt-BR": "Enviaremos seu plano de 30 dias. Sem spam. Cancele quando quiser.",
-    "de": "Wir schicken dir deinen 30-Tage-Plan. Kein Spam, Abmeldung jederzeit."
+  "Enter your email to save your answers and open your free 30-day plan here.": {
+    "es": "Introduce tu correo para guardar tus respuestas y abrir aquí tu plan gratuito de 30 días.",
+    "fr": "Saisissez votre adresse e-mail pour enregistrer vos réponses et ouvrir ici votre plan gratuit sur 30 jours.",
+    "pt-BR": "Digite seu e-mail para salvar suas respostas e abrir aqui seu plano gratuito de 30 dias.",
+    "de": "Gib deine E-Mail-Adresse ein, um deine Antworten zu speichern und hier deinen kostenlosen 30-Tage-Plan zu öffnen."
+  },
+  "We couldn't confirm the save. Your score and first step are still here. Try again.": {
+    "es": "No pudimos confirmar que se guardó. Tu puntuación y primer paso siguen aquí. Inténtalo de nuevo.",
+    "fr": "Enregistrement non confirmé. Votre score et la première étape restent visibles. Réessayez.",
+    "pt-BR": "Não conseguimos confirmar o salvamento. Sua pontuação e o primeiro passo continuam aqui. Tente novamente.",
+    "de": "Speichern nicht bestätigt. Dein Ergebnis und der erste Schritt bleiben sichtbar. Versuche es erneut."
   }
 };
 export function translate(language: Language, value: string) {

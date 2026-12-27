@@ -1,3 +1,4 @@
+import type { ScheduledController } from "@cloudflare/workers-types";
 import { describe, expect, it, vi } from "vitest";
 import worker from "./waveCheckRetry";
 

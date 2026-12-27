@@ -7,8 +7,7 @@ import {
   syncHubSpotContact,
 } from "../../src/server/wave-check/hubspotRetry";
 
-const SUPABASE_URL = "https://mkgnyarwiscttobnytin.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1rZ255YXJ3aXNjdHRvYm55dGluIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkyNDQwNTQsImV4cCI6MjA5NDgyMDA1NH0.eO2hcLQ4Qfq2_VkT74pMNnUG0uvPTmA__BuUOhLWFG0";
+type WaveCheckStorage = { url?: string; serviceRoleKey?: string };
 const RATE_LIMIT_WINDOW_SECONDS = 600;
 const RATE_LIMIT_MAX_SUBMISSIONS = 8;
 
@@ -57,13 +56,16 @@ function isValidSubmission(value: unknown): value is WaveCheckSubmission {
   const row = value as Partial<WaveCheckSubmission>;
   return Boolean(
     isUuid(row.submission_id) &&
-    typeof row.email === "string" && row.email.trim().includes("@") &&
-    row.answers && typeof row.answers === "object" &&
+    typeof row.email === "string" && row.email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email.trim()) &&
+    row.answers && typeof row.answers === "object" && !Array.isArray(row.answers) &&
+    Object.entries(row.answers).length <= 20 &&
+    Object.entries(row.answers).every(([key, answer]) => key.length <= 80 && typeof answer === "string" && answer.length <= 500) &&
     Number.isInteger(row.score) && Number(row.score) >= 0 && Number(row.score) <= 100 &&
-    typeof row.top_category === "string" && row.top_category.length > 0 &&
-    Array.isArray(row.opportunities) &&
-    typeof row.recommended_agent === "string" &&
-    typeof row.confidence_label === "string" &&
+    typeof row.top_category === "string" && row.top_category.length > 0 && row.top_category.length <= 200 &&
+    Array.isArray(row.opportunities) && row.opportunities.length <= 20 &&
+    row.opportunities.every(o => typeof o === "string" && o.length <= 500) &&
+    typeof row.recommended_agent === "string" && row.recommended_agent.length <= 200 &&
+    typeof row.confidence_label === "string" && row.confidence_label.length <= 200 &&
     row.source === "wave-audit" &&
     row.report_version === 1
   );
@@ -79,7 +81,7 @@ function makeD1RateLimitCheck(db?: D1Like): RateLimitCheck | undefined {
 
   return async (request) => {
     const clientIp = request.headers.get("CF-Connecting-IP");
-    if (!clientIp) return true;
+    if (!clientIp) return false;
 
     const key = await sha256(clientIp);
     const now = Math.floor(Date.now() / 1000);
@@ -227,6 +229,7 @@ export async function handleWaveCheckSubmit(
   rateLimitCheck?: RateLimitCheck,
   backgroundHubSpotHandoff?: BackgroundHubSpotHandoff,
   zapierHandoff?: ZapierHandoff,
+  storage?: WaveCheckStorage,
 ): Promise<Response> {
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
 
@@ -245,17 +248,42 @@ export async function handleWaveCheckSubmit(
     return json({ error: "Too many Wave Check submissions. Please try again shortly." }, 429);
   }
 
+  if (!storage?.url || !storage.serviceRoleKey) {
+    return json({ error: "Wave Check secure storage is not configured." }, 503);
+  }
+  let storageOrigin: string;
+  try {
+    const url = new URL(storage.url);
+    if (url.origin !== "https://mkgnyarwiscttobnytin.supabase.co" || url.username || url.password || url.pathname !== "/" || url.search || url.hash) throw new Error();
+    storageOrigin = url.origin;
+  } catch { return json({ error: "Wave Check secure storage is not configured." }, 503); }
+
   const normalized: WaveCheckSubmission = {
-    ...submission,
+    submission_id: submission.submission_id,
     email: submission.email.trim().toLowerCase(),
+    answers: submission.answers,
+    score: submission.score,
+    top_category: submission.top_category,
+    opportunities: submission.opportunities,
+    recommended_agent: submission.recommended_agent,
+    confidence_label: submission.confidence_label,
+    source: "wave-audit",
+    report_version: 1,
   };
+  // Optional CRM-only fields are not allowed in the privileged database insert.
+  const handoff = { ...normalized };
+  for (const name of ["first_name", "firstName", "business_name", "businessName"] as const) {
+    const value = submission[name];
+    if (typeof value === "string" && value.length <= 200) handoff[name] = value;
+  }
 
   try {
-    const response = await fetch(`${SUPABASE_URL}/rest/v1/wave_audit_leads`, {
+    const response = await fetch(`${storageOrigin}/rest/v1/wave_audit_leads`, {
       method: "POST",
+      redirect: "error",
       headers: {
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        apikey: storage.serviceRoleKey,
+        Authorization: `Bearer ${storage.serviceRoleKey}`,
         "Content-Type": "application/json",
         Prefer: "return=minimal",
       },
@@ -268,9 +296,22 @@ export async function handleWaveCheckSubmit(
       const duplicate = response.status === 409 && detail.includes("23505");
       duplicateSubmission = duplicate;
       if (!duplicate) {
-        console.error("Wave Check Supabase save failed", response.status, detail.slice(0, 500));
+        console.error("Wave Check Supabase save failed", response.status);
         return json({ error: "Unable to confirm Wave Check save." }, 502);
       }
+      const query = new URLSearchParams({ select: "submission_id,email", submission_id: "eq." + normalized.submission_id, limit: "1" });
+      const receipt = await fetch(`${storageOrigin}/rest/v1/wave_audit_leads?${query}`, {
+        redirect: "error",
+        headers: { apikey: storage.serviceRoleKey, Authorization: `Bearer ${storage.serviceRoleKey}` },
+      });
+      if (!receipt.ok) return json({ error: "Unable to confirm Wave Check save." }, 502);
+      const rows = await receipt.json() as Array<{ submission_id?: string; email?: string }>;
+      if (!Array.isArray(rows) || rows.length !== 1 || rows[0].submission_id !== normalized.submission_id ||
+          rows[0].email !== normalized.email) {
+        return json({ error: "Unable to confirm Wave Check save." }, 409);
+      }
+      // Existing verified receipt: background recovery owns retries. Never resend or resync from untrusted replay.
+      return json({ status: "saved", submissionId: normalized.submission_id, hubspotStatus: "already_saved" });
     }
 
     const hubSpotContext: WaveCheckHubSpotContext = {
@@ -284,7 +325,7 @@ export async function handleWaveCheckSubmit(
 
     if (backgroundHubSpotHandoff) {
       backgroundHubSpotHandoff(normalized.email, normalized.submission_id, hubSpotContext);
-      scheduleZapierHandoff(normalized, duplicateSubmission, zapierHandoff);
+      scheduleZapierHandoff(handoff, duplicateSubmission, zapierHandoff);
       return json({
         status: "saved",
         submissionId: normalized.submission_id,
@@ -298,7 +339,7 @@ export async function handleWaveCheckSubmit(
       hubSpotTimeoutMs,
       hubSpotContext,
     );
-    scheduleZapierHandoff(normalized, duplicateSubmission, zapierHandoff);
+    scheduleZapierHandoff(handoff, duplicateSubmission, zapierHandoff);
     return json({
       status: "saved",
       submissionId: normalized.submission_id,
@@ -314,14 +355,18 @@ type WaveCheckEnv = {
   HUBSPOT_ACCESS_TOKEN?: string;
   OTDAISURFER?: D1Like;
   ZAPIER_WAVE_CHECK_HOOK_URL?: string;
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
 };
 
 export const onRequestPost: PagesFunction<WaveCheckEnv> = async ({
   request,
   env,
   waitUntil,
-}) =>
-  handleWaveCheckSubmit(
+}) => {
+  // In production, do not bypass the D1 rate limiter when a binding is missing.
+  if (!env.OTDAISURFER) return json({ error: "Wave Check protection is not configured." }, 503);
+  return handleWaveCheckSubmit(
     request,
     env.HUBSPOT_ACCESS_TOKEN,
     DEFAULT_HUBSPOT_TIMEOUT_MS,
@@ -348,4 +393,6 @@ export const onRequestPost: PagesFunction<WaveCheckEnv> = async ({
       hookUrl: env.ZAPIER_WAVE_CHECK_HOOK_URL,
       waitUntil: (promise) => waitUntil(promise),
     },
+    { url: env.SUPABASE_URL, serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY },
   );
+};

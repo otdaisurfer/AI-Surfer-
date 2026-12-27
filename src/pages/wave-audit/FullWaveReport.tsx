@@ -1,9 +1,14 @@
+import { TOOLKIT_OFFERS } from "../toolkit/constants";
+import PurchaseHelpLink from "../support/PurchaseHelpLink";
 import { useMemo, useState } from "react";
 import { AlertTriangle, Check, Clipboard, Download, Gauge, Target, Waves } from "lucide-react";
 import { buildWaveAuditReport, formatWaveAuditReport } from "../../features/wave-audit/report";
 import type { WaveAuditAnswers, WaveAuditResult } from "../../features/wave-audit/types";
+import WaveAuditOffer from "../audit/WaveAuditOffer";
+import type { Language } from "../../features/languages/Language";
 
 interface FullWaveReportProps {
+  language?: Language;
   email: string;
   submissionId: string;
   saveStatus: "saving" | "saved" | "uncertain";
@@ -23,24 +28,24 @@ type Offer = {
   href: string;
 };
 
-const TOOLKIT_CHECKOUT_URL = "https://buy.stripe.com/14AeVd0hl7lg5aO9ZZ4gg0z";
+const [essential] = TOOLKIT_OFFERS;
 
 const TOOLKIT_INCLUDES = [
   {
-    title: "12 Copy-and-Paste AI Prompts",
+    title: "12 AI prompts plus 2 bonuses",
     detail: "tuned for small-business follow-up, busy-season support, visibility/AEO, and daily admin",
   },
   {
-    title: "60-Minute Implementation Checklist",
-    detail: "with exact order of operations and zero tech overwhelm",
+    title: "60-minute roadmap",
+    detail: "for choosing and testing one task",
   },
   {
-    title: "6 AI Fin Lead Follow-Up & Content Templates",
-    detail: "ready to drop into email, SMS, or DMs",
+    title: "6 AI Fin social templates",
+    detail: "to adapt for your next post",
   },
   {
-    title: "4-Touch Plug-and-Play Nurture Sequence",
-    detail: "to keep new inquiries warm automatically",
+    title: "5-touch lead follow-up sequence",
+    detail: "to personalize before contacting interested customers",
   },
 ] as const;
 
@@ -89,7 +94,7 @@ function recommendOffer(answers: WaveAuditAnswers): OfferId {
   return "wave-starter";
 }
 
-export default function FullWaveReport({ email, submissionId, saveStatus, onRetrySave, answers, result }: FullWaveReportProps) {
+export default function FullWaveReport({ language = "en", email, submissionId, saveStatus, onRetrySave, answers, result }: FullWaveReportProps) {
   const [copied, setCopied] = useState(false);
   const report = useMemo(() => buildWaveAuditReport(answers, result), [answers, result]);
   const reportText = useMemo(() => formatWaveAuditReport(report, submissionId, result), [report, submissionId, result]);
@@ -133,13 +138,13 @@ export default function FullWaveReport({ email, submissionId, saveStatus, onRetr
     }));
 
     window.dispatchEvent(new CustomEvent("ai-surfer:funnel", {
-      detail: { event: "checkout_start", offer: "AI Wave Check Toolkit", price: 67 },
+      detail: { event: "checkout_start", offer: essential.name, price: essential.price },
     }));
   };
 
   return (
     <section className="mx-auto max-w-5xl" aria-labelledby="full-wave-report-title">
-      <div className="rounded-[2rem] border border-cyan-300/25 bg-slate-900/80 p-7 shadow-2xl backdrop-blur-xl md:p-10">
+      <div className="rounded-[2rem] border border-cyan-300/25 bg-slate-900/80 p-4 shadow-2xl backdrop-blur-xl sm:p-7 md:p-10">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-start">
           <div>
             <div className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-cyan-300"><Waves size={18} /> Your Full AI Wave Report</div>
@@ -193,16 +198,17 @@ export default function FullWaveReport({ email, submissionId, saveStatus, onRetr
 
         <div className="mt-10">
           <div className="text-xs font-bold uppercase tracking-[0.18em] text-cyan-300">Catch Your Next Wave</div>
+          <WaveAuditOffer entry="report" language={language} />
           <article className="mt-4 rounded-[2rem] border border-cyan-300 bg-gradient-to-br from-cyan-300/15 via-slate-950/80 to-teal-300/10 p-6 shadow-[0_0_48px_rgba(45,212,191,.18)] md:p-8" aria-labelledby="wave-check-toolkit-title">
-            <div className="inline-flex rounded-full bg-cyan-300 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-slate-950">Recommended First Step • Instant Download</div>
+            <div className="inline-flex rounded-full bg-cyan-300 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-slate-950">Self-guided option</div>
             <div className="mt-5 flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
               <div className="max-w-3xl">
                 <h3 id="wave-check-toolkit-title" className="text-3xl font-black leading-tight md:text-4xl">You spotted your wave. Now ride it without starting from scratch.</h3>
-                <p className="mt-4 text-sm leading-7 text-slate-200">Nice work completing your Free AI Wave Check™—you now know the #1 spot where AI can save you time or capture more leads. The <strong className="text-white">AI Wave Check Toolkit</strong> (PDF + Notion) gives you everything you need to put your result to work this week, not next quarter:</p>
+                <p className="mt-4 text-sm leading-7 text-slate-200">Your free report includes a 30-day plan. The optional <strong className="text-white">AI Wave Check Toolkit</strong> Essential includes a 28-page guide and a private Notion workspace.</p>
               </div>
               <div className="shrink-0 rounded-3xl border border-cyan-300/30 bg-slate-950/70 px-6 py-5 text-center lg:min-w-48">
                 <div className="text-sm font-black text-white">AI Wave Check Toolkit</div>
-                <div className="mt-1 text-5xl font-black text-cyan-300">$67</div>
+                <div className="mt-1 text-5xl font-black text-cyan-300">{essential.priceLabel}</div>
                 <div className="text-sm font-semibold text-slate-300">one-time</div>
               </div>
             </div>
@@ -214,16 +220,17 @@ export default function FullWaveReport({ email, submissionId, saveStatus, onRetr
                 </li>
               ))}
             </ul>
+            <PurchaseHelpLink language={language} />
             <a
-              href={TOOLKIT_CHECKOUT_URL}
+              href={essential.href}
               target="_blank"
               rel="noopener noreferrer"
               onClick={rememberToolkitCheckout}
               className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-gradient-to-r from-cyan-300 to-teal-300 px-6 py-4 text-center text-base font-black text-slate-950 shadow-[0_10px_30px_rgba(45,212,191,.28)] transition hover:brightness-110 sm:text-lg"
             >
-              Get the AI Wave Check Toolkit — $67 →
+              {`Get the AI Wave Check Toolkit — ${essential.priceLabel} →`}
             </a>
-            <p className="mt-3 text-center text-xs leading-5 text-slate-400">Instant PDF + Notion download • One-time payment • No giant AI project required</p>
+            <p className="mt-3 text-center text-xs leading-5 text-slate-400">Sign in to verify PDF access • Request private Notion access separately • One-time payment</p>
           </article>
 
           <div className="mt-6 rounded-[2rem] border border-cyan-300/25 bg-slate-950/55 p-6 md:p-8">
@@ -239,6 +246,7 @@ export default function FullWaveReport({ email, submissionId, saveStatus, onRetr
                     <h4 className="text-2xl font-black">{offer.name}</h4>
                     <div className="mt-2 text-3xl font-black text-cyan-300">{offer.price}</div>
                     <p className="mt-3 text-sm leading-6 text-slate-300">{offer.description}</p>
+                    {offer.id === "wave-starter" && <PurchaseHelpLink language={language} />}
                     <a
                       href={offer.href}
                       target="_blank"

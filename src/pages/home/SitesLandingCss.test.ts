@@ -23,6 +23,7 @@ function parsedKeyframeSelectors(animationName: string) {
 
 describe("SitesLanding button animation", () => {
   it("gives the primary-button shimmer a browser-valid destination keyframe", () => {
-    expect(parsedKeyframeSelectors("sites-button-shimmer")).toEqual(["to"]);
+    // Chromium and jsdom serialize the CSS “to” selector as its percentage.
+    expect(parsedKeyframeSelectors("sites-button-shimmer")).toEqual(["100%"]);
   });
 });

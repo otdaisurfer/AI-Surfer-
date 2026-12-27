@@ -25,7 +25,7 @@ describe("launch revenue conversion path", () => {
     const cards = [...container.querySelectorAll(".product-visual-card")];
     const names = cards.map((card) => card.querySelector("h3")?.textContent);
     expect(names).toContain("Free AI Wave Check");
-    expect(names).toContain("AEO Wave Audit");
+    expect(names).toContain("AI Surfer Wave Audit");
     expect(names).not.toContain("AEO + GEO Wave Audit");
     expect(names).not.toContain("AI Wave Audit");
     const audit = [...container.querySelectorAll("a")].find((a) => a.textContent?.trim() === "Get My Audit");

@@ -1,8 +1,10 @@
+import PurchaseHelpLink from "../support/PurchaseHelpLink";
 import { FormEvent, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { supabaseAnonKey, supabaseUrl } from "../../lib/supabase";
 import { AEO_AUDIT_QUESTIONS } from "../../features/aeo-audit/scoring";
+import { directAuditSession } from "./auditReturn";
 import ScoredQuestionnaire from "./ScoredQuestionnaire";
 
 type IntakeState = {
@@ -62,8 +64,14 @@ const FIELDS: Array<{ key: keyof IntakeState; label: string; placeholder: string
 export default function AuditIntake() {
   const { session } = useAuth();
   const [params] = useSearchParams();
-  const stripeSessionId = params.get("session_id") || "";
-  const [status, setStatus] = useState<"verifying" | "ready" | "saving" | "saved" | "error">("verifying");
+  const stripeSessionId = directAuditSession(params);
+  // A different account or checkout must never inherit a previous ready form or saved report link.
+  return <IntakeForBuyer key={JSON.stringify([session?.user?.id, stripeSessionId])} stripeSessionId={stripeSessionId} />;
+}
+
+function IntakeForBuyer({ stripeSessionId }: { stripeSessionId: string }) {
+  const { session } = useAuth();
+  const [status, setStatus] = useState<"verifying" | "ready" | "saving" | "saved" | "report" | "error">("verifying");
   const [error, setError] = useState("");
   const [businessName, setBusinessName] = useState("");
   const [auditOrderId, setAuditOrderId] = useState("");
@@ -81,15 +89,15 @@ export default function AuditIntake() {
       },
       body: JSON.stringify(body),
     });
-    const payload = await response.json() as { ok?: boolean; error?: string; business_name?: string; total_score?: number; score_level?: string; order_id?: string };
-    if (!response.ok || !payload.ok) throw new Error(payload.error || "Audit verification failed");
+    const payload = await response.json() as { ok?: boolean; error?: string; business_name?: string; total_score?: number; score_level?: string; order_id?: string; audit_status?: string };
+    if (!response.ok || payload.ok !== true) throw new Error(payload.error || "Audit verification failed");
     return payload;
   };
 
   useEffect(() => {
     if (!session?.access_token) return;
     if (!stripeSessionId) {
-      setError("Your Stripe checkout receipt is missing. Return from the payment confirmation link to continue.");
+      setError("We could not identify a direct checkout. Use purchase recovery for help. Do not pay again.");
       setStatus("error");
       return;
     }
@@ -100,6 +108,13 @@ export default function AuditIntake() {
         if (cancelled) return;
         setBusinessName(payload.business_name || "your business");
         setAuditOrderId(payload.order_id || "");
+        if (payload.audit_status === "ready" || payload.audit_status === "delivered") {
+          if (typeof payload.order_id !== "string" || !/^[A-Za-z0-9_-]+$/.test(payload.order_id)) {
+            throw new Error("We could not locate your report. Use purchase recovery for help. Do not pay again.");
+          }
+          setStatus("report");
+          return;
+        }
         setStatus("ready");
       })
       .catch((err) => {
@@ -115,7 +130,7 @@ export default function AuditIntake() {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!stripeSessionId) return;
+    if (!stripeSessionId || status !== "ready") return;
     if (Object.keys(scoredAnswers).length !== AEO_AUDIT_QUESTIONS.length) {
       setError("Please answer all 30 AEO scoring questions before submitting your audit.");
       return;
@@ -146,19 +161,28 @@ export default function AuditIntake() {
       <section className="mx-auto max-w-4xl rounded-[2rem] border border-cyan-300/25 bg-slate-900/80 p-7 shadow-2xl md:p-10">
         <div className="text-center">
           <div className="text-5xl" aria-hidden="true">🌊</div>
-          <p className="mt-4 text-xs font-black uppercase tracking-[0.2em] text-cyan-300">Paid AEO Wave Audit Intake</p>
+          <p className="mt-4 text-xs font-black uppercase tracking-[0.2em] text-cyan-300">Paid AI Surfer Wave Audit Intake</p>
           <h1 className="mt-3 text-4xl font-black">Tell AI Fin About Your Business</h1>
           <p className="mx-auto mt-4 max-w-2xl leading-7 text-slate-300">We use your business context plus a 30-question, 100-point AEO assessment to build your personalized visibility analysis, Customer Question Map, and 30-Day Wave Plan.</p>
         </div>
 
         {status === "verifying" && <div role="status" className="mt-8 rounded-2xl border border-cyan-300/20 bg-cyan-300/5 p-5 text-center text-cyan-100">Verifying your paid audit…</div>}
         {status === "error" && <div role="alert" className="mt-8 rounded-2xl border border-rose-300/25 bg-rose-300/10 p-5 text-rose-100">{error}</div>}
+        {status === "error" && <PurchaseHelpLink />}
+
+        {status === "report" && (
+          <div role="status" className="mt-8 rounded-3xl border border-cyan-300/25 p-7 text-center">
+            <h2 className="text-2xl font-black">Your Wave Audit report is ready</h2>
+            <p className="mt-3 text-slate-200">You can reopen your report without filling out the form or paying again.</p>
+            <Link to={`/audit/report/${auditOrderId}`} className="mt-5 inline-flex min-h-12 items-center rounded-full bg-cyan-300 px-6 font-bold text-slate-950">Open my report</Link>
+          </div>
+        )}
 
         {status === "saved" && (
           <div role="status" className="mt-8 rounded-3xl border border-emerald-300/25 bg-emerald-300/10 p-7 text-center">
             <div className="text-3xl">✅</div>
             <h2 className="mt-3 text-2xl font-black">Your Audit Intake Is In</h2>
-            <p className="mt-3 text-emerald-100">We securely saved your paid AEO Wave Audit for {businessName || "your business"}, including all 30 scored answers. Your deterministic score is ready for AI Fin to interpret and turn into your personalized report.</p>
+            <p className="mt-3 text-emerald-100">We securely saved your paid AI Surfer Wave Audit for {businessName || "your business"}, including all 30 scored answers. Your deterministic score is ready for AI Fin to interpret and turn into your personalized report.</p>
             {auditOrderId && <Link to={`/audit/report/${auditOrderId}`} className="mt-6 inline-flex rounded-full bg-gradient-to-r from-cyan-300 via-blue-300 to-pink-300 px-7 py-4 font-black text-slate-950">Build My AI Fin Report 🐬</Link>}
           </div>
         )}
@@ -189,7 +213,7 @@ export default function AuditIntake() {
             <div className="rounded-3xl border border-pink-300/20 bg-pink-300/5 p-5 text-center">
               <p className="text-sm text-slate-300">Answered <strong className="text-white">{Object.keys(scoredAnswers).length}/30</strong> scored questions.</p>
             </div>
-            <button type="submit" disabled={status === "saving"} className="w-full rounded-full bg-gradient-to-r from-cyan-300 via-blue-300 to-pink-300 px-7 py-4 text-lg font-black text-slate-950 disabled:cursor-not-allowed disabled:opacity-60">{status === "saving" ? "Scoring & Saving My Audit…" : "Submit My 100-Point AEO Wave Audit 🌊"}</button>
+            <button type="submit" disabled={status === "saving"} className="w-full rounded-full bg-gradient-to-r from-cyan-300 via-blue-300 to-pink-300 px-7 py-4 text-lg font-black text-slate-950 disabled:cursor-not-allowed disabled:opacity-60">{status === "saving" ? "Scoring & Saving My Audit…" : "Submit My 100-Point AI Surfer Wave Audit 🌊"}</button>
             <p className="text-center text-xs text-slate-500">Your audit is accepted only after your signed-in account and paid Stripe order are verified. Your raw score is calculated deterministically from your answers.</p>
           </form>
         )}

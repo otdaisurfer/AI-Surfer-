@@ -112,11 +112,11 @@ test("the Journey feed updates article links without changing any existing item 
 
 const visibleCopy = {
   "/": ["Free AI Wave Check", "Stop losing customers", "Charleston", "What is AEO (Answer Engine Optimization)?"],
-  "/services": ["AI Services for Small Businesses", "AEO Wave Audit", "$197", "Charleston, SC", "small businesses across the United States"],
-  "/pricing": ["Simple AI Help for Small Businesses", "AEO Wave Audit", "$97", "$497", "$1,997", "$3,997", "Charleston, SC", "small businesses across the United States"],
+  "/services": ["AI Services for Small Businesses", "AI Surfer Wave Audit", "$197", "Charleston, SC", "small businesses across the United States"],
+  "/pricing": ["Simple AI Help for Small Businesses", "AI Surfer Wave Audit", "$97", "$497", "$1,997", "$3,997", "Charleston, SC", "small businesses across the United States"],
   "/wave-check": ["What type of business do you run?", "Free AI Wave Check"],
   "/products": ["AI Surfer Products", "$97"],
-  "/about": ["About AI Surfer", "Charleston", "South Carolina", "Shannon", "29414", "$0", "$97", "$197", "$497", "$1,997", "$3,997", "$17/mo", "(843) 870-4590", "oceantidedropservice@gmail.com", "not affiliated with the AISurf surf-forecast app"],
+  "/about": ["About AI Surfer", "Charleston", "South Carolina", "Shannon", "29414", "$0", "$97", "$197", "$497", "$1,997", "$3,997", "(843) 870-4590", "oceantidedropservice@gmail.com", "not affiliated with the AISurf surf-forecast app"],
   "/contact": ["Talk to Shannon About Your Business", "Charleston, South Carolina"],
   "/support": ["Support", "oceantidedropservice@gmail.com", "Refunds"],
   "/toolkit": ["AI Wave Check Toolkit", "$67"],
@@ -158,7 +158,7 @@ test("homepage FAQ text matches the FAQPage JSON-LD and the specific description
     const words = item.answer.trim().split(/\s+/).length;
     assert.ok(words >= 40 && words <= 60, `${item.question} has ${words} words`);
   }
-  const description = "AI SURFER helps small businesses across the United States improve visibility in AI answers. Based in Charleston, SC. Explore the $97 AEO Wave Audit.";
+  const description = "AI SURFER helps small businesses across the United States improve visibility in AI answers. Based in Charleston, SC. Explore the $97 AI Surfer Wave Audit.";
   assert.equal(document.querySelector('meta[name="description"]')?.getAttribute("content"), description);
   assert.equal(document.querySelector('meta[property="og:description"]')?.getAttribute("content"), description);
   assert.equal(document.querySelector('meta[name="twitter:description"]')?.getAttribute("content"), description);
@@ -216,7 +216,7 @@ test("national service pages retain Charleston identity, guide links, and servic
     assert.equal(document.querySelector('meta[name="twitter:title"]')?.content, title);
     assert.match(description, /small businesses nationwide/);
     assert.match(description, /Charleston, SC/);
-    assert.match(description, /\$97 AEO Wave Audit/);
+    assert.match(description, /\$97 AI Surfer Wave Audit/);
     assert.match(description, file === "services.html" ? /\$197 Lead Leak Review/ : /\$497 Wave Starter/);
     assert.equal(document.querySelector('meta[property="og:description"]')?.content, description);
     assert.equal(document.querySelector('meta[name="twitter:description"]')?.content, description);
@@ -227,7 +227,7 @@ test("national service pages retain Charleston identity, guide links, and servic
     assert.ok(document.querySelector('a[href="/blog/what-does-an-aeo-audit-include-and-cost/"]'));
     const blocks = [...document.querySelectorAll('script[type="application/ld+json"]')].map((node) => JSON.parse(node.textContent));
     const catalog = blocks.find((data) => data["@type"] === "OfferCatalog");
-    const audit = catalog.itemListElement.find((item) => item.name === "AEO Wave Audit");
+    const audit = catalog.itemListElement.find((item) => item.name === "AI Surfer Wave Audit");
     assert.equal(audit["@type"], "Service");
     assert.equal(audit.provider["@id"], "https://aisurfer.surf/#organization");
     assert.equal(audit.offers.priceCurrency, "USD");
@@ -258,7 +258,7 @@ test("every sitemap URL has a lastmod date", async () => {
 test("the $97 audit keeps one name on public pages and in llms.txt", async () => {
   for (const file of ["index.html", "pricing.html", "about.html", "services.html", "llms.txt", "blog/what-does-an-aeo-audit-include-and-cost/index.html"]) {
     const html = await load(file);
-    assert.match(html, /AEO Wave Audit/);
+    assert.match(html, /AI Surfer Wave Audit/);
     assert.doesNotMatch(html, /AEO \+ GEO/);
   }
 });
@@ -279,7 +279,7 @@ test("pricing initial HTML includes the public audit offer and unchanged Stripe 
   const dom = new JSDOM(await load("pricing.html"));
   const root = dom.window.document.querySelector("#root");
   assert.match(root.textContent, /\$97/);
-  assert.match(root.textContent, /Start with the \$97 AEO Wave Audit/);
+  assert.match(root.textContent, /Start with the \$97 AI Surfer Wave Audit/);
   assert.ok(root.querySelector('a[href="https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a"]'));
   assert.ok(root.querySelector('a[href="https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b"]'));
   assert.equal(root.querySelector('a[href="https://buy.stripe.com/cNi00j5BFcFAcDg7RR4gg03"]'), null);

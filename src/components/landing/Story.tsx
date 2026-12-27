@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Anchor, Compass, Lighthouse } from "lucide-react";
+import { Anchor, Compass, Ship } from "lucide-react";
 
 export default function Story() {
   return (
@@ -101,7 +101,7 @@ export default function Story() {
             </div>
 
             <div className="rounded-3xl bg-white/10 p-6 text-center">
-              <Lighthouse className="mx-auto mb-4 text-cyan-300" size={34} />
+              <Ship className="mx-auto mb-4 text-cyan-300" size={34} />
               <h3 className="font-bold text-xl mb-2">
                 Grow
               </h3>

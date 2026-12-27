@@ -1,3 +1,5 @@
+import type { Language } from "../../features/languages/Language";
+import PurchaseHelpLink from "../support/PurchaseHelpLink";
 import { Link } from "react-router-dom";
 import { TOOLKIT_NAME, TOOLKIT_OFFERS } from "./constants";
 
@@ -9,7 +11,7 @@ function rememberCheckout(offer: (typeof TOOLKIT_OFFERS)[number]) {
   dataLayer?.push(detail);
 }
 
-export default function ToolkitUpsell() {
+export default function ToolkitUpsell({ language = "en" }: { language?: Language }) {
   return (
     <aside
       data-toolkit-upsell="wave-check-results"
@@ -21,6 +23,7 @@ export default function ToolkitUpsell() {
         Your score shows where to look. The {TOOLKIT_NAME} ($67–$97) walks you through what to do next:
         a 28-page guide plus a Notion workspace with the roadmap, visibility test, copy-paste prompts, social templates, and follow-up sequence.
       </p>
+      <PurchaseHelpLink language={language} />
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <Link
           to="/toolkit"

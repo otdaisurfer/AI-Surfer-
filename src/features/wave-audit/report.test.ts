@@ -11,6 +11,7 @@ const answers = {
 
 const result = {
   score: 99,
+  revenueLeaks: [],
   topCategory: "Lead & Sales Follow-Up",
   opportunities: [
     "Turn more incoming interest into qualified conversations and sales.",

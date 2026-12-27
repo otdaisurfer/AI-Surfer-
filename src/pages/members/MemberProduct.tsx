@@ -6,7 +6,7 @@ import { supabase } from "../../lib/supabase";
 import { getImplementationOffer } from "./implementationOffer";
 import ServiceCheckout from "./ServiceCheckout";
 
-type Tier = "free" | "bronze" | "wave" | "tsunami" | "enterprise" | "owner";
+import { tierLabels, type Tier } from "../../config/memberTiers";
 
 type Product = {
   name: string;
@@ -26,20 +26,11 @@ const tierRank: Record<Tier, number> = {
   owner: 99,
 };
 
-const tierLabels: Record<Tier, string> = {
-  free: "Base Access",
-  bronze: "Builder Access",
-  wave: "Advanced Access",
-  tsunami: "Transformation Access",
-  enterprise: "Enterprise Access",
-  owner: "Owner",
-};
-
 const products: Product[] = [
   { name: "AI Opportunity Report", icon: "📊", slug: "ai-opportunity-report", description: "Turn scattered AI possibilities into a prioritized list of the opportunities most likely to create measurable business value.", minimumTier: "free", nextStep: "Review your AI opportunities" },
   { name: "AEO Blueprint", icon: "🗺️", slug: "aeo-blueprint", description: "Build a practical roadmap for becoming more visible, understandable, and authoritative across AI-powered search and answer engines.", minimumTier: "bronze", nextStep: "Build your AEO roadmap" },
   { name: "Automation Blueprint", icon: "🏗️", slug: "automation-blueprint", description: "Map repetitive work into AI-powered workflows that reduce manual effort, connect your tools, and make operations more scalable.", minimumTier: "bronze", nextStep: "Map your automation roadmap" },
-  { name: "Wave Scout", icon: "🔎", slug: "wave-scout", description: "Find AI opportunities, visibility gaps, and qualified leads.", minimumTier: "free", nextStep: "Start with your Wave Audit" },
+  { name: "Wave Scout", icon: "🔎", slug: "wave-scout", description: "Find AI opportunities, visibility gaps, and qualified leads.", minimumTier: "free", nextStep: "Start the Free AI Wave Check" },
   { name: "Sales Rider", icon: "💰", slug: "sales-rider", description: "Turn conversations into a repeatable AI-assisted sales system.", minimumTier: "free", nextStep: "Map your sales workflow" },
   { name: "Content Creator", icon: "✍️", slug: "content-creator", description: "Build an AI-powered content engine for consistent business growth.", minimumTier: "bronze", nextStep: "Build your content plan" },
   { name: "Customer Care Cove", icon: "💬", slug: "customer-care-cove", description: "Automate helpful customer support while keeping the human touch.", minimumTier: "bronze", nextStep: "Design your support flow" },
@@ -136,7 +127,7 @@ export default function MemberProduct() {
           <p style={styles.kicker}>ACCESS CONFIRMED</p>
           <h2>Your {product.name} workspace is ready.</h2>
           <p>This product is connected to your <strong>{currentTierLabel}</strong>. The next workflow layer can be connected here as the product is activated.</p>
-          <button onClick={() => navigate("/wave-audit")} style={styles.cta}>{product.nextStep} →</button>
+          <button onClick={() => navigate("/wave-check")} style={styles.cta}>{product.nextStep} →</button>
         </section>
       ) : (
         <section style={styles.card}>

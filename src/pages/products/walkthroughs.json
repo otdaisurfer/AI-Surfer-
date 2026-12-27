@@ -17,7 +17,7 @@
   },
   {
     "slug": "aeo-wave-audit",
-    "name": "AEO Wave Audit",
+    "name": "AI Surfer Wave Audit",
     "category": "Visibility review",
     "question": "If a customer asks an AI assistant about roof repair, can it find the right information about my company?",
     "step": "The audit checks six visibility categories and scores them out of one hundred. It highlights the three biggest gaps.",
@@ -141,7 +141,7 @@
     "category": "Self-guided toolkit",
     "question": "I have my Wave Check result. How do I turn it into something I can do today?",
     "step": "Use the toolkit roadmap to choose a task, such as checking whether a customer can find your service information.",
-    "outcome": "Work through the self-audit, try a prompt and record the next action in the workspace. Review the toolkit options for access details."
+    "outcome": "Work through the self-audit and try a prompt. Secure PDF and workspace delivery details are being verified."
   },
   {
     "slug": "wave-check-toolkit-complete",
@@ -149,7 +149,7 @@
     "category": "Self-guided toolkit",
     "question": "How would I use the Complete Edition to work through a follow-up problem?",
     "step": "Start with a missed follow-up. Use the toolkit sequence to draft a message, then edit it to match the customer's question.",
-    "outcome": "Use the PDF and workspace to track the next step. The offer lists those same two resources for both editions. Review the options before choosing."
+    "outcome": "The Complete Edition is intended to include a PDF and workspace. Secure delivery and edition details are being verified."
   },
   {
     "slug": "small-business-prompt-pack",

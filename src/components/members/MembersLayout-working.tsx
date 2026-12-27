@@ -1,3 +1,7 @@
+import { useState } from "react";
+import { Outlet } from "react-router-dom";
+import { getTideInfo, type TideMode } from "./MembersLayout";
+
 export default function MembersLayout() {
   const [tideMode, setTideMode] = useState<TideMode>("auto");
   const tide = getTideInfo(tideMode);

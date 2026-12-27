@@ -1,3 +1,4 @@
+import { useFirestoreIdentity } from "../hooks/useFirestoreIdentity";
 import React, { useState, useEffect, useRef } from "react";
 import { db } from "../lib/firebase";
 import { 
@@ -18,17 +19,18 @@ interface Message {
   text: string;
   uid: string;
   displayName: string;
-  photoURL: string;
   createdAt: Timestamp;
 }
 
 export default function Chat() {
-  const { user } = useAuth();
+  const { user: account } = useAuth();
+  const user = useFirestoreIdentity(account?.id);
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!user) { setMessages([]); return; }
     const q = query(
       collection(db, "chat_messages"),
       orderBy("created_at", "asc"),
@@ -45,12 +47,12 @@ export default function Chat() {
           displayName: data.username,
           createdAt: data.created_at,
         };
-      }) as Message[];
+      });
       setMessages(msgs);
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     if (scrollRef.current) {

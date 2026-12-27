@@ -8,7 +8,7 @@ export default function Billing() {
   const openPortal = async () => {
     if (!user) return;
 
-    if (!userData?.stripeCustomerId) {
+    if (!userData?.stripe_customer_id) {
       alert("No Stripe customer found. Please complete checkout first.");
       return;
     }
@@ -20,7 +20,7 @@ export default function Billing() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          customerId: userData.stripeCustomerId,
+          customerId: userData.stripe_customer_id,
           email: user.email,
         }),
       });

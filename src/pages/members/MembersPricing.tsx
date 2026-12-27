@@ -16,7 +16,7 @@ export default function MembersPricing({ publicView = false }: { publicView?: bo
               Ocean Tide Drop AI SURFER serves small businesses across the United States from Charleston, SC. We help you spot gaps in how ChatGPT and Google AI Overviews describe your business and how your team follows up with leads.
             </p>
             <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-100">
-              Start with the Free AI Wave Check. For a closer look at AI visibility, choose the $97 AEO Wave Audit. For missed inquiries and follow-up gaps, choose the $197 Lead Leak Review. Paid services are separate, and monthly support is optional.
+              Start with the Free AI Wave Check. For a closer look at AI visibility, choose the $97 AI Surfer Wave Audit. For missed inquiries and follow-up gaps, choose the $197 Lead Leak Review. Paid services are separate, and monthly support is optional.
             </p>
             <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-100">
               For local AEO answers, read{" "}

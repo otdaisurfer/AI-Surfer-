@@ -5,6 +5,7 @@ import {
   samePath,
 } from "./app-routes";
 import { notFoundResponse } from "./not-found-page";
+import { isToolkitDeliveryPath } from "./api/toolkitLanding";
 import { isBlockedPaidToolkitPdf } from "../src/pages/toolkit/toolkitPdfAccess";
 
 type Next = (request?: Request) => Promise<Response>;
@@ -35,11 +36,21 @@ export async function handleRouteStatus(
   if (pathname === "/api" || pathname.startsWith("/api/")) return next();
 
   const finish = (result: Response) => {
-    if (method !== "HEAD") return result;
-    return new Response(null, {
+    // A checkout reference or order ID can be present even before sign-in.
+    const delivery = isToolkitDeliveryPath(pathname)
+      || /^\/audit\/(?:success|intake|report\/[^/]+)\/?$/i.test(pathname);
+    if (method !== "HEAD" && !delivery) return result;
+    const headers = new Headers(result.headers);
+    if (delivery) {
+      headers.set("Cache-Control", "private, no-store");
+      headers.set("CDN-Cache-Control", "no-store");
+      headers.set("Referrer-Policy", "no-referrer");
+      headers.set("X-Robots-Tag", "noindex, nofollow");
+    }
+    return new Response(method === "HEAD" ? null : result.body, {
       status: result.status,
       statusText: result.statusText,
-      headers: result.headers,
+      headers,
     });
   };
 
@@ -47,6 +58,23 @@ export async function handleRouteStatus(
 
   const url = new URL(request.url);
   const legacyPath = pathname.replace(/\/$/, "");
+  // Retired purchase URL reported by Search Console. Support handles billing,
+  // downloads and purchase recovery without granting access or starting checkout.
+  // Keep this exact and production-host scoped; do not forward old query tokens.
+  if (
+    legacyPath === "/purchases" &&
+    (url.host === "aisurfer.surf" || url.host === "www.aisurfer.surf")
+  ) {
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: "https://aisurfer.surf/support#purchase-help",
+        "Cache-Control": "private, no-store",
+        "CDN-Cache-Control": "no-store",
+        "Referrer-Policy": "no-referrer",
+      },
+    });
+  }
   if (legacyPath === "/reviews" || legacyPath === "/home") {
     url.pathname = legacyPath === "/reviews" ? "/pricing" : "/";
     return Response.redirect(url.toString(), 301);

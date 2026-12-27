@@ -22,8 +22,5 @@ function createServer() {
 	return server;
 }
 
-export default {
-	fetch(request, env, ctx) {
-		return createMcpHandler(createServer)(request, env, ctx);
-	},
-} satisfies ExportedHandler;
+// Use the SDK's handler directly so its request and response types stay paired.
+export default { fetch: createMcpHandler(createServer) };

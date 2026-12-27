@@ -1,3 +1,4 @@
+import type { ScheduledController, ExecutionContext } from "@cloudflare/workers-types";
 import {
   drainHubSpotRetryQueue,
   type D1Like,

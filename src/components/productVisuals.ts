@@ -7,13 +7,13 @@ export const PRODUCT_VISUALS = [
   },
   {
     "slug": "lead-leak-finder",
-    "name": "Lead Leak Finder",
+    "name": "Lead Leak Review",
     "description": "Find where leads slip away.",
     "href": "/#lead-leak-finder"
   },
   {
     "slug": "aeo-geo-wave-audit",
-    "name": "AEO Wave Audit",
+    "name": "AI Surfer Wave Audit",
     "description": "Discover gaps across AI answers and generative search.",
     "href": "/members/pricing"
   },

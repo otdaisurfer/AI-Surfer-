@@ -1,5 +1,4 @@
 import type { WaveAuditAnswers, WaveAuditResult } from "./types";
-import { supabase } from "../../lib/supabase";
 
 export interface LeadCapturePayload {
   email: string;
@@ -65,8 +64,8 @@ export async function saveWaveAuditLead(
         const contentType = response.headers.get("Content-Type") || "";
         if (contentType.includes("application/json")) {
           const body = await response.json() as { status?: string; submissionId?: string };
-          if (body.status === "saved") {
-            return { status: "saved", submissionId: body.submissionId || payload.submissionId };
+          if (body.status === "saved" && body.submissionId === payload.submissionId) {
+            return { status: "saved", submissionId: payload.submissionId };
           }
         }
       }
@@ -75,19 +74,6 @@ export async function saveWaveAuditLead(
     } catch (error) {
       lastError = error;
     }
-  }
-
-  try {
-    const { error } = await supabase
-      .from("wave_audit_leads")
-      .insert(record);
-
-    if (!error || error.code === "23505") {
-      return { status: "saved", submissionId: payload.submissionId };
-    }
-    lastError = error;
-  } catch (error) {
-    lastError = error;
   }
 
   console.error("Wave Audit lead capture confirmation failed:", lastError);

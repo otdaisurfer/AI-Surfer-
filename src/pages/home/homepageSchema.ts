@@ -18,7 +18,7 @@ export function homepageEntityJsonLd() {
       url: "https://aisurfer.surf/",
       name: "Ocean Tide Drop AI SURFER | AEO for U.S. Small Businesses",
       description:
-        "AI SURFER helps small businesses across the United States improve visibility in AI answers. Based in Charleston, SC. Explore the $97 AEO Wave Audit.",
+        "AI SURFER helps small businesses across the United States improve visibility in AI answers. Based in Charleston, SC. Explore the $97 AI Surfer Wave Audit.",
       isPartOf: { "@id": websiteId },
       about: { "@id": organizationId },
     },

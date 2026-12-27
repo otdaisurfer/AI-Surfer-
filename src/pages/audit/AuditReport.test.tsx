@@ -16,7 +16,7 @@ describe("AuditReport", () => {
         </Routes>
       </MemoryRouter>,
     );
-    expect(html).toContain("Building Your AEO Wave Audit");
+    expect(html).toContain("Building Your AI Surfer Wave Audit");
     expect(html).toContain("AI Fin is turning your score into a practical plan");
   });
 });

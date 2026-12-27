@@ -1,0 +1,305 @@
+name: Toolkit provider integration (isolated)
+on:
+  push:
+    branches: [review/checkout-fulfillment-20261223]
+    paths: ['.github/workflows/toolkit-provider-review.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  local-supabase:
+    name: Real local Auth, PostgREST and private Storage
+    if: github.repository == 'otdaisurfer/AI-Surfer-' && github.ref == 'refs/heads/review/checkout-fulfillment-20261223'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1
+        with:
+          version: 2.67.1
+      - name: Start a new unlinked local stack
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_PROJECT_ID
+          mkdir "$RUNNER_TEMP/toolkit-test-stack"
+          cd "$RUNNER_TEMP/toolkit-test-stack"
+          supabase init
+          test ! -e supabase/.temp/project-ref
+          supabase start -x studio,edge-runtime,logflare,vector,realtime,supavisor > start.log 2>&1 || { echo 'Local stack startup failed; no remote connection attempted.'; exit 1; }
+          supabase status -o json > status.json 2>status.log
+      - name: Verify real local provider boundaries with synthetic fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          export TOOLKIT_LOCAL_STATUS="$RUNNER_TEMP/toolkit-test-stack/status.json"
+          node --import ./tests/offline-resolver.mjs --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          import { createHash, randomBytes } from 'node:crypto';
+          import { execFileSync } from 'node:child_process';
+          import { createToolkitEntitlementStore } from './functions/api/toolkitEntitlementStore.ts';
+          import { handleToolkitLanding } from './functions/api/toolkitLanding.ts';
+          import { handleToolkitSession } from './functions/api/toolkit-session.ts';
+          import { handleToolkitPdf } from './functions/api/toolkit-pdf.ts';
+          import { recoverFromVerifiedReceipt } from './functions/api/toolkitBuyerRecovery.ts';
+          import { resetToolkitPurchaseGuards } from './functions/api/toolkitPurchase.ts';
+
+          // Never call a hosted project, Stripe, or any production API. Only Docker loopback is allowed.
+          const settings = JSON.parse(readFileSync(process.env.TOOLKIT_LOCAL_STATUS, 'utf8'));
+          const api = new URL(settings.API_URL);
+          const database = new URL(settings.DB_URL);
+          assert.equal(api.origin, 'http://127.0.0.1:54321');
+          assert.equal(api.pathname, '/');
+          assert.equal(database.protocol, 'postgresql:');
+          assert.equal(database.hostname, '127.0.0.1');
+          assert.equal(database.port, '54322');
+          assert.equal(database.pathname, '/postgres');
+          assert.ok(settings.ANON_KEY && settings.SERVICE_ROLE_KEY);
+          const anonKey = settings.ANON_KEY, serviceKey = settings.SERVICE_ROLE_KEY;
+          const rawFetch = globalThis.fetch;
+          globalThis.fetch = async () => { throw Error('Uninjected network blocked in isolated test'); };
+          const local = (path, options = {}) => {
+            assert.ok(path.startsWith('/') && !path.startsWith('//'));
+            const url = new URL(path, api);
+            assert.equal(url.origin, api.origin);
+            return rawFetch(url, { ...options, redirect: 'error', signal: AbortSignal.timeout(15000) });
+          };
+          const authHeaders = (key, jwt = key, extra = {}) => ({ apikey: key, Authorization: 'Bearer ' + jwt, ...extra });
+          const jsonHeaders = (key, jwt = key, extra = {}) => authHeaders(key, jwt, { 'Content-Type': 'application/json', ...extra });
+          const service = (path, options = {}) => local(path, { ...options, headers: { ...authHeaders(serviceKey), ...options.headers } });
+          const expectOk = (r, label) => assert.ok(r.ok, `${label}: status ${r.status}`);
+          const deny = (r, label) => assert.ok(!r.ok, `${label}: expected denial, got ${r.status}`);
+          const forbidden = (r, label) => assert.ok([401, 403].includes(r.status), `${label}: expected 401/403, got ${r.status}`);
+          const sql = (...args) => execFileSync('psql', [settings.DB_URL, '-X', '-v', 'ON_ERROR_STOP=1', ...args], { stdio: 'pipe' });
+          const gates = [];
+          const gate = name => { gates.push(name); console.log(`PASS ${gates.length}: ${name}`); };
+          const STUB_ORIGIN = 'https://mkgnyarwiscttobnytin.supabase.co'; // adapter's production-origin guard remains unchanged
+          const forward = async (urlValue, opts = {}) => {
+            const url = new URL(urlValue);
+            assert.equal(url.origin, STUB_ORIGIN);
+            assert.ok(url.pathname === '/auth/v1/user' || url.pathname === '/rest/v1/toolkit_entitlements' || url.pathname.startsWith('/storage/v1/object/authenticated/toolkit-paid/'));
+            assert.equal(opts.redirect, 'error');
+            return local(url.pathname + url.search, opts);
+          };
+          const PDF = Buffer.from('%PDF-1.7\nSYNTHETIC CI FIXTURE ONLY - NOT THE PAID DOCUMENT\n%%EOF');
+          const HASH = createHash('sha256').update(PDF).digest('hex');
+          const ENV = { SUPABASE_URL: STUB_ORIGIN, SUPABASE_SERVICE_ROLE_KEY: serviceKey, SUPABASE_ANON_KEY: anonKey, STRIPE_SECRET_KEY: 'synthetic-not-a-stripe-key', TOOLKIT_PDF_SHA256: HASH, TOOLKIT_GRANT_SECRET: randomBytes(32).toString('base64url') };
+          const table = '/rest/v1/toolkit_entitlements';
+          const object = `toolkit-paid/complete/revisions/${HASH}/approved-28-page.pdf`;
+          const BASE = 'https://checkout-fixture.invalid';
+          const A_EMAIL = 'buyer-ci@example.com';
+          const B_EMAIL = 'other-ci@example.com';
+          const A_SESSION = 'cs_live_ci_synthetic_A';
+          const B_SESSION = 'cs_live_ci_synthetic_B';
+          const A_PI = 'pi_ci_synthetic_A';
+          const B_PI = 'pi_ci_synthetic_B';
+          const C_SESSION = 'cs_live_ci_synthetic_collision';
+          const receipt = (id, email, intent, complete = true) => {
+            const amount = complete ? 9700 : 6700;
+            return { id, object: 'checkout.session', livemode: true, mode: 'payment', amount_total: amount, amount_subtotal: amount, currency: 'usd', payment_status: 'paid', status: 'complete', customer_details: { email }, payment_link: complete ? 'plink_1Ulj4EEx9w41hLckI0ibk5oJ' : 'plink_1Ulj4FEx9w41hLck5MDz2TaD', line_items: { has_more: false, data: [{ quantity: 1, price: { id: complete ? 'price_1Ulj4BEx9w41hLckgqvUhvDX' : 'price_1Ulj4CEx9w41hLckYnUenoeS', unit_amount: amount, currency: 'usd', product: 'prod_VnJhEUUkRv1B9w' } }] }, payment_intent: { id: intent, object: 'payment_intent', livemode: true, status: 'succeeded', currency: 'usd', amount_received: amount, latest_charge: { id: 'ch_ci_synthetic', object: 'charge', livemode: true, paid: true, captured: true, status: 'succeeded', currency: 'usd', amount, refunded: false, amount_refunded: 0, disputed: false } } };
+          };
+          const sessions = new Map([[A_SESSION, receipt(A_SESSION, A_EMAIL, A_PI)], [B_SESSION, receipt(B_SESSION, B_EMAIL, B_PI, false)], [C_SESSION, receipt(C_SESSION, B_EMAIL, A_PI)]]);
+          const mockStripe = async (urlValue, opts) => {
+            const url = new URL(urlValue);
+            assert.equal(url.origin, 'https://api.stripe.com');
+            assert.ok(url.pathname.startsWith('/v1/checkout/sessions/'));
+            assert.equal(opts.headers.Authorization, 'Bearer synthetic-not-a-stripe-key');
+            assert.equal(opts.redirect, 'error');
+            assert.deepEqual(url.searchParams.getAll('expand[]'), ['line_items', 'payment_intent.latest_charge']);
+            const result = sessions.get(url.pathname.split('/').at(-1));
+            return result ? Response.json(result) : new Response(null, { status: 404 });
+          };
+          const store = createToolkitEntitlementStore(ENV, forward);
+          const providers = { auth: forward, storage: forward, stripe: mockStripe };
+          const deps = { store, providers };
+          const req = (path, token = null, cookie = null, method = 'GET') => {
+            const headers = {};
+            if (token) headers.Authorization = `Bearer ${token}`;
+            if (cookie) headers.Cookie = cookie;
+            if (method === 'POST') headers.Origin = BASE;
+            return new Request(BASE + path, { method, headers });
+          };
+          const status = token => handleToolkitSession(req('/api/toolkit-session', token), ENV, deps);
+          const claim = (token, cookie) => handleToolkitSession(req('/api/toolkit-session', token, cookie, 'POST'), ENV, deps);
+          const download = (token, alias = 'bundle', method = 'GET') => handleToolkitPdf(req('/api/toolkit-pdf?file=' + alias, token, null, method), ENV, deps);
+          const expectPrivate = r => {
+            assert.equal(r.status, 200);
+            assert.equal(r.headers.get('Content-Type'), 'application/pdf');
+            assert.equal(r.headers.get('Cache-Control'), 'private, no-store');
+            assert.equal(r.headers.get('Vary'), 'Authorization, Cookie');
+            assert.equal(r.headers.get('Content-Length'), String(PDF.length));
+            assert.match(r.headers.get('Content-Disposition'), /^attachment;/);
+            assert.equal(r.headers.get('Referrer-Policy'), 'no-referrer');
+          };
+          const expectRouteDenial = (r, code) => {
+            assert.equal(r.status, code);
+            assert.equal(r.headers.get('Cache-Control'), 'private, no-store');
+            assert.notEqual(r.headers.get('Content-Type'), 'application/pdf');
+          };
+          const readRows = async () => {
+            const r = await service(table + '?select=stripe_session_id,stripe_payment_intent_id,buyer_subject,revoked_at');
+            expectOk(r, 'service role read');
+            return r.json();
+          };
+          const login = async (email, password) => {
+            const r = await local('/auth/v1/token?grant_type=password', { method: 'POST', headers: jsonHeaders(anonKey), body: JSON.stringify({ email, password }) });
+            expectOk(r, 'local password login');
+            const token = (await r.json()).access_token;
+            assert.equal(typeof token, 'string');
+            return token;
+          };
+          const newUser = async email => {
+            const password = randomBytes(24).toString('hex');
+            const r = await service('/auth/v1/admin/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password, email_confirm: true }) });
+            expectOk(r, 'local admin creates fictional confirmed user');
+            const user = await r.json();
+            const token = await login(email, password);
+            const identity = await local('/auth/v1/user', { headers: authHeaders(anonKey, token) });
+            expectOk(identity, 'local Auth JWT verification');
+            const verified = await identity.json();
+            assert.equal(verified.id, user.id);
+            assert.equal(verified.email, email);
+            assert.equal(verified.aud, 'authenticated');
+            assert.equal(verified.is_anonymous, false);
+            assert.ok(verified.email_confirmed_at);
+            return { email, password, token, subject: user.id };
+          };
+          try {
+            // Apply the existing exact proposed migration ONLY to the verified loopback database.
+            sql('-f', 'proposed-migrations/toolkit_entitlements.sql');
+            sql('-c', "NOTIFY pgrst, 'reload schema';");
+            let ready = false;
+            for (let i = 0; i < 20 && !ready; i++) {
+              const r = await service(table + '?select=stripe_session_id&limit=1');
+              ready = r.ok;
+              await r.arrayBuffer();
+              if (!ready) await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+            assert.ok(ready, 'local PostgREST picked up the proposed migration');
+            assert.deepEqual(await readRows(), []);
+            gate('Existing entitlement migration applied and visible through real local PostgREST');
+            const a = await newUser(A_EMAIL), b = await newUser(B_EMAIL);
+            assert.notEqual(a.subject, b.subject);
+            gate('Real local Auth confirms two distinct users and issues verified JWTs');
+            const fakeRow = { stripe_session_id: A_SESSION, stripe_payment_intent_id: A_PI, buyer_subject: a.subject };
+            for (const jwt of [anonKey, a.token, b.token]) {
+              forbidden(await local(table + '?select=*', { headers: authHeaders(anonKey, jwt) }), 'browser cannot read entitlement rows');
+              forbidden(await local(table, { method: 'POST', headers: jsonHeaders(anonKey, jwt), body: JSON.stringify(fakeRow) }), 'browser cannot create entitlement rows');
+            }
+            assert.deepEqual(await readRows(), []);
+            gate('Anonymous and both authenticated client roles denied direct database reads and writes');
+            let r = await service('/storage/v1/bucket', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: 'toolkit-paid', name: 'toolkit-paid', public: false }) });
+            expectOk(r, 'create private synthetic bucket');
+            r = await service('/storage/v1/bucket/toolkit-paid');
+            expectOk(r, 'read bucket configuration');
+            assert.equal((await r.json()).public, false);
+            r = await service('/storage/v1/object/' + object, { method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: PDF });
+            expectOk(r, 'upload synthetic PDF');
+            r = await service('/storage/v1/object/authenticated/' + object);
+            expectOk(r, 'service reads private synthetic PDF');
+            assert.deepEqual(Buffer.from(await r.arrayBuffer()), PDF);
+            gate('Real private Storage preserves exact bytes and private-bucket setting');
+            deny(await local('/storage/v1/object/public/' + object), 'public object URL denied');
+            for (const jwt of [anonKey, a.token, b.token]) {
+              deny(await local('/storage/v1/object/authenticated/' + object, { headers: authHeaders(anonKey, jwt) }), 'client cannot bypass route with raw object URL');
+            }
+            gate('Public URL and raw anonymous/authenticated Storage reads denied');
+            const landing = await handleToolkitLanding(req('/toolkit-access?session_id=' + A_SESSION), ENV);
+            assert.equal(landing.status, 303);
+            assert.equal(landing.headers.get('Location'), BASE + '/toolkit-access');
+            const cookie = landing.headers.get('Set-Cookie').split(';')[0];
+            assert.ok(!cookie.includes(A_SESSION));
+            assert.match(landing.headers.get('Set-Cookie'), /Secure; HttpOnly; SameSite=Lax/);
+            expectRouteDenial(await claim(null, cookie), 401);
+            expectRouteDenial(await claim(b.token, cookie), 403);
+            expectRouteDenial(await claim('invalid-jwt', cookie), 403);
+            expectRouteDenial(await download(a.token), 403);
+            assert.deepEqual(await readRows(), []);
+            gate('Sealed receipt is not authentication; wrong buyer, forged JWT and unclaimed download denied');
+            resetToolkitPurchaseGuards();
+            const claims = await Promise.all([claim(a.token, cookie), claim(a.token, cookie), claim(a.token, cookie)]);
+            for (const c of claims) { assert.equal(c.status, 200); assert.deepEqual(await c.json(), { verified: true }); }
+            const rows = await readRows();
+            assert.deepEqual(rows, [{ ...fakeRow, revoked_at: null }]);
+            gate('Three concurrent verified claims persist exactly one buyer-bound entitlement');
+            forbidden(await service(table + '?stripe_session_id=eq.' + A_SESSION, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ buyer_subject: b.subject }) }), 'service role cannot reassign entitlement');
+            forbidden(await service(table + '?stripe_session_id=eq.' + A_SESSION, { method: 'DELETE' }), 'service role cannot delete entitlement');
+            assert.equal(await store.claim({ sessionId: A_SESSION, paymentIntentId: A_PI, subject: b.subject, revoked: false }), false);
+            assert.equal(await recoverFromVerifiedReceipt(b.token, C_SESSION, ENV, store, providers), false);
+            assert.deepEqual(await readRows(), rows);
+            gate('Service update/delete, other-subject rebind, and duplicate payment-intent collision denied');
+            resetToolkitPurchaseGuards();
+            const fresh = await login(a.email, a.password);
+            r = await status(fresh);
+            assert.equal(r.status, 200);
+            assert.deepEqual(await r.json(), { verified: true, edition: 'complete' });
+            for (const alias of ['toolkit', 'bundle']) {
+              r = await download(fresh, alias);
+              expectPrivate(r);
+              assert.deepEqual(Buffer.from(await r.arrayBuffer()), PDF);
+            }
+            r = await download(fresh, 'bundle', 'HEAD');
+            expectPrivate(r);
+            assert.equal((await r.arrayBuffer()).byteLength, 0);
+            expectRouteDenial(await download(null), 401);
+            expectRouteDenial(await download(b.token), 403);
+            gate('Buyer re-login restores no-repurchase access; both download aliases return exact private bytes and safe HEAD');
+            resetToolkitPurchaseGuards();
+            const charge = sessions.get(A_SESSION).payment_intent.latest_charge;
+            charge.refunded = true; charge.amount_refunded = 9700;
+            expectRouteDenial(await download(fresh), 403);
+            charge.refunded = false; charge.amount_refunded = 0; charge.disputed = true;
+            expectRouteDenial(await download(fresh), 403);
+            charge.disputed = false;
+            expectPrivate(await download(fresh));
+            gate('Synthetic refund and dispute evidence blocks download on every re-verification');
+            // Independently verified prior receipt; exactly one new binding, no redirect/purchase/real support endpoint.
+            assert.equal(await recoverFromVerifiedReceipt(b.token, B_SESSION, ENV, store, providers), true);
+            assert.equal(await recoverFromVerifiedReceipt(b.token, B_SESSION, ENV, store, providers), true);
+            r = await status(b.token);
+            assert.equal(r.status, 200);
+            assert.deepEqual(await r.json(), { verified: true, edition: 'essential' });
+            r = await download(b.token);
+            expectPrivate(r);
+            assert.deepEqual(Buffer.from(await r.arrayBuffer()), PDF);
+            assert.equal((await readRows()).length, 2);
+            gate('Verified prior receipt recovery persists after missing return URL without repurchase');
+            r = await service('/storage/v1/object/' + object, { method: 'PUT', headers: { 'Content-Type': 'application/pdf' }, body: Buffer.concat([PDF, Buffer.from('\nchanged')]) });
+            expectOk(r, 'replace synthetic fixture to test digest rejection');
+            expectRouteDenial(await download(fresh), 403);
+            r = await service('/storage/v1/object/' + object, { method: 'PUT', headers: { 'Content-Type': 'application/pdf' }, body: PDF });
+            expectOk(r, 'restore synthetic fixture');
+            expectPrivate(await download(fresh));
+            gate('Storage content-hash mismatch fails closed; expected bytes recover when restored');
+            // Privileged revocation is performed only by local PostgreSQL fixture admin, not the service adapter.
+            sql('-c', "UPDATE public.toolkit_entitlements SET revoked_at = now() WHERE stripe_session_id = 'cs_live_ci_synthetic_A';");
+            expectRouteDenial(await download(fresh), 403);
+            assert.equal(await recoverFromVerifiedReceipt(fresh, A_SESSION, ENV, store, providers), false);
+            expectPrivate(await download(b.token));
+            gate('Revoked buyer cannot reclaim; unrelated verified buyer remains authorized');
+            assert.equal(gates.length, 13);
+            console.log(`${gates.length}/${gates.length} local provider integration gates passed; Stripe responses were synthetic; no hosted calls.`);
+          } catch (error) {
+            // Avoid logging tokens, local credentials, response payloads or personal data.
+            console.error(`Isolated provider gate ${gates.length + 1} failed: ${error.name}: ${error.message?.split('\n')[0]?.slice(0, 180)}`);
+            process.exitCode = 1;
+          }
+          NODE
+      - name: Stop and discard local test stack
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_PROJECT_ID
+          if [ -d "$RUNNER_TEMP/toolkit-test-stack/supabase" ]; then
+            cd "$RUNNER_TEMP/toolkit-test-stack"
+            supabase stop --no-backup >/dev/null 2>&1
+          fi

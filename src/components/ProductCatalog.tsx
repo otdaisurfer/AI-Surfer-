@@ -17,10 +17,10 @@ interface Product {
 const products: Product[] = [
   {
     stage: 'DISCOVER',
-    name: 'AEO Wave Audit™',
+    name: 'Free AI Wave Check',
     category: 'AI Visibility & Discovery',
-    description: 'Find the visibility gaps that keep AI systems from understanding, trusting, citing, and recommending your business.',
-    cta: 'Run the Wave Audit',
+    description: 'Answer five questions to find your biggest AI opportunity and a practical first step.',
+    cta: 'Start Free AI Wave Check',
     href: '/wave-check',
     image: '/packages/aeo-wave-audit-ocean-tech.png',
     badge: '/product-icons/aeo-wave-audit.png',

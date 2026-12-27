@@ -28,6 +28,7 @@ const payload = {
     opportunities: ["Faster lead response", "Automated follow-up"],
     recommendedAgent: "Sales Rider" as const,
     confidenceLabel: "High opportunity",
+    revenueLeaks: [],
   },
   source: "wave-audit" as const,
   submissionId: "5ed95f2f-1321-4aa8-bc88-f8f952cc6975",
@@ -109,7 +110,7 @@ describe("saveWaveAuditLead", () => {
     expect(fetchMock.mock.calls[0]).toEqual(fetchMock.mock.calls[1]);
   });
 
-  it("returns an honest uncertain state after two failed attempts and a failed fallback", async () => {
+  it("returns an honest uncertain state after two failed attempts without direct DB access", async () => {
     const fetchMock = vi.fn()
       .mockRejectedValueOnce(new TypeError("Failed to fetch"))
       .mockRejectedValueOnce(new TypeError("Failed to fetch"));
@@ -124,7 +125,7 @@ describe("saveWaveAuditLead", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it("falls back to a direct insert when Cloudflare serves the SPA for the API route", async () => {
+  it("does not bypass the server when Cloudflare returns the SPA", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response("<!doctype html><div id=\"root\"></div>", {
       status: 200,
       headers: { "Content-Type": "text/html" },
@@ -132,30 +133,22 @@ describe("saveWaveAuditLead", () => {
     insertMock.mockResolvedValue({ error: null });
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(saveWaveAuditLead(payload)).resolves.toEqual({
-      status: "saved",
-      submissionId: payload.submissionId,
+    await expect(saveWaveAuditLead(payload)).resolves.toMatchObject({
+      status: "uncertain", submissionId: payload.submissionId,
     });
-
-    expect(fromMock).toHaveBeenCalledWith("wave_audit_leads");
-    expect(insertMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        submission_id: payload.submissionId,
-        email: "surfer@example.com",
-      }),
-    );
+    expect(fromMock).not.toHaveBeenCalled();
   });
 
-  it("treats a duplicate receipt as already saved", async () => {
+  it("never assumes a direct DB duplicate after server failure", async () => {
     const fetchMock = vi.fn()
       .mockRejectedValueOnce(new TypeError("Failed to fetch"))
       .mockRejectedValueOnce(new TypeError("Failed to fetch"));
     insertMock.mockResolvedValue({ error: { code: "23505", message: "duplicate key" } });
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(saveWaveAuditLead(payload)).resolves.toEqual({
-      status: "saved",
-      submissionId: payload.submissionId,
+    await expect(saveWaveAuditLead(payload)).resolves.toMatchObject({
+      status: "uncertain", submissionId: payload.submissionId,
     });
+    expect(fromMock).not.toHaveBeenCalled();
   });
 });

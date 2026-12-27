@@ -1,6 +1,6 @@
 import React from "react";
 
-export default function UpgradeTrailer({ tier }) {
+export default function UpgradeTrailer({ tier }: { tier: string }) {
   return (
     <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/90 backdrop-blur-xl">
 

@@ -17,7 +17,7 @@ export default function PageWrapper({
   showHero?: boolean,
   showLargeLogo?: boolean
 }) {
-  const { user, loading, loginWithGoogle, logout } = useAuth();
+  const { user, userData, loading, loginWithGoogle, logout } = useAuth();
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [navOpen, setNavOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -161,15 +161,15 @@ export default function PageWrapper({
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between p-2 bg-white/5 border border-white/5 rounded-xl">
                 <Link to="/members" className="flex items-center gap-3">
-                  {user.photoURL ? (
-                     <img src={user.photoURL} alt={user.displayName || "User"} className={`w-8 h-8 rounded-full border-2 transition-all ${isActive('/members') ? 'border-cyan-400' : 'border-white/20'}`} />
+                  {userData?.avatar_url ? (
+                     <img src={userData?.avatar_url} alt={userData?.name || "User"} className={`w-8 h-8 rounded-full border-2 transition-all ${isActive('/members') ? 'border-cyan-400' : 'border-white/20'}`} />
                   ) : (
                      <div className={`w-8 h-8 rounded-full bg-white/10 border-2 flex items-center justify-center text-[10px] font-bold text-white transition-all ${isActive('/members') ? 'border-cyan-400' : 'border-white/20'}`}>
                        {user.email?.[0].toUpperCase()}
                      </div>
                   )}
                   <div className="flex flex-col select-none">
-                    <span className="text-[10px] font-black uppercase text-white truncate max-w-[124px]">{user.displayName || 'Active Member'}</span>
+                    <span className="text-[10px] font-black uppercase text-white truncate max-w-[124px]">{userData?.name || 'Active Member'}</span>
                     <span className="text-[8px] font-mono text-zinc-500 truncate max-w-[124px]">{user.email}</span>
                   </div>
                 </Link>
@@ -192,7 +192,7 @@ export default function PageWrapper({
             <button 
               onClick={async () => {
                 try {
-                  await loginWithGoogle(false);
+                  await loginWithGoogle();
                 } catch {
                   alert("Authentication failed. If you are viewing this in the AI Studio preview, popups may be blocked. Please click the arrow/window icon at the top right to open this app in a new tab and try again.");
                 }

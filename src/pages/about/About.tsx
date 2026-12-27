@@ -38,15 +38,14 @@ export default function About() {
         </p>
         <ul className="mt-4 list-disc space-y-2 pl-6 text-lg leading-8 text-slate-300">
           <li>Free AI Wave Check — $0</li>
-          <li>AEO Wave Audit — $97</li>
+          <li>AI Surfer Wave Audit — $97</li>
           <li>Lead Leak Review — $197</li>
           <li>Wave Starter — $497</li>
           <li>Wave Builder — $1,997</li>
           <li>Tsunami Growth — $3,997</li>
-          <li>Membership — $17/mo</li>
         </ul>
         <p className="mt-5 text-lg leading-8 text-slate-300">
-          From the free check, businesses can choose the implementation wave that fits: the AEO Wave Audit
+          From the free check, businesses can choose the implementation wave that fits: the AI Surfer Wave Audit
           ($97), Wave Starter ($497), Wave Builder ($1,997), or Tsunami Growth ($3,997) — covering AI
           visibility, generative search, lead flow, follow-up, content, and automation. Compare packages
           on the <a href="/pricing" className="font-bold text-cyan-200 hover:text-white">pricing page</a> or

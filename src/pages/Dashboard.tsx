@@ -1,3 +1,6 @@
+import FeatureGate from "../components/FeatureGate";
+import HeadquartersBridge from "../components/members/HeadquartersBridge";
+
 // 1. Clean Premium Subscription Wall
 function PremiumSubscriptionLock() {
   return (
@@ -13,7 +16,7 @@ function PremiumSubscriptionLock() {
 }
 
 // 2. Updated Router View
-function MainView({ view }) {
+export default function MainView({ view }: { view: string }) {
   if (view === "tools") {
     return (
       <div className="space-y-6">
@@ -23,7 +26,7 @@ function MainView({ view }) {
         
         {/* FeatureGate now falls back directly to the existing access information */}
         <FeatureGate fallback={<PremiumSubscriptionLock />}>
-          <ToolsGrid />
+          <HeadquartersBridge />
         </FeatureGate>
       </div>
     );

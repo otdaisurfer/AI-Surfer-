@@ -6,7 +6,7 @@ export default function LockedContent({
   isLocked,
   onUpgrade,
   title = "Premium Content Locked",
-}) {
+}: { children: React.ReactNode; isLocked: boolean; onUpgrade: () => void; title?: string }) {
   return (
     <div className="relative group overflow-hidden rounded-2xl">
 

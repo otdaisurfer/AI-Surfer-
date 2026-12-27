@@ -1,3 +1,4 @@
+import { useFirestoreIdentity } from "../../hooks/useFirestoreIdentity";
 import React, { useState, useEffect } from "react";
 import PageWrapper from "../../components/PageWrapper";
 import { useAuth } from "../../hooks/useAuth";
@@ -17,13 +18,15 @@ interface PaymentRecord {
 
 export default function Profile() {
   const { user, userData, loading } = useAuth();
+  const identity = useFirestoreIdentity(user?.id);
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
 
   useEffect(() => {
-    if (user) {
+    setPayments([]);
+    if (identity) {
       const q = query(
         collection(db, 'payments'),
-        where('userId', '==', user.uid),
+        where('userId', '==', identity.uid),
         orderBy('createdAt', 'desc')
       );
       
@@ -38,7 +41,7 @@ export default function Profile() {
       
       return () => unsubscribe();
     }
-  }, [user]);
+  }, [identity]);
 
   if (loading) {
     return (
@@ -101,7 +104,7 @@ export default function Profile() {
     return <Navigate to="/" replace />;
   }
 
-  const subStatus = userData?.subscriptionStatus || 'none';
+  const subStatus = userData?.status || 'none';
 
   return (
     <PageWrapper maxWidth="max-w-7xl" showHero={false}>
@@ -115,19 +118,19 @@ export default function Profile() {
           <div className="md:col-span-2 space-y-8">
             <div className="glass-card p-8 rounded-3xl border border-[#00eaff]/20 relative overflow-hidden bg-white/5 backdrop-blur-md">
               <div className="flex items-center gap-6 mb-8 pb-8 border-b border-white/10">
-                {user.photoURL ? (
-                  <img src={user.photoURL} alt={user.displayName || "User"} className="w-24 h-24 rounded-full border-4 border-[#00eaff]" />
+                {userData?.avatar_url ? (
+                  <img src={userData?.avatar_url} alt={userData?.name || "User"} className="w-24 h-24 rounded-full border-4 border-[#00eaff]" />
                 ) : (
                   <div className="w-24 h-24 rounded-full bg-[#00eaff]/20 border-4 border-[#00eaff] flex items-center justify-center text-4xl font-bold">
                     {user.email?.[0].toUpperCase()}
                   </div>
                 )}
                 <div>
-                  <h2 className="text-2xl font-bold text-white">{user.displayName || "Surfer"}</h2>
+                  <h2 className="text-2xl font-bold text-white">{userData?.name || "Surfer"}</h2>
                   <p className="text-cyan-200">{user.email}</p>
                   <div className="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] font-black uppercase tracking-widest text-[#00eaff]">
                     <ShieldCheck className="w-3 h-3" />
-                    {userData?.role || 'Surfer'}
+                    {userData?.tier || 'Surfer'}
                   </div>
                 </div>
               </div>
@@ -135,13 +138,13 @@ export default function Profile() {
               <div className="grid sm:grid-cols-2 gap-8">
                 <div>
                   <h3 className="text-xs font-black uppercase tracking-widest text-white/40 mb-2">Account ID</h3>
-                  <p className="text-sm font-mono bg-black/40 p-3 rounded-lg text-white/70 border border-white/10 break-all">{user.uid}</p>
+                  <p className="text-sm font-mono bg-black/40 p-3 rounded-lg text-white/70 border border-white/10 break-all">{user.id}</p>
                 </div>
                 
                 <div>
                   <h3 className="text-xs font-black uppercase tracking-widest text-white/40 mb-2">Provider</h3>
                   <p className="text-sm bg-black/40 p-3 rounded-lg text-white/70 border border-white/10 capitalize">
-                    {user.providerData[0]?.providerId.split('.')[0] || "Unknown"}
+                    {user.identities?.[0]?.provider || "Unknown"}
                   </p>
                 </div>
               </div>

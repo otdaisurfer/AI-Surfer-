@@ -18,8 +18,8 @@ export function useRealtimeUsers(email: string | null) {
           filter: `email=eq.${email}`,
         },
         (payload) => {
-          const newTier = payload.new?.tier;
-          if (newTier) setTier(newTier);
+          const newTier = "tier" in payload.new ? payload.new.tier : undefined;
+          if (typeof newTier === "string" && newTier) setTier(newTier);
         }
       )
       .subscribe();

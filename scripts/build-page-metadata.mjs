@@ -6,12 +6,12 @@ const brand = "Ocean Tide Drop AI SURFER";
 export const publicPages = {
   services: [
     "AI Services",
-    "Explore AI services for small businesses nationwide, including the $97 AEO Wave Audit and $197 Lead Leak Review. AI SURFER is based in Charleston, SC.",
+    "Explore AI services for small businesses nationwide, including the $97 AI Surfer Wave Audit and $197 Lead Leak Review. AI SURFER is based in Charleston, SC.",
     "AI Services for U.S. Small Businesses | AI SURFER",
   ],
   pricing: [
     "AI SURFER Pricing",
-    "Compare AI SURFER pricing for small businesses nationwide, from the Free AI Wave Check to the $97 AEO Wave Audit and $497 Wave Starter. Based in Charleston, SC.",
+    "Compare AI SURFER pricing for small businesses nationwide, from the Free AI Wave Check to the $97 AI Surfer Wave Audit and $497 Wave Starter. Based in Charleston, SC.",
     "AI Service Pricing for U.S. Small Businesses | AI SURFER",
   ],
   products: ["AI SURFER Products", "Explore AI SURFER tools and resources for small businesses."],
@@ -33,8 +33,8 @@ export const publicPages = {
 };
 
 export const privatePages = {
-  "toolkit-access": ["Your AI Wave Check Toolkit", "Download your AI Wave Check Toolkit and open your Notion workspace."],
-  "toolkit-download": ["You're in — your AI Wave Check Toolkit", "Download the 20-page AI Wave Check Toolkit PDF and open the Notion toolkit. No giant AI project required."],
+  "toolkit-access": ["Secure AI Wave Check Toolkit access", "Verify your purchase to access the 28-page Toolkit and request private workspace access."],
+  "toolkit-download": ["Secure AI Wave Check Toolkit access", "Verify your purchase to access the 28-page Toolkit and request private workspace access."],
 };
 
 const offerCatalogs = {
