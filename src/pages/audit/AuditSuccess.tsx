@@ -31,9 +31,9 @@ export default function AuditSuccess() {
           </>
         ) : (
           <>
+            <p className="mt-3 text-sm leading-6 text-slate-300">Keep your Stripe receipt for your records. Do not pay again. Check your sending address before pressing Send.</p>
             <p className="mx-auto mt-4 max-w-xl leading-7 text-slate-300">If you completed checkout, email us from the address you used at Stripe. Include your business name, website if you have one, and your main goal for the audit.</p>
-            <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-400">We’ll verify your payment in Stripe before starting your audit. Keep your Stripe receipt for your records. Do not pay again.</p>
-            <p className="mt-3 text-sm leading-6 text-slate-300">The email button opens a draft. Check your sending address, fill in your details and press Send in your email app.</p>
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-400">We’ll verify your payment in Stripe before starting your audit. The button opens a draft. Fill in your details and press Send in your email app.</p>
             <a href={AUDIT_SUPPORT_LINK} className="mt-8 inline-flex rounded-full bg-gradient-to-r from-cyan-300 to-teal-300 px-7 py-4 font-black text-slate-950">Email My Audit Details</a>
             <p className="mt-4 text-sm text-slate-300">If no draft opens, <a href={GMAIL_COMPOSE_LINK} target="_blank" rel="noopener noreferrer" className="text-cyan-200 underline">open Gmail</a> or write to <a href={`mailto:${AUDIT_SUPPORT_EMAIL}`} className="break-all text-cyan-200 underline">{AUDIT_SUPPORT_EMAIL}</a>.</p>
           </>
