@@ -6,13 +6,13 @@ const brand = "Ocean Tide Drop AI SURFER";
 export const publicPages = {
   services: [
     "AI Services",
-    "AI SURFER services for Charleston, SC small businesses (Charleston, South Carolina, not Charleston, WV): AEO, AI visibility, the $97 AEO Wave Audit, and the $197 Lead Leak Review.",
-    "AI Services for Charleston, SC Small Businesses | Ocean Tide Drop AI SURFER",
+    "Explore AI services for small businesses nationwide, including the $97 AEO Wave Audit and $197 Lead Leak Review. AI SURFER is based in Charleston, SC.",
+    "AI Services for U.S. Small Businesses | AI SURFER",
   ],
   pricing: [
     "AI SURFER Pricing",
-    "Compare AI SURFER pricing for Charleston, SC small businesses (Charleston, South Carolina, not Charleston, WV), including the Free AI Wave Check, $67 AI Wave Check Toolkit, $97 AEO Wave Audit, Wave Starter, and later implementation waves.",
-    "AI SURFER Pricing for Charleston, SC Small Businesses | Ocean Tide Drop AI SURFER",
+    "Compare AI SURFER pricing for small businesses nationwide, from the Free AI Wave Check and $67 AI Wave Check Toolkit to the $97 AEO Wave Audit and $497 Wave Starter. Based in Charleston, SC.",
+    "AI Service Pricing for U.S. Small Businesses | AI SURFER",
   ],
   products: ["AI SURFER Products", "Explore AI SURFER tools and resources for small businesses."],
   "wave-check": [

@@ -13,10 +13,10 @@ export default function MembersPricing({ publicView = false }: { publicView?: bo
         {publicView ? (
           <>
             <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-100">
-              Ocean Tide Drop AI SURFER helps Charleston, SC small businesses — Charleston, South Carolina, not Charleston, West Virginia — get found in ChatGPT, Google AI Overviews, and other AI answers. Start with the free AI Wave Check. Paid services are separate, and optional monthly support stays collapsed until you ask for it.
+              Ocean Tide Drop AI SURFER serves small businesses across the United States from Charleston, SC. We help you spot gaps in how ChatGPT and Google AI Overviews describe your business and how your team follows up with leads.
             </p>
             <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-100">
-              These services cover AEO, AI visibility, lead follow-up, and practical implementation for local shops and US small businesses, including the $97 AEO Wave Audit and the $197 Lead Leak Review.
+              Start with the Free AI Wave Check. For a closer look at AI visibility, choose the $97 AEO Wave Audit. For missed inquiries and follow-up gaps, choose the $197 Lead Leak Review. Paid services are separate, and monthly support is optional.
             </p>
             <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-100">
               For local AEO answers, read{" "}
