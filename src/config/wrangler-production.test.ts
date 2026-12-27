@@ -26,4 +26,12 @@ describe('production Wrangler bindings', () => {
   it('does not ship the retired Supabase deployment override', () => {
     expect(wrangler).not.toContain('dbpoyuwgmfmrefxwzfnh');
   });
+
+  it('sets the Meta Pixel ID for production builds only', () => {
+    expect(wrangler).toContain('[env.production.vars]');
+    expect(wrangler).toContain('VITE_META_PIXEL_ID = "1529646112445500"');
+    expect(wrangler).not.toMatch(/^\[vars\]/m);
+    expect(wrangler).not.toContain('[env.preview.vars]');
+    expect(wrangler.match(/VITE_META_PIXEL_ID\s*=/g)).toHaveLength(1);
+  });
 });
