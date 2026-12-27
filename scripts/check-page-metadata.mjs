@@ -345,6 +345,37 @@ test("the $97 audit keeps one name on public pages and in llms.txt", async () =>
   }
 });
 
+test("blog index prerenders CollectionPage and Blog JSON-LD for published posts", async () => {
+  const html = await load("blog/index.html");
+  const sitemap = await load("sitemap.xml");
+  assert.match(sitemap, /<loc>https:\/\/aisurfer\.surf\/blog\/<\/loc>\s*<lastmod>2026-12-27<\/lastmod>/);
+  const dom = new JSDOM(html);
+  const blocks = [...dom.window.document.querySelectorAll('script[type="application/ld+json"]')].map((node) => JSON.parse(node.textContent));
+  assert.equal(blocks.length, 1, "blog index should publish one JSON-LD graph");
+  const page = blocks[0];
+  assert.equal(page["@context"], "https://schema.org");
+  assert.equal(page["@type"], "CollectionPage");
+  assert.equal(page["@id"], "https://aisurfer.surf/blog/#webpage");
+  assert.equal(page.url, "https://aisurfer.surf/blog/");
+  assert.equal(page.about?.["@id"], "https://aisurfer.surf/#organization");
+  assert.equal(page.publisher?.["@id"], "https://aisurfer.surf/#organization");
+  assert.equal(page.isPartOf?.["@id"], "https://aisurfer.surf/#website");
+  const blog = page.mainEntity;
+  assert.equal(blog["@type"], "Blog");
+  assert.equal(blog["@id"], "https://aisurfer.surf/blog/");
+  assert.equal(blog.publisher?.["@id"], "https://aisurfer.surf/#organization");
+  const ids = [page["@id"], blog["@id"], ...blog.blogPost.map((post) => post["@id"])];
+  assert.equal(new Set(ids).size, ids.length, "blog JSON-LD @id values must be unique");
+  assert.deepEqual(blog.blogPost.map((post) => post.url).sort(), articles.map((slug) => `${site}/blog/${slug}/`).sort());
+  for (const post of blog.blogPost) {
+    assert.equal(post["@type"], "BlogPosting");
+    assert.match(post.headline, /\S/);
+    assert.ok(html.includes(`href="/blog/${new URL(post.url).pathname.split("/").filter(Boolean).at(-1)}/"`));
+  }
+  assert.doesNotMatch(html, /AEO \+ GEO/);
+  dom.window.close();
+});
+
 for (const [file, heading] of [["privacy.html", "Privacy Policy"], ["terms.html", "Terms of Service"]]) {
   test(`raw HTML for /${file.replace(".html", "")} includes ${heading}`, async () => {
     const html = await load(file);
