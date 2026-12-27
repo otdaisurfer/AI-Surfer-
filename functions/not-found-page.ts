@@ -39,6 +39,7 @@ export const NOT_FOUND_HTML = `<!DOCTYPE html>
     <p>The page you requested does not exist. Head back to shore and catch the next wave.</p>
     <p><a href="/">Return home</a></p>
   </main>
+<script defer src="/lead-tracking.js"></script>
 </body>
 </html>
 `;
