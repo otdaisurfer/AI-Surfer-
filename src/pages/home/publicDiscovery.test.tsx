@@ -46,6 +46,19 @@ describe("public discovery pages", () => {
     ]) {
       expect(readFileSync(file, "utf8")).toContain("G-GVHNNP6Q6C");
     }
+    const blogIndex = readFileSync("public/blog/index.html", "utf8");
+    const blogSchema = JSON.parse(blogIndex.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] ?? "null");
+    expect(blogSchema["@type"]).toBe("CollectionPage");
+    expect(blogSchema["@id"]).toBe("https://aisurfer.surf/blog/#webpage");
+    expect(blogSchema.about).toEqual({ "@id": "https://aisurfer.surf/#organization" });
+    expect(blogSchema.mainEntity["@type"]).toBe("Blog");
+    expect(blogSchema.mainEntity["@id"]).toBe("https://aisurfer.surf/blog/");
+    expect(blogSchema.mainEntity.blogPost.map((post: { url: string }) => post.url)).toEqual(expect.arrayContaining([
+      "https://aisurfer.surf/blog/what-is-an-aeo-check/",
+      "https://aisurfer.surf/blog/charleston-small-business-chatgpt-google-ai-overviews/",
+      "https://aisurfer.surf/blog/what-does-an-aeo-audit-include-and-cost/",
+    ]));
+    expect(readFileSync("public/sitemap.xml", "utf8")).toMatch(/<loc>https:\/\/aisurfer\.surf\/blog\/<\/loc>\s*<lastmod>2026-12-27<\/lastmod>/);
     for (const file of ["public/episodes/index.html", "public/404.html"]) {
       const html = readFileSync(file, "utf8");
       expect(html).toContain('href="/blog/"');
