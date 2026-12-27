@@ -57,6 +57,7 @@
     // Deliberate release interlock. Enable only after the consent integration
     // and GA4 enhanced-measurement outbound-click setting have been verified.
     if (window.__aiSurferContactTrackingReady !== true) return false;
+    if (window.aiSurferAnalyticsConsent && !window.aiSurferAnalyticsConsent.allowed()) return false;
     if (window.navigator.globalPrivacyControl === true ||
         window.navigator.doNotTrack === "1" || window.doNotTrack === "1") return false;
     if (window.location.origin !== "https://aisurfer.surf") return false;

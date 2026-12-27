@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createElement, createContext, useContext, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 
 const AuthContext = createContext();
@@ -99,20 +99,9 @@ export function AuthProvider({ children }) {
     setUserData(null);
   };
 
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        userData,
-        loading,
-        login,
-        signup,
-        logout,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
+  return createElement(AuthContext.Provider, {
+    value: { user, userData, loading, login, signup, logout },
+  }, children);
 }
 
 export const useAuth = () => useContext(AuthContext);

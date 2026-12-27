@@ -1,11 +1,3 @@
-// Static HTML pages are not the SPA, so the default page_view is sent once.
-// index.html uses send_page_view: false because GaTracker reports SPA navigations.
-export const staticGa4Snippet = `<link rel="preconnect" href="https://www.googletagmanager.com" crossorigin>
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-GVHNNP6Q6C"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-GVHNNP6Q6C');
-</script>
+// First-party basic consent gate, shared by static pages and the SPA.
+export const staticGa4Snippet = `<script src="/analytics-consent.js" data-ga4="G-GVHNNP6Q6C"></script>
 `;

@@ -6,57 +6,33 @@ on:
   pull_request:
     branches: [main, develop]
 
-jobs:
-  quality:
-    runs-on: ubuntu-latest
-    name: SonarCloud Analysis
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-      
-      - name: Install dependencies
-        run: npm install
-      
-      - name: Run tests with coverage
-        run: npm test --if-present -- --coverage --watchAll=false
-        continue-on-error: true
-      
-      - name: SonarCloud Scan
-        uses: SonarSource/sonarcloud-github-action@master
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        continue-on-error: true
+permissions:
+  contents: read
 
+jobs:
   coverage:
     runs-on: ubuntu-latest
     name: Coverage Check
+    env:
+      VITE_SUPABASE_URL: https://example.supabase.co
+      VITE_SUPABASE_ANON_KEY: test-anon-key
     steps:
       - uses: actions/checkout@v4
-      
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
-      
-      - name: Install dependencies
-        run: npm install
-      
-      - name: Generate coverage
-        run: npm test --if-present -- --coverage --watchAll=false
-        continue-on-error: true
-      
-      - name: Comment PR with coverage
-        uses: romeovs/lcov-reporter-action@v0.3.1
-        if: github.event_name == 'pull_request'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Generate and verify coverage
+        run: |
+          npm run test:coverage -- --run
+          test -s coverage/lcov.info
+      - name: Save coverage evidence
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          lcov-file: ./coverage/lcov.info
-        continue-on-error: true
+          name: vitest-coverage
+          path: coverage/lcov.info
+          if-no-files-found: error
+          retention-days: 7

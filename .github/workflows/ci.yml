@@ -26,10 +26,19 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Run tests
         run: npm test -- --run
+
+      - name: Verify source syntax
+        run: node scripts/check-source-syntax.mjs
+
+      - name: Contact privacy regression
+        run: node --experimental-strip-types --test scripts/pr290-contact.check.mjs
+
+      - name: Analytics consent regression
+        run: node --test scripts/analytics-consent.check.mjs
 
       - name: Build Vite app
         run: npm run build
