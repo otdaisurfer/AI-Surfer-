@@ -292,15 +292,16 @@ test("wave-check title does not call the free check an audit", async () => {
 test("high-intent episode pages include answer-first summaries and keep VideoObject JSON-LD", async () => {
   for (const slug of ["ai-visibility", "wave-check", "lead-leaks", "offer-ladder", "busy-shop"]) {
     const html = await load(`episodes/${slug}/index.html`);
-    const text = html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ");
     const summary = html.split("What this means for small businesses")[1]?.split("<h2>")[0] ?? "";
     const words = summary.replace(/<[^>]+>/g, " ").trim().split(/\s+/).filter(Boolean);
     assert.match(html, /What this means for small businesses/);
     assert.ok(words.length >= 150 && words.length <= 250, `${slug} summary has ${words.length} words`);
     assert.match(html, /href="\/aeo-wave-audit"/);
     assert.match(html, /"@type": "VideoObject"/);
-    assert.match(text, /Charleston/);
-    JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    assert.match(summary, /Charleston/);
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)];
+    assert.ok(blocks.length > 0, `${slug} is missing JSON-LD`);
+    for (const block of blocks) JSON.parse(block[1]);
   }
 });
 
