@@ -504,11 +504,11 @@ const copy: Record<string, Record<Exclude<Language,"en">,string>> = {
     "pt-BR": "Veja como funciona (45 s)",
     "de": "So funktioniert’s (45 Sek.)"
   },
-  "We'll email your 30-day Wave Plan. No spam, unsubscribe anytime.": {
-    "es": "Te enviaremos tu plan de 30 días. Sin spam. Puedes darte de baja cuando quieras.",
-    "fr": "Nous vous enverrons votre plan de 30 jours. Pas de spam, désinscription à tout moment.",
-    "pt-BR": "Enviaremos seu plano de 30 dias. Sem spam. Cancele quando quiser.",
-    "de": "Wir schicken dir deinen 30-Tage-Plan. Kein Spam, Abmeldung jederzeit."
+  "We'll email your Wave Check preview. The full 30-day action plan is in the $67 Toolkit. No spam, unsubscribe anytime.": {
+    "es": "Te enviaremos la vista previa de tu Wave Check. El plan de acción de 30 días está en el Toolkit de $67. Sin spam. Puedes darte de baja cuando quieras.",
+    "fr": "Nous vous enverrons l’aperçu de votre Wave Check. Le plan d’action de 30 jours est dans le Toolkit à 67 $. Pas de spam, désinscription à tout moment.",
+    "pt-BR": "Enviaremos a prévia do seu Wave Check. O plano de ação de 30 dias está no Toolkit de $67. Sem spam. Cancele quando quiser.",
+    "de": "Wir schicken dir die Wave-Check-Vorschau. Der 30-Tage-Aktionsplan steckt im 67-$-Toolkit. Kein Spam, Abmeldung jederzeit."
   }
 };
 export function translate(language: Language, value: string) {

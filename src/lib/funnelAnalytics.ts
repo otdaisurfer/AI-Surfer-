@@ -1,8 +1,16 @@
 import { SERVICE_OFFERS } from "../pages/members/serviceOffers";
+import { TOOLKIT_CHECKOUT_URL, TOOLKIT_NAME, TOOLKIT_PRICE } from "../pages/toolkit/constants";
 
 import { sendGaEvent } from "./ga4";
+import { trackMetaInitiateCheckout } from "./metaPixel";
 
 const items = [
+  {
+    name: TOOLKIT_NAME,
+    price: TOOLKIT_PRICE,
+    priceId: "ai-wave-check-toolkit",
+    checkoutUrl: TOOLKIT_CHECKOUT_URL,
+  },
   ...SERVICE_OFFERS.flatMap(offer => [
     offer,
     { ...offer.support, name: offer.name + " monthly support" },
@@ -19,6 +27,7 @@ export function trackCheckout(url: string, afterSend?: () => void) {
     items: [{ item_id: item.priceId, item_name: item.name, price: item.price, quantity: 1 }],
     ...(afterSend ? { event_callback: afterSend, event_timeout: 400 } : {}),
   });
+  trackMetaInitiateCheckout({ name: item.name, price: item.price });
 }
 
 export function trackFunnelLink(event: MouseEvent) {

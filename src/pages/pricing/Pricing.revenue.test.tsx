@@ -37,6 +37,7 @@ describe("launch revenue conversion path", () => {
     const { container, root } = renderPricing();
     const buttons = container.querySelectorAll("#packages a[target='_blank']");
     expect(Array.from(buttons, (button) => button.getAttribute("href"))).toEqual([
+      "https://buy.stripe.com/14AeVd0hl7lg5aO9ZZ4gg0z",
       "https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a",
       "https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b",
       "https://calendly.com/oceantidedrop/ai-surfer-business-ai-consultation",
@@ -49,7 +50,9 @@ describe("launch revenue conversion path", () => {
     const { container, root } = renderPricing();
     expect(container.querySelector('a[href="https://buy.stripe.com/cNi00j5BFcFAcDg7RR4gg03"]')).toBeNull();
     expect(container.textContent).not.toMatch(/\$17\s*\/\s*month/);
-    for (const price of ["$97", "$497", "$1,997", "$3,997"]) expect(container.textContent).toContain(price);
+    for (const price of ["$67", "$97", "$497", "$1,997", "$3,997"]) expect(container.textContent).toContain(price);
+    expect(container.textContent).toContain("AI Wave Check Toolkit");
+    expect(container.textContent).not.toContain("Complete Edition");
     expect(container.querySelector('a[href="/services"]')).not.toBeNull();
     act(() => root.unmount());
   });

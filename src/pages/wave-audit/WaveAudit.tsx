@@ -9,7 +9,8 @@ import BioluminescentParticles from "../../components/landing/BioluminescentPart
 import { calculateWaveAuditResult } from "../../features/wave-audit/scoring";
 import { saveWaveAuditLead } from "../../features/wave-audit/leadCapture";
 import ExplainerVideo from "../../components/ExplainerVideo";
-import { sendGaEvent, sendWaveCheckComplete } from "../../lib/ga4";
+import { sendGaEvent } from "../../lib/ga4";
+import { trackWaveCheckLead, trackWaveCheckStart } from "../../lib/waveCheckTracking";
 import type { WaveAuditAnswers } from "../../features/wave-audit/types";
 import FullWaveReport from "./FullWaveReport";
 import ToolkitUpsell from "../toolkit/ToolkitUpsell";
@@ -78,13 +79,16 @@ export default function WaveAudit() {
   const advanceTimer = useRef<number | undefined>(undefined);
   const recordedMilestones = useRef(new Set<string>());
   useEffect(() => () => window.clearTimeout(advanceTimer.current), []);
+  useEffect(() => {
+    trackWaveCheckStart({ entry: "wave-check-page" });
+  }, []);
 
 
   const result = useMemo(() => Object.values(answers).every(Boolean) ? calculateWaveAuditResult(answers) : null, [answers]);
   const reportSavedReceipt = (receipt: string) => {
     if (!result || !receipt || reportedReceipts.current.has(receipt)) return;
     reportedReceipts.current.add(receipt);
-    sendWaveCheckComplete(result);
+    trackWaveCheckLead(result);
   };
   const currentQuestion = QUESTIONS[step];
   const selectedValue = answers[currentQuestion.key];
@@ -134,16 +138,21 @@ export default function WaveAudit() {
     const receipt = submissionId || globalThis.crypto.randomUUID();
     setSubmissionId(receipt);
 
-    const saved = await saveWaveAuditLead({ email, answers, result, source: "wave-audit", submissionId: receipt });
-    setSaveStatus(saved.status);
-
-    if (saved.status === "saved") {
-      setSaveError("");
-      setSubmitted(true);
-      reportSavedReceipt(receipt);
-    } else {
-      setSaveError("We couldn't confirm your report was saved. Please try again so we don't lose your Wave Check.");
+    try {
+      const saved = await saveWaveAuditLead({ email, answers, result, source: "wave-audit", submissionId: receipt });
+      setSaveStatus(saved.status);
+      if (saved.status === "saved") {
+        setSaveError("");
+      } else {
+        setSaveError("We couldn't confirm your email was saved. Your results and the $67 Toolkit are still available below.");
+      }
+    } catch (error) {
+      console.error("Wave Audit save failed:", error);
+      setSaveStatus("uncertain");
+      setSaveError("We couldn't confirm your email was saved. Your results and the $67 Toolkit are still available below.");
     }
+    setSubmitted(true);
+    reportSavedReceipt(receipt);
     setSubmitting(false);
   };
 
@@ -243,7 +252,7 @@ export default function WaveAudit() {
                 <button disabled={submitting} type="submit" className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-300 to-teal-300 px-6 py-4 font-black text-slate-950 disabled:cursor-not-allowed disabled:opacity-70">{submitting ? <Loader2 size={18} className="animate-spin" /> : <ArrowRight size={18} />}{t(submitting ? "Saving..." : "Email Me My Full Report")}</button>
               </form>
               {saveError && <p role="alert" className="mt-4 rounded-2xl border border-amber-300/25 bg-amber-300/10 px-4 py-3 text-sm font-semibold text-amber-100">{saveError}</p>}
-              <p className="mt-4 text-sm text-slate-200">{t("We'll email your 30-day Wave Plan. No spam, unsubscribe anytime.")}</p>
+              <p className="mt-4 text-sm text-slate-200">{t("We'll email your Wave Check preview. The full 30-day action plan is in the $67 Toolkit. No spam, unsubscribe anytime.")}</p>
             </div>
             <ToolkitUpsell />
           </section>

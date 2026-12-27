@@ -12,7 +12,7 @@ const NEXT_STEPS = [
   { href: "/pricing", label: "Pricing", text: "AEO Wave Audit, Wave Starter, and the larger implementation waves." },
   { href: "/products", label: "Products", text: "The full AI SURFER product lineup and what each one is for." },
   { href: "/services", label: "Services", text: "One-time services and optional monthly support." },
-  { href: "/toolkit", label: "AI Wave Check Toolkit", text: "The $67 toolkit and the $97 Complete Edition." },
+  { href: "/toolkit", label: "AI Wave Check Toolkit", text: "The one-time $67 toolkit with the 20-page PDF and Notion workspace." },
   { href: "/contact", label: "Contact", text: "Start a project or ask a question before you buy." },
 ] as const;
 

@@ -11,10 +11,12 @@ describe("GaTracker", () => {
   beforeEach(() => {
     gtag.mockClear();
     window.gtag = gtag;
+    sessionStorage.clear();
   });
   afterEach(() => {
     delete window.gtag;
     document.body.innerHTML = "";
+    sessionStorage.clear();
   });
 
   it("sends one page_view on load and forwards funnel events and CTA clicks to gtag", async () => {
@@ -39,6 +41,7 @@ describe("GaTracker", () => {
 
     document.querySelector("a")?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
     expect(gtag).toHaveBeenCalledWith("event", "funnel_cta_click", expect.objectContaining({ cta_id: "hero-wave-check" }));
+    expect(gtag).toHaveBeenCalledWith("event", "wave_check_start", expect.objectContaining({ cta_id: "hero-wave-check" }));
 
     await act(async () => root.unmount());
   });
@@ -66,5 +69,20 @@ describe("GaTracker", () => {
     } finally {
       window.removeEventListener("click", preventNavigation);
     }
+  });
+
+  it("fires wave_check_start on a direct /wave-check landing", async () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    await act(async () => {
+      root.render(
+        <MemoryRouter initialEntries={["/wave-check"]}>
+          <GaTracker />
+        </MemoryRouter>,
+      );
+    });
+    expect(gtag.mock.calls.filter(([, name]) => name === "wave_check_start")).toHaveLength(1);
+    await act(async () => root.unmount());
   });
 });

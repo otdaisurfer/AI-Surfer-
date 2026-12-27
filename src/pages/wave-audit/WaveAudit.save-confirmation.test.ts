@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 describe("WaveAudit save confirmation", () => {
-  it("waits for a confirmed lead save before marking the report submitted", () => {
+  it("still unlocks results after a lead-save attempt, even when confirmation fails", () => {
     const sourcePath = resolve(process.cwd(), "src/pages/wave-audit/WaveAudit.tsx");
     const source = readFileSync(sourcePath, "utf8");
     const submitStart = source.indexOf("const submitLead");
@@ -15,5 +15,6 @@ describe("WaveAudit save confirmation", () => {
 
     expect(saveAwait).toBeGreaterThanOrEqual(0);
     expect(submitted).toBeGreaterThan(saveAwait);
+    expect(submitBody).toContain("Your results and the $67 Toolkit are still available below.");
   });
 });

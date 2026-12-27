@@ -12,13 +12,17 @@ it("counts known funnel links in the verified property", () => {
   for (const href of [
     "https://calendly.com/oceantidedrop/ai-surfer-business-ai-consultation",
     "https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a",
+    "https://buy.stripe.com/14AeVd0hl7lg5aO9ZZ4gg0z",
     "https://example.org/",
   ]) {
     link.href = href;
     link.click();
   }
-  expect(tag.mock.calls.map(call => call[1])).toEqual(["consultation_click", "begin_checkout"]);
+  expect(tag.mock.calls.map(call => call[1])).toEqual(["consultation_click", "begin_checkout", "begin_checkout"]);
   expect(tag.mock.calls[1][2]).toMatchObject({
     value: 97, currency: "USD", items: [{ item_name: "AEO Wave Audit", quantity: 1 }],
+  });
+  expect(tag.mock.calls[2][2]).toMatchObject({
+    value: 67, currency: "USD", items: [{ item_name: "AI Wave Check Toolkit", quantity: 1 }],
   });
 });

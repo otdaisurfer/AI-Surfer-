@@ -16,10 +16,9 @@ function nextStep(slug: string): NextStep {
     case "business-starter-kit":
     case "free-ai-wave-check":
       return { price: "Free", label: "Start the free Wave Check", href: "/wave-check" };
-    case "wave-check-toolkit":
-    case "wave-check-toolkit-complete": {
-      const edition = TOOLKIT_OFFERS[slug === "wave-check-toolkit" ? 0 : 1];
-      return { price: edition.priceLabel, label: "Review toolkit options", href: "/toolkit" };
+    case "wave-check-toolkit": {
+      const edition = TOOLKIT_OFFERS[0];
+      return { price: edition.priceLabel, label: "Get the $67 toolkit", href: edition.href };
     }
     case "prompt-architect":
       return { price: "Member tool", label: "Open Prompt Architect", href: "/members/prompt-architect" };

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { sendFunnelCtaClick, sendFunnelEventToGa, sendGaPageView, sendWaveCheckComplete } from "./ga4";
+import { sendFunnelCtaClick, sendFunnelEventToGa, sendGaPageView } from "./ga4";
 
 describe("ga4 helpers", () => {
   const gtag = vi.fn();
@@ -33,11 +33,10 @@ describe("ga4 helpers", () => {
     expect(gtag).toHaveBeenCalledWith("event", "page_view", expect.objectContaining({ page_path: "/pricing" }));
   });
 
-  it("tracks data-funnel-cta clicks and treats hero Wave Check CTAs as wave_check_start", () => {
+  it("tracks data-funnel-cta clicks", () => {
     document.body.innerHTML = '<a href="/wave-check" data-funnel-cta="hero-wave-check"><span id="inner">Start</span></a>';
     sendFunnelCtaClick(document.getElementById("inner"));
     expect(gtag).toHaveBeenCalledWith("event", "funnel_cta_click", expect.objectContaining({ cta_id: "hero-wave-check", link_text: "Start" }));
-    expect(gtag).toHaveBeenCalledWith("event", "wave_check_start", expect.objectContaining({ cta_id: "hero-wave-check" }));
   });
 
   it("ignores clicks outside a funnel CTA", () => {
@@ -46,10 +45,4 @@ describe("ga4 helpers", () => {
     expect(gtag).not.toHaveBeenCalled();
   });
 
-  it("fires generate_lead and wave_check_complete without sending the email", () => {
-    sendWaveCheckComplete({ score: 82, topCategory: "Lead", recommendedAgent: "Sales Rider" });
-    expect(gtag).toHaveBeenCalledWith("event", "generate_lead", expect.objectContaining({ score: 82 }));
-    expect(gtag).toHaveBeenCalledWith("event", "wave_check_complete", expect.objectContaining({ recommended_agent: "Sales Rider" }));
-    expect(JSON.stringify(gtag.mock.calls)).not.toContain("@");
-  });
 });
