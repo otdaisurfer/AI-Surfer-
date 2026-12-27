@@ -98,6 +98,7 @@ describe("handleRouteStatus", () => {
     expect(publishedContent).toContain("/blog/christmas-edition/");
     expect(publishedContent).toContain("/blog/charleston-small-business-chatgpt-google-ai-overviews/");
     expect(publishedContent).toContain("/blog/what-does-an-aeo-audit-include-and-cost/");
+    expect(publishedContent).toContain("/blog/how-to-check-if-chatgpt-mentions-your-business/");
     expect(publishedContent).toContain("/episodes/");
   });
 
