@@ -36,7 +36,9 @@ export async function handleRouteStatus(
   if (pathname === "/api" || pathname.startsWith("/api/")) return next();
 
   const finish = (result: Response) => {
-    const delivery = isToolkitDeliveryPath(pathname);
+    // A checkout reference or order ID can be present even before sign-in.
+    const delivery = isToolkitDeliveryPath(pathname)
+      || /^\/audit\/(?:success|intake|report\/[^/]+)\/?$/i.test(pathname);
     if (method !== "HEAD" && !delivery) return result;
     const headers = new Headers(result.headers);
     if (delivery) {

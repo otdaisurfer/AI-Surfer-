@@ -74,3 +74,28 @@ test('public help is distinct from checkout and the protected intake', () => {
     assert.equal(isAppRoute(path), true);
   }
 });
+
+for (const path of ['/audit/success', '/audit/intake', '/audit/report/order-test']) {
+  for (const method of ['GET', 'HEAD']) {
+    test(method + ' ' + path + ' keeps Audit references private without granting access', async () => {
+      for (const suffix of ['', '/']) {
+        const res = await handler(site + path + suffix + '?session_id=cs_test_private', method);
+        assert.equal(res.status, 200);
+        assert.equal(res.headers.get('Cache-Control'), 'private, no-store');
+        assert.equal(res.headers.get('CDN-Cache-Control'), 'no-store');
+        assert.equal(res.headers.get('Referrer-Policy'), 'no-referrer');
+        assert.equal(res.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+        assert.equal(res.headers.get('Set-Cookie'), null);
+        assert.equal(res.headers.get('Location'), null);
+        assert.equal(await res.text(), method === 'HEAD' ? '' : '<html><body>app</body></html>');
+      }
+    });
+  }
+}
+
+test('public Audit checkout stays separate from private return routes', async () => {
+  const res = await handler(site + '/audit/checkout');
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('X-Robots-Tag'), null);
+  assert.equal(res.headers.get('Set-Cookie'), null);
+});
