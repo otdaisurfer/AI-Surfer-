@@ -49,6 +49,7 @@ describe("Wave Audit draft and verified intake separation", () => {
     "?payment_link=1",
     "?payment_link=1&session_id=cs_test_private",
     "?payment_link=0&payment_link=1&session_id=cs_test_private",
+    "?payment_link=%201%20&session_id=cs_test_private",
     "?session_id=cs_test_private&session_id=cs_test_second",
   ])("offers matching drafts and manual verification for %s", (query) => {
     const html = render(query + (query ? "&" : "?") + "email=private%40example.invalid&paid=true");

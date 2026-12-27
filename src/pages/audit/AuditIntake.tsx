@@ -4,6 +4,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { supabaseAnonKey, supabaseUrl } from "../../lib/supabase";
 import { AEO_AUDIT_QUESTIONS } from "../../features/aeo-audit/scoring";
+import { directAuditSession } from "./auditReturn";
 import ScoredQuestionnaire from "./ScoredQuestionnaire";
 
 type IntakeState = {
@@ -63,7 +64,13 @@ const FIELDS: Array<{ key: keyof IntakeState; label: string; placeholder: string
 export default function AuditIntake() {
   const { session } = useAuth();
   const [params] = useSearchParams();
-  const stripeSessionId = params.get("session_id") || "";
+  const stripeSessionId = directAuditSession(params);
+  // A different account or checkout must never inherit a previous ready form or saved report link.
+  return <IntakeForBuyer key={JSON.stringify([session?.user?.id, stripeSessionId])} stripeSessionId={stripeSessionId} />;
+}
+
+function IntakeForBuyer({ stripeSessionId }: { stripeSessionId: string }) {
+  const { session } = useAuth();
   const [status, setStatus] = useState<"verifying" | "ready" | "saving" | "saved" | "error">("verifying");
   const [error, setError] = useState("");
   const [businessName, setBusinessName] = useState("");
@@ -83,14 +90,14 @@ export default function AuditIntake() {
       body: JSON.stringify(body),
     });
     const payload = await response.json() as { ok?: boolean; error?: string; business_name?: string; total_score?: number; score_level?: string; order_id?: string };
-    if (!response.ok || !payload.ok) throw new Error(payload.error || "Audit verification failed");
+    if (!response.ok || payload.ok !== true) throw new Error(payload.error || "Audit verification failed");
     return payload;
   };
 
   useEffect(() => {
     if (!session?.access_token) return;
     if (!stripeSessionId) {
-      setError("We could not find a checkout reference. Use purchase recovery for help. Do not pay again.");
+      setError("We could not identify a direct checkout. Use purchase recovery for help. Do not pay again.");
       setStatus("error");
       return;
     }
