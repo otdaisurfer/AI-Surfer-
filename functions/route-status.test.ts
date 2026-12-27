@@ -46,6 +46,7 @@ describe("handleRouteStatus", () => {
     "/",
     "/pricing",
     "/services",
+    "/aeo-wave-audit",
     "/privacy",
     "/terms",
     "/login",

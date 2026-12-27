@@ -10,6 +10,7 @@ import Pricing from "./pages/pricing/Pricing";
 import ProductDetail from "./pages/products/ProductDetail";
 import Products from "./pages/products/Products";
 import About from "./pages/about/About";
+import AeoWaveAudit from "./pages/aeo-wave-audit/AeoWaveAudit";
 import WaveStarterSuccess from "./pages/pricing/WaveStarterSuccess";
 import Privacy from "./pages/legal/Privacy";
 import Terms from "./pages/legal/Terms";
@@ -59,6 +60,7 @@ export default function RouterApp() {
             <Route path="/products/wave-check-toolkit-complete" element={<Navigate to="/toolkit" replace />} />
             <Route path="/products/:slug" element={<ProductDetail />} />
             <Route path="/about" element={<About />} />
+            <Route path="/aeo-wave-audit" element={<AeoWaveAudit />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/support" element={<Support />} />
             <Route path="/services" element={<MembersPricing publicView />} />

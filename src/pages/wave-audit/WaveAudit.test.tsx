@@ -87,7 +87,8 @@ describe("WaveAudit", () => {
     await act(async () => form?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
 
     expect(container.textContent).toContain("Your Full AI Wave Report");
-    expect(container.textContent).not.toContain("30-Day Wave Plan");
+    expect(container.textContent).toContain("without the full 30-day action plan");
+    expect(container.textContent).not.toContain("Days 1–7");
     expect(container.textContent).toContain("Catch Your Next Wave");
     expect(container.textContent).toContain("Recommended First Step • Instant Download");
     expect(container.textContent).toContain("Get the AI Wave Check Toolkit — $67 →");
