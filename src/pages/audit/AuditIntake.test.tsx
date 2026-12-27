@@ -92,3 +92,35 @@ describe("Audit verification after a return or account change", () => {
     }
   });
 });
+
+describe("Returning Wave Audit buyers", () => {
+  it.each([
+    ["ready", "order-a", true],
+    ["delivered", "order-b", true],
+    ["delivered", "", false],
+    ["ready", "../checkout", false],
+  ] as const)("recovers %s with order %s", async (audit_status, order_id, valid) => {
+    const host = document.createElement("div");
+    const root = createRoot(host);
+    const api = vi.fn().mockResolvedValue(Response.json({ ok: true, audit_status, order_id }));
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    vi.stubGlobal("fetch", api);
+    try {
+      await act(async () => {
+        root.render(<MemoryRouter initialEntries={["/audit/intake?session_id=cs_test_return&order_id=wrong"]}>
+          <AuditIntake />
+        </MemoryRouter>);
+      });
+      expect(api).toHaveBeenCalledTimes(1);
+      expect(JSON.parse(api.mock.calls[0][1].body)).toEqual({ action: "verify", stripe_session_id: "cs_test_return" });
+      expect(host.querySelector("form")).toBeNull();
+      expect(Array.from(host.querySelectorAll("a"), a => a.getAttribute("href"))).toEqual([
+        valid ? `/audit/report/${order_id}` : "/support#purchase-help",
+      ]);
+      expect(host.textContent).toContain(valid ? "Open my report" : "Do not pay again");
+    } finally {
+      await act(async () => { root.unmount(); });
+      vi.unstubAllGlobals();
+    }
+  });
+});

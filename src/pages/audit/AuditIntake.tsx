@@ -71,7 +71,7 @@ export default function AuditIntake() {
 
 function IntakeForBuyer({ stripeSessionId }: { stripeSessionId: string }) {
   const { session } = useAuth();
-  const [status, setStatus] = useState<"verifying" | "ready" | "saving" | "saved" | "error">("verifying");
+  const [status, setStatus] = useState<"verifying" | "ready" | "saving" | "saved" | "report" | "error">("verifying");
   const [error, setError] = useState("");
   const [businessName, setBusinessName] = useState("");
   const [auditOrderId, setAuditOrderId] = useState("");
@@ -89,7 +89,7 @@ function IntakeForBuyer({ stripeSessionId }: { stripeSessionId: string }) {
       },
       body: JSON.stringify(body),
     });
-    const payload = await response.json() as { ok?: boolean; error?: string; business_name?: string; total_score?: number; score_level?: string; order_id?: string };
+    const payload = await response.json() as { ok?: boolean; error?: string; business_name?: string; total_score?: number; score_level?: string; order_id?: string; audit_status?: string };
     if (!response.ok || payload.ok !== true) throw new Error(payload.error || "Audit verification failed");
     return payload;
   };
@@ -108,6 +108,13 @@ function IntakeForBuyer({ stripeSessionId }: { stripeSessionId: string }) {
         if (cancelled) return;
         setBusinessName(payload.business_name || "your business");
         setAuditOrderId(payload.order_id || "");
+        if (payload.audit_status === "ready" || payload.audit_status === "delivered") {
+          if (typeof payload.order_id !== "string" || !/^[A-Za-z0-9_-]+$/.test(payload.order_id)) {
+            throw new Error("We could not locate your report. Use purchase recovery for help. Do not pay again.");
+          }
+          setStatus("report");
+          return;
+        }
         setStatus("ready");
       })
       .catch((err) => {
@@ -123,7 +130,7 @@ function IntakeForBuyer({ stripeSessionId }: { stripeSessionId: string }) {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!stripeSessionId) return;
+    if (!stripeSessionId || status !== "ready") return;
     if (Object.keys(scoredAnswers).length !== AEO_AUDIT_QUESTIONS.length) {
       setError("Please answer all 30 AEO scoring questions before submitting your audit.");
       return;
@@ -162,6 +169,14 @@ function IntakeForBuyer({ stripeSessionId }: { stripeSessionId: string }) {
         {status === "verifying" && <div role="status" className="mt-8 rounded-2xl border border-cyan-300/20 bg-cyan-300/5 p-5 text-center text-cyan-100">Verifying your paid audit…</div>}
         {status === "error" && <div role="alert" className="mt-8 rounded-2xl border border-rose-300/25 bg-rose-300/10 p-5 text-rose-100">{error}</div>}
         {status === "error" && <PurchaseHelpLink />}
+
+        {status === "report" && (
+          <div role="status" className="mt-8 rounded-3xl border border-cyan-300/25 p-7 text-center">
+            <h2 className="text-2xl font-black">Your Wave Audit report is ready</h2>
+            <p className="mt-3 text-slate-200">You can reopen your report without filling out the form or paying again.</p>
+            <Link to={`/audit/report/${auditOrderId}`} className="mt-5 inline-flex min-h-12 items-center rounded-full bg-cyan-300 px-6 font-bold text-slate-950">Open my report</Link>
+          </div>
+        )}
 
         {status === "saved" && (
           <div role="status" className="mt-8 rounded-3xl border border-emerald-300/25 bg-emerald-300/10 p-7 text-center">
