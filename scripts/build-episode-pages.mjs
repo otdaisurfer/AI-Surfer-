@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { episodes } from "../public/episodes/catalog.js";
+import { episodeSummaryHtml } from "./episode-summaries.mjs";
 import { staticGa4Snippet } from "./static-ga4-snippet.mjs";
 
 const site = "https://aisurfer.surf";
@@ -121,7 +122,7 @@ function pageHtml(episode, transcript) {
         <h2>${escapeHtml(title)}</h2>
         <a class="cta" href="/wave-check">Free AI Wave Check →</a>
       </div>
-    </section>
+    </section>${episodeSummaryHtml(episode.slug)}
     ${transcriptBlock}${otherBlock}${languageBlock}
     <p><a href="/episodes/">Back to all episodes</a> · <a href="/blog/">AI and AEO guides</a></p>
   </main>
@@ -184,7 +185,7 @@ ${cards}
 }
 
 function injectGa4(html) {
-  if (html.includes("G-PB5GTDQHXT")) return html;
+  if (html.includes("G-GVHNNP6Q6C")) return html;
   if (!html.includes("</head>")) throw new Error("Missing </head>");
   return html.replace("</head>", `${staticGa4Snippet}</head>`);
 }

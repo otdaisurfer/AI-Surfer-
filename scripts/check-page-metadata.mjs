@@ -14,9 +14,10 @@ const archivedArticles = ["our-story", "building-ai-surfer-one-wave-at-a-time-ep
 const christmasArticle = "christmas-edition";
 const episodeThree = "building-ai-surfer-one-wave-at-a-time-episode-3";
 const articles = [...guideArticles, christmasArticle, episodeThree, ...archivedArticles];
-const slugs = ["services", "pricing", "products", "wave-check", "about", "contact", "support", "toolkit"];
+const slugs = ["services", "pricing", "products", "wave-check", "about", "aeo-wave-audit", "contact", "support", "toolkit"];
 const episodePaths = episodes.map((episode) => `/episodes/${episode.slug}/`);
-const paths = ["/", "/episodes/", ...episodePaths, ...slugs.map((slug) => "/" + slug), "/blog/", ...articles.map((slug) => `/blog/${slug}/`)];
+const walkthroughs = JSON.parse(await readFile("src/pages/products/walkthroughs.json", "utf8"));
+const paths = ["/", ...walkthroughs.map(item => "/products/" + item.slug), "/episodes/", ...episodePaths, ...slugs.map((slug) => "/" + slug), "/blog/", ...articles.map((slug) => `/blog/${slug}/`)];
 const load = (file) => readFile(`dist/${file}`, "utf8");
 
 test("robots and sitemap advertise only the current public URLs", async () => {
@@ -66,6 +67,12 @@ test("the post-purchase toolkit page stays out of search results", async () => {
 test("the build publishes public agent discovery documents", async () => {
   const guide = await load("llms.txt");
   assert.match(guide, /^# Ocean Tide Drop AI SURFER$/m);
+  assert.match(guide, /Shannon/);
+  assert.match(guide, /small businesses across the United States/);
+  assert.match(guide, /Charleston, SC 29414/);
+  assert.match(guide, /\(843\) 870-4590/);
+  assert.match(guide, /oceantidedropservice@gmail.com/);
+  assert.match(guide, /https:\/\/aisurfer\.surf\/about/);
   const links = [...guide.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map(([, url]) => new URL(url));
   assert.ok(links.length > 0);
   for (const link of links) {
@@ -105,12 +112,13 @@ test("the Journey feed updates article links without changing any existing item 
 
 const visibleCopy = {
   "/": ["Free AI Wave Check", "Stop losing customers", "Charleston", "What is AEO (Answer Engine Optimization)?"],
-  "/services": ["AI Services for Small Businesses", "AEO Wave Audit", "$197"],
-  "/pricing": ["Simple AI Help for Small Businesses", "AEO Wave Audit", "$97", "$497", "$1,997", "$3,997"],
-  "/wave-check": ["What type of business do you run?", "Free AI Wave Check"],
+  "/services": ["AI Services for Small Businesses", "AEO Wave Audit", "$197", "Charleston, SC", "small businesses across the United States"],
+  "/pricing": ["Simple AI Help for Small Businesses", "AI Wave Check Toolkit", "$67", "AEO Wave Audit", "$97", "$497", "$1,997", "$3,997", "Charleston, SC", "small businesses across the United States"],
+  "/wave-check": ["What type of business do you run?", "Free AI Wave Check", "five questions", "$97 AEO Wave Audit"],
+  "/aeo-wave-audit": ["AEO Wave Audit", "$97", "Free AI Wave Check", "Charleston, SC", "100-point"],
   "/products": ["AI Surfer Products", "$97"],
-  "/about": ["About AI Surfer", "Charleston", "South Carolina", "not affiliated with the AISurf surf-forecast app"],
-  "/contact": ["Talk to Shannon About Your Business", "Charleston, South Carolina"],
+  "/about": ["About AI Surfer", "Charleston", "South Carolina", "Shannon", "29414", "$0", "$97", "$197", "$497", "$1,997", "$3,997", "$17/mo", "(843) 870-4590", "oceantidedropservice@gmail.com", "not affiliated with the AISurf surf-forecast app"],
+  "/contact": ["Talk to Shannon About Your Business", "Charleston, South Carolina", "AEO Wave Audit", "Free AI Wave Check"],
   "/support": ["Support", "oceantidedropservice@gmail.com", "Refunds"],
   "/toolkit": ["AI Wave Check Toolkit", "$67"],
 };
@@ -151,14 +159,93 @@ test("homepage FAQ text matches the FAQPage JSON-LD and the specific description
     const words = item.answer.trim().split(/\s+/).length;
     assert.ok(words >= 40 && words <= 60, `${item.question} has ${words} words`);
   }
-  const description = "Ocean Tide Drop AI SURFER helps Charleston, SC small businesses get found in ChatGPT and Google AI Overviews, starting with a $97 AEO Wave Audit.";
+  const description = "AI SURFER helps small businesses across the United States improve visibility in AI answers. Based in Charleston, SC. Explore the $97 AEO Wave Audit.";
   assert.equal(document.querySelector('meta[name="description"]')?.getAttribute("content"), description);
   assert.equal(document.querySelector('meta[property="og:description"]')?.getAttribute("content"), description);
   assert.equal(document.querySelector('meta[name="twitter:description"]')?.getAttribute("content"), description);
-  assert.match(document.querySelector("title")?.textContent ?? "", /Charleston/);
+  const title = "Ocean Tide Drop AI SURFER | AEO for U.S. Small Businesses";
+  assert.equal(document.title, title);
+  assert.equal(document.querySelector('meta[property="og:title"]')?.content, title);
+  assert.equal(document.querySelector('meta[name="twitter:title"]')?.content, title);
+  assert.match(visible.find((item) => item.question === "Do you work with businesses outside Charleston?")?.answer ?? "", /across the United States/);
   const organization = blocks.find((data) => Array.isArray(data["@type"]) && data["@type"].includes("ProfessionalService"));
+  assert.equal(organization.address.addressLocality, "Charleston");
+  assert.equal(organization.address.addressRegion, "SC");
+  assert.equal(organization.address.postalCode, "29414");
+  assertServiceArea(organization);
   assert.deepEqual(organization.sameAs, ["https://github.com/otdaisurfer/AI-Surfer-"]);
+  const website = blocks.find((data) => data["@type"] === "WebSite");
+  const webpage = blocks.find((data) => data["@type"] === "WebPage");
+  assert.equal(website?.["@id"], "https://aisurfer.surf/#website");
+  assert.equal(website?.publisher?.["@id"], "https://aisurfer.surf/#organization");
+  assert.equal(webpage?.name, title);
+  assert.equal(webpage?.description, description);
+  assert.equal(webpage?.isPartOf?.["@id"], "https://aisurfer.surf/#website");
+  assert.equal(webpage?.about?.["@id"], "https://aisurfer.surf/#organization");
+  assert.ok(document.querySelector('#faq a[href="/blog/charleston-small-business-chatgpt-google-ai-overviews/"]'));
+  assert.ok(document.querySelector('#faq a[href="/blog/what-does-an-aeo-audit-include-and-cost/"]'));
   dom.window.close();
+});
+
+function assertServiceArea(entity) {
+  assert.ok(entity.areaServed.some((area) => area["@type"] === "Country" && area.name === "United States"));
+  assert.ok(entity.areaServed.some((area) => area["@type"] === "City" && area.name === "Charleston"
+    && area.containedInPlace?.name === "South Carolina"));
+}
+
+test("national service pages retain Charleston identity, guide links, and service data", async () => {
+  const about = new JSDOM(await load("about.html"));
+  const aboutBlocks = [...about.window.document.querySelectorAll('script[type="application/ld+json"]')].map((node) => JSON.parse(node.textContent));
+  const aboutPage = aboutBlocks.find((data) => data["@type"] === "AboutPage");
+  assert.equal(aboutPage?.about?.["@id"], "https://aisurfer.surf/#organization");
+  assert.equal(aboutPage?.mentions?.["@id"], "https://aisurfer.surf/#shannon");
+  assert.ok(about.window.document.querySelector('a[href="/blog/charleston-small-business-chatgpt-google-ai-overviews/"]'));
+  assert.ok(about.window.document.querySelector('a[href="/blog/what-does-an-aeo-audit-include-and-cost/"]'));
+  assert.ok(about.window.document.querySelector('a[href="https://github.com/otdaisurfer/AI-Surfer-"]'));
+  about.window.close();
+
+  for (const file of ["services.html", "pricing.html"]) {
+    const html = await load(file);
+    const dom = new JSDOM(html);
+    const { document } = dom.window;
+    const title = file === "services.html"
+      ? "AI Services for U.S. Small Businesses | AI SURFER"
+      : "AI Service Pricing for U.S. Small Businesses | AI SURFER";
+    const description = document.querySelector('meta[name="description"]')?.content ?? "";
+    assert.equal(document.title, title);
+    assert.equal(document.querySelector('meta[property="og:title"]')?.content, title);
+    assert.equal(document.querySelector('meta[name="twitter:title"]')?.content, title);
+    assert.match(description, /small businesses nationwide/);
+    assert.match(description, /Charleston, SC/);
+    assert.match(description, /\$97 AEO Wave Audit/);
+    assert.match(description, file === "services.html" ? /\$197 Lead Leak Review/ : /\$497 Wave Starter/);
+    assert.equal(document.querySelector('meta[property="og:description"]')?.content, description);
+    assert.equal(document.querySelector('meta[name="twitter:description"]')?.content, description);
+    const body = document.querySelector("#root")?.textContent ?? "";
+    assert.match(body, /small businesses across the United States from Charleston, SC/);
+    assert.doesNotMatch(description + body, /Charleston, (WV|West Virginia)/);
+    assert.ok(document.querySelector('a[href="/blog/charleston-small-business-chatgpt-google-ai-overviews/"]'));
+    assert.ok(document.querySelector('a[href="/blog/what-does-an-aeo-audit-include-and-cost/"]'));
+    assert.ok(document.querySelector('a[href="/aeo-wave-audit"]'));
+    const blocks = [...document.querySelectorAll('script[type="application/ld+json"]')].map((node) => JSON.parse(node.textContent));
+    const catalog = blocks.find((data) => data["@type"] === "OfferCatalog");
+    const audit = catalog.itemListElement.find((item) => item.name === "AEO Wave Audit");
+    assert.equal(audit["@type"], "Service");
+    assert.equal(audit.provider["@id"], "https://aisurfer.surf/#organization");
+    assert.equal(audit.offers.priceCurrency, "USD");
+    assert.equal(audit.offers.price, "97");
+    assert.equal(audit.url, "https://aisurfer.surf/aeo-wave-audit");
+    if (file === "services.html") {
+      const leak = catalog.itemListElement.find((item) => item.name === "Lead Leak Review");
+      assert.equal(leak["@type"], "Service");
+      assertServiceArea(leak);
+      assert.equal(leak.provider["@id"], "https://aisurfer.surf/#organization");
+      assert.equal(leak.offers.price, "197");
+      assert.equal(leak.offers.priceCurrency, "USD");
+    }
+    assertServiceArea(audit);
+    dom.window.close();
+  }
 });
 
 test("every sitemap URL has a lastmod date", async () => {
@@ -171,12 +258,122 @@ test("every sitemap URL has a lastmod date", async () => {
   sitemap.window.close();
 });
 
+test("the dedicated AEO Wave Audit page answers first and exposes matching FAQ and Service JSON-LD", async () => {
+  const html = await load("aeo-wave-audit.html");
+  const dom = new JSDOM(html);
+  const { document } = dom.window;
+  assert.match(document.querySelector("title")?.textContent ?? "", /AEO Wave Audit/);
+  assert.doesNotMatch(document.querySelector("title")?.textContent ?? "", /AEO \+ GEO/);
+  assert.ok(document.querySelector('a[href="https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a"]'));
+  assert.ok(document.querySelector('a[href="/wave-check"]'));
+  const visible = [...document.querySelectorAll("#faq article")].map((article) => ({
+    question: article.querySelector("h3")?.textContent ?? "",
+    answer: article.querySelector("p")?.textContent ?? "",
+  }));
+  assert.ok(visible.length >= 3 && visible.length <= 5, `expected 3 to 5 FAQs, found ${visible.length}`);
+  const blocks = [...document.querySelectorAll('script[type="application/ld+json"]')].map((node) => JSON.parse(node.textContent));
+  const faq = blocks.find((data) => data["@type"] === "FAQPage");
+  const service = blocks.find((data) => data["@type"] === "Service" && data.name === "AEO Wave Audit");
+  assert.ok(faq, "AEO Wave Audit page is missing FAQPage JSON-LD");
+  assert.ok(service, "AEO Wave Audit page is missing Service JSON-LD");
+  assert.deepEqual(faq.mainEntity.map((item) => ({ question: item.name, answer: item.acceptedAnswer.text })), visible);
+  assert.equal(service.url, "https://aisurfer.surf/aeo-wave-audit");
+  assert.equal(service.provider["@id"], "https://aisurfer.surf/#organization");
+  assert.equal(service.offers.price, "97");
+  assert.equal(service.offers.priceCurrency, "USD");
+  const areaNames = JSON.stringify(service.areaServed);
+  assert.match(areaNames, /Charleston/);
+  assert.match(areaNames, /South Carolina/);
+  assert.match(areaNames, /United States/);
+  dom.window.close();
+});
+
+test("contact FAQ text matches FAQPage JSON-LD", async () => {
+  const html = await load("contact.html");
+  const dom = new JSDOM(html);
+  const { document } = dom.window;
+  const visible = [...document.querySelectorAll("#faq article")].map((article) => ({
+    question: article.querySelector("h3")?.textContent ?? "",
+    answer: article.querySelector("p")?.textContent ?? "",
+  }));
+  assert.ok(visible.length >= 3 && visible.length <= 5, `expected 3 to 5 FAQs, found ${visible.length}`);
+  const blocks = [...document.querySelectorAll('script[type="application/ld+json"]')].map((node) => JSON.parse(node.textContent));
+  const faq = blocks.find((data) => data["@type"] === "FAQPage");
+  assert.ok(faq, "contact page is missing FAQPage JSON-LD");
+  assert.deepEqual(faq.mainEntity.map((item) => ({ question: item.name, answer: item.acceptedAnswer.text })), visible);
+  assert.doesNotMatch(html, /AI Pre-Consultancy Initialization_/);
+  assert.doesNotMatch(html, /after I initialize a strategy/);
+  dom.window.close();
+});
+
+test("wave-check title does not call the free check an audit", async () => {
+  const html = await load("wave-check.html");
+  const dom = new JSDOM(html);
+  const title = dom.window.document.querySelector("title")?.textContent ?? "";
+  assert.match(title, /Free AI Wave Check/);
+  assert.doesNotMatch(title, /audit/i);
+  assert.match(html, /href="\/aeo-wave-audit"/);
+  dom.window.close();
+});
+
+test("high-intent episode pages include answer-first summaries and keep VideoObject JSON-LD", async () => {
+  for (const slug of ["ai-visibility", "wave-check", "lead-leaks", "offer-ladder", "busy-shop"]) {
+    const html = await load(`episodes/${slug}/index.html`);
+    const summary = html.split("What this means for small businesses")[1]?.split("<h2>")[0] ?? "";
+    const words = summary.replace(/<[^>]+>/g, " ").trim().split(/\s+/).filter(Boolean);
+    assert.match(html, /What this means for small businesses/);
+    assert.ok(words.length >= 150 && words.length <= 250, `${slug} summary has ${words.length} words`);
+    assert.match(html, /href="\/aeo-wave-audit"/);
+    assert.match(html, /"@type": "VideoObject"/);
+    assert.match(summary, /Charleston/);
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)];
+    assert.ok(blocks.length > 0, `${slug} is missing JSON-LD`);
+    for (const block of blocks) JSON.parse(block[1]);
+  }
+});
+
+test("the AEO audit-cost guide links to the dedicated audit page", async () => {
+  const html = await load("blog/what-does-an-aeo-audit-include-and-cost/index.html");
+  assert.match(html, /href="https:\/\/aisurfer\.surf\/aeo-wave-audit"/);
+});
+
 test("the $97 audit keeps one name on public pages and in llms.txt", async () => {
-  for (const file of ["index.html", "pricing.html", "about.html", "services.html", "llms.txt", "blog/what-does-an-aeo-audit-include-and-cost/index.html"]) {
+  for (const file of ["index.html", "pricing.html", "about.html", "services.html", "aeo-wave-audit.html", "llms.txt", "blog/what-does-an-aeo-audit-include-and-cost/index.html"]) {
     const html = await load(file);
     assert.match(html, /AEO Wave Audit/);
     assert.doesNotMatch(html, /AEO \+ GEO/);
   }
+});
+
+test("blog index prerenders CollectionPage and Blog JSON-LD for published posts", async () => {
+  const html = await load("blog/index.html");
+  const sitemap = await load("sitemap.xml");
+  assert.match(sitemap, /<loc>https:\/\/aisurfer\.surf\/blog\/<\/loc>\s*<lastmod>2026-12-27<\/lastmod>/);
+  const dom = new JSDOM(html);
+  const blocks = [...dom.window.document.querySelectorAll('script[type="application/ld+json"]')].map((node) => JSON.parse(node.textContent));
+  assert.equal(blocks.length, 1, "blog index should publish one JSON-LD graph");
+  const page = blocks[0];
+  assert.equal(page["@context"], "https://schema.org");
+  assert.equal(page["@type"], "CollectionPage");
+  assert.equal(page["@id"], "https://aisurfer.surf/blog/#webpage");
+  assert.equal(page.url, "https://aisurfer.surf/blog/");
+  assert.equal(page.about?.["@id"], "https://aisurfer.surf/#organization");
+  assert.equal(page.publisher?.["@id"], "https://aisurfer.surf/#organization");
+  assert.equal(page.isPartOf?.["@id"], "https://aisurfer.surf/#website");
+  const blog = page.mainEntity;
+  assert.equal(blog["@type"], "Blog");
+  assert.equal(blog["@id"], "https://aisurfer.surf/blog/");
+  assert.equal(blog.publisher?.["@id"], "https://aisurfer.surf/#organization");
+  const ids = [page["@id"], blog["@id"], ...blog.blogPost.map((post) => post["@id"])];
+  assert.equal(new Set(ids).size, ids.length, "blog JSON-LD @id values must be unique");
+  assert.deepEqual(blog.blogPost.map((post) => post.url).sort(), articles.map((slug) => `${site}/blog/${slug}/`).sort());
+  for (const post of blog.blogPost) {
+    assert.equal(post["@type"], "BlogPosting");
+    assert.match(post.headline, /\S/);
+    assert.ok(html.includes(`href="/blog/${new URL(post.url).pathname.split("/").filter(Boolean).at(-1)}/"`));
+  }
+  assert.doesNotMatch(html, /AEO \+ GEO/);
+  dom.window.close();
 });
 
 for (const [file, heading] of [["privacy.html", "Privacy Policy"], ["terms.html", "Terms of Service"]]) {
@@ -194,10 +391,15 @@ for (const [file, heading] of [["privacy.html", "Privacy Policy"], ["terms.html"
 test("pricing initial HTML includes the public audit offer and unchanged Stripe destination", async () => {
   const dom = new JSDOM(await load("pricing.html"));
   const root = dom.window.document.querySelector("#root");
+  assert.match(root.textContent, /\$67/);
   assert.match(root.textContent, /\$97/);
-  assert.match(root.textContent, /Start with the \$97 AEO Wave Audit/);
+  assert.match(root.textContent, /The \$67 AI Wave Check Toolkit is the self-guided next step/);
+  assert.match(root.textContent, /The \$97 AEO Wave Audit is a separate done-for-you review/);
+  assert.match(root.textContent, /small businesses across the United States from Charleston, SC/);
+  assert.ok(root.querySelector('a[href="https://buy.stripe.com/14AeVd0hl7lg5aO9ZZ4gg0z"]'));
   assert.ok(root.querySelector('a[href="https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a"]'));
   assert.ok(root.querySelector('a[href="https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b"]'));
+  assert.equal(root.textContent.includes("Complete Edition"), false);
   assert.equal(root.querySelector('a[href="https://buy.stripe.com/cNi00j5BFcFAcDg7RR4gg03"]'), null);
   dom.window.close();
 });

@@ -4,6 +4,7 @@ import ExplainerVideo from "../../components/ExplainerVideo";
 import PageWrapper from "../../components/PageWrapper";
 import { PUBLIC_LEAD_FALLBACK, submitPublicLead } from "../../features/contact/submitPublicLead";
 import { sendGaEvent } from "../../lib/ga4";
+import { contactFaqs } from "./contactFaq";
 import { Mail, Phone, MapPin } from "lucide-react";
 
 const EMPTY = { name: "", email: "", phone: "", business: "", message: "", consent: false };
@@ -94,16 +95,14 @@ export default function Contact() {
           <Link className="font-bold text-cyan-200" to="/pricing">See pricing</Link>
         </div>
 
-        <div className="mt-12 grid gap-4 text-left">
+        <div className="mt-12 grid gap-4 text-left" id="faq">
           <h2 className="text-2xl font-black text-white">Questions people ask first</h2>
-          <article className="rounded-2xl border border-white/10 bg-white/5 p-5">
-            <h3 className="font-bold text-cyan-200">How soon will I hear back?</h3>
-            <p className="mt-2 text-sm leading-6 text-slate-100">Shannon replies within 1 business day. If it is faster to talk, call or text (843) 870-4590.</p>
-          </article>
-          <article className="rounded-2xl border border-white/10 bg-white/5 p-5">
-            <h3 className="font-bold text-cyan-200">Do you provide ongoing maintenance?</h3>
-            <p className="mt-2 text-sm leading-6 text-slate-100">Optional monthly support is separate from one-time services. Reports include recommendations, and implementation is a separate step.</p>
-          </article>
+          {contactFaqs.map((item) => (
+            <article key={item.question} className="rounded-2xl border border-white/10 bg-white/5 p-5">
+              <h3 className="font-bold text-cyan-200">{item.question}</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-100">{item.answer}</p>
+            </article>
+          ))}
         </div>
       </section>
     </PageWrapper>

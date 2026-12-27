@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { AlertTriangle, Check, Clipboard, Download, Gauge, Target, Waves } from "lucide-react";
-import { buildWaveAuditReport, formatWaveAuditReport } from "../../features/wave-audit/report";
+import { buildWaveAuditReport, formatWaveAuditPreview } from "../../features/wave-audit/report";
 import type { WaveAuditAnswers, WaveAuditResult } from "../../features/wave-audit/types";
+import { TOOLKIT_CHECKOUT_URL, TOOLKIT_INCLUDES, TOOLKIT_NAME, TOOLKIT_PAGE_COUNT } from "../toolkit/constants";
 
 interface FullWaveReportProps {
   email: string;
@@ -22,27 +23,6 @@ type Offer = {
   cta: string;
   href: string;
 };
-
-const TOOLKIT_CHECKOUT_URL = "https://buy.stripe.com/14AeVd0hl7lg5aO9ZZ4gg0z";
-
-const TOOLKIT_INCLUDES = [
-  {
-    title: "12 Copy-and-Paste AI Prompts",
-    detail: "tuned for small-business follow-up, busy-season support, visibility/AEO, and daily admin",
-  },
-  {
-    title: "60-Minute Implementation Checklist",
-    detail: "with exact order of operations and zero tech overwhelm",
-  },
-  {
-    title: "6 AI Fin Lead Follow-Up & Content Templates",
-    detail: "ready to drop into email, SMS, or DMs",
-  },
-  {
-    title: "4-Touch Plug-and-Play Nurture Sequence",
-    detail: "to keep new inquiries warm automatically",
-  },
-] as const;
 
 const OFFERS: Offer[] = [
   {
@@ -92,7 +72,7 @@ function recommendOffer(answers: WaveAuditAnswers): OfferId {
 export default function FullWaveReport({ email, submissionId, saveStatus, onRetrySave, answers, result }: FullWaveReportProps) {
   const [copied, setCopied] = useState(false);
   const report = useMemo(() => buildWaveAuditReport(answers, result), [answers, result]);
-  const reportText = useMemo(() => formatWaveAuditReport(report, submissionId, result), [report, submissionId, result]);
+  const reportText = useMemo(() => formatWaveAuditPreview(report, submissionId, result), [report, submissionId, result]);
   const recommendedOfferId = useMemo(() => recommendOffer(answers), [answers]);
 
   const copyReport = async () => {
@@ -162,9 +142,8 @@ export default function FullWaveReport({ email, submissionId, saveStatus, onRetr
         </div>
         <div className="mt-8 grid gap-5 md:grid-cols-2">
           <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-6"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-200"><Gauge size={17} /> What this means</div><p className="mt-4 leading-7 text-slate-200">{report.diagnosis}</p></article>
-          <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-6"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-200"><Target size={17} /> Priority actions</div><ol className="mt-4 space-y-3 text-sm leading-6 text-slate-200">{report.priorityActions.map((action, index) => <li key={action} className="flex gap-3"><span className="font-black text-cyan-300">{index + 1}</span><span>{action}</span></li>)}</ol></article>
+          <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-6"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-200"><Target size={17} /> What to look at next</div><p className="mt-4 leading-7 text-slate-200">Your score points to {result.topCategory}. The free preview stops here so you can see the opportunity without the full 30-day action plan. That plan, with the prompts and follow-up sequence, is in the $67 {TOOLKIT_NAME}.</p></article>
         </div>
-        <div className="mt-8"><div className="text-xs font-bold uppercase tracking-[0.18em] text-cyan-300">🌊 30-Day Wave Plan</div><div className="mt-4 grid gap-4 md:grid-cols-3">{report.plan.map((phase) => <article key={phase.window} className="rounded-3xl border border-cyan-300/15 bg-slate-950/45 p-5"><div className="text-sm font-black text-cyan-200">{phase.window}</div><h3 className="mt-2 text-xl font-black">{phase.title}</h3><p className="mt-3 text-sm leading-6 text-slate-300">{phase.action}</p></article>)}</div></div>
         {(result.revenueLeaks?.length ?? 0) > 0 && (
           <div className="mt-8">
             <div className="text-xs font-bold uppercase tracking-[0.18em] text-amber-200">💰 Revenue Leak Check</div>
@@ -177,7 +156,6 @@ export default function FullWaveReport({ email, submissionId, saveStatus, onRetr
                     <span className="rounded-full border border-amber-200/25 bg-amber-100/10 px-3 py-1 text-xs font-black text-amber-100">{leak.impact} impact</span>
                   </div>
                   <p className="mt-3 text-sm leading-6 text-slate-300">{leak.signal}</p>
-                  <p className="mt-3 text-sm leading-6 text-slate-200"><span className="font-bold text-cyan-200">Fix:</span> {leak.recommendedFix}</p>
                   <div className="mt-4 text-xs font-bold uppercase tracking-wider text-cyan-300">{leak.recommendedAgent} · {leak.recommendedOffer}</div>
                 </article>
               ))}
@@ -198,7 +176,7 @@ export default function FullWaveReport({ email, submissionId, saveStatus, onRetr
             <div className="mt-5 flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
               <div className="max-w-3xl">
                 <h3 id="wave-check-toolkit-title" className="text-3xl font-black leading-tight md:text-4xl">You spotted your wave. Now ride it without starting from scratch.</h3>
-                <p className="mt-4 text-sm leading-7 text-slate-200">Nice work completing your Free AI Wave Check™—you now know the #1 spot where AI can save you time or capture more leads. The <strong className="text-white">AI Wave Check Toolkit</strong> (PDF + Notion) gives you everything you need to put your result to work this week, not next quarter:</p>
+                <p className="mt-4 text-sm leading-7 text-slate-200">Nice work completing your Free AI Wave Check™—you now know the #1 spot where AI can save you time or capture more leads. The <strong className="text-white">{TOOLKIT_NAME}</strong> is a one-time $67 {TOOLKIT_PAGE_COUNT}-page PDF plus Notion workspace with the full 30-day action plan:</p>
               </div>
               <div className="shrink-0 rounded-3xl border border-cyan-300/30 bg-slate-950/70 px-6 py-5 text-center lg:min-w-48">
                 <div className="text-sm font-black text-white">AI Wave Check Toolkit</div>
@@ -223,7 +201,8 @@ export default function FullWaveReport({ email, submissionId, saveStatus, onRetr
             >
               Get the AI Wave Check Toolkit — $67 →
             </a>
-            <p className="mt-3 text-center text-xs leading-5 text-slate-400">Instant PDF + Notion download • One-time payment • No giant AI project required</p>
+            <p className="mt-3 text-center text-xs leading-5 text-slate-400">Instant {TOOLKIT_PAGE_COUNT}-page PDF + Notion download • One-time $67 • No giant AI project required</p>
+            <p className="mt-2 text-center text-xs leading-5 text-slate-400">Need a done-for-you visibility review instead? The $97 AEO Wave Audit is a separate offer. After the toolkit, the $197 Lead Leak Finder is the hands-on next step.</p>
           </article>
 
           <div className="mt-6 rounded-[2rem] border border-cyan-300/25 bg-slate-950/55 p-6 md:p-8">

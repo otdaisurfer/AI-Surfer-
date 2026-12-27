@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { relative, resolve } from "node:path";
 import { createServer } from "vite";
 import { addPathMeta, applyPageHead, injectRoot, makeSpaShell, privatePages, publicPages } from "./build-page-metadata.mjs";
@@ -32,7 +32,13 @@ const vite = await createServer({
 try {
   const { renderPublicPage } = await vite.ssrLoadModule("/src/prerender/renderPublicPage.tsx");
   const { homepageFaqHead } = await vite.ssrLoadModule("/src/pages/home/homepageFaq.ts");
+  const { homepageEntityHead } = await vite.ssrLoadModule("/src/pages/home/homepageSchema.ts");
+  const { aeoWaveAuditHead } = await vite.ssrLoadModule("/src/pages/aeo-wave-audit/aeoWaveAuditFaq.ts");
+  const { contactFaqHead } = await vite.ssrLoadModule("/src/pages/contact/contactFaq.ts");
+  const products = JSON.parse(await readFile("src/pages/products/walkthroughs.json", "utf8"));
+  await mkdir("dist/products", { recursive: true });
   const pages = [
+    ...products.map(item => ({ pathname: `/products/${item.slug}`, file: `products/${item.slug}.html`, meta: [item.name, item.step] })),
     { pathname: "/", file: "index.html" },
     ...Object.entries(publicPages).map(([slug, meta]) => ({ pathname: `/${slug}`, file: `${slug}.html`, meta, robots: undefined })),
     ...Object.entries(privatePages).map(([slug, meta]) => ({ pathname: `/${slug}`, file: `${slug}.html`, meta, robots: "noindex, nofollow" })),
@@ -53,7 +59,15 @@ try {
     }
     if (page.pathname === "/") {
       if (!html.includes("</head>")) throw new Error("Homepage is missing </head>");
-      html = html.replace("</head>", `    ${homepageFaqHead()}\n  </head>`);
+      html = html.replace("</head>", `    ${homepageEntityHead()}\n    ${homepageFaqHead()}\n  </head>`);
+    }
+    if (page.pathname === "/aeo-wave-audit") {
+      if (!html.includes("</head>")) throw new Error("AEO Wave Audit page is missing </head>");
+      html = html.replace("</head>", `    ${aeoWaveAuditHead()}\n  </head>`);
+    }
+    if (page.pathname === "/contact") {
+      if (!html.includes("</head>")) throw new Error("Contact page is missing </head>");
+      html = html.replace("</head>", `    ${contactFaqHead()}\n  </head>`);
     }
     html = injectRoot(html, body);
     assertPrerender(html, page.pathname);

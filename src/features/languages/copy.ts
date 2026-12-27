@@ -42,6 +42,12 @@ const copy: Record<string, Record<Exclude<Language,"en">,string>> = {
     "pt-BR": "Responda a cinco perguntas para ver sua pontuação e uma primeira recomendação.",
     "de": "Beantworte fünf Fragen für deine Punktzahl und eine erste Empfehlung."
   },
+  "Start my five-question check": {
+    "es": "Empezar mi evaluación de cinco preguntas",
+    "fr": "Commencer mon bilan en cinq questions",
+    "pt-BR": "Começar minha avaliação de cinco perguntas",
+    "de": "Meinen Check mit fünf Fragen starten"
+  },
   "What type of business do you run?": {
     "es": "¿Qué tipo de negocio tienes?",
     "fr": "Quel type d’entreprise dirigez-vous ?",
@@ -474,11 +480,11 @@ const copy: Record<string, Record<Exclude<Language,"en">,string>> = {
     "pt-BR": "Charleston, SC · Ligue ou envie mensagem: (843) 870-4590",
     "de": "Charleston, SC · Anrufen oder schreiben: (843) 870-4590"
   },
-  "Shannon, based in Charleston, SC, is building AI SURFER to give small businesses a practical first step with AI.": {
-    "es": "Shannon, en Charleston, SC, está creando AI SURFER para dar a los pequeños negocios un primer paso práctico con la IA.",
-    "fr": "Shannon, à Charleston (Caroline du Sud), construit AI SURFER pour offrir aux petites entreprises un premier pas concret avec l’IA.",
-    "pt-BR": "Shannon, em Charleston, SC, está construindo o AI SURFER para dar aos pequenos negócios um primeiro passo prático com IA.",
-    "de": "Shannon aus Charleston, SC, baut AI SURFER, damit kleine Unternehmen einen praktischen ersten Schritt mit KI machen können."
+  "Shannon founded AI SURFER in Charleston, SC to help small businesses across the United States get started with AI.": {
+    "es": "Shannon fundó AI SURFER en Charleston, Carolina del Sur, para ayudar a las pequeñas empresas de todo Estados Unidos a dar sus primeros pasos con la IA.",
+    "fr": "Shannon a fondé AI SURFER à Charleston, en Caroline du Sud, pour aider les petites entreprises de tous les États-Unis à faire leurs premiers pas avec l’IA.",
+    "pt-BR": "Shannon fundou a AI SURFER em Charleston, na Carolina do Sul, para ajudar pequenas empresas de todos os Estados Unidos a dar os primeiros passos com IA.",
+    "de": "Shannon gründete AI SURFER in Charleston, South Carolina, um kleinen Unternehmen in den gesamten USA den Einstieg in die KI zu erleichtern."
   },
   "Where should we send your full AI Wave Report?": {
     "es": "¿Adónde enviamos tu informe completo de AI Wave?",
@@ -498,11 +504,11 @@ const copy: Record<string, Record<Exclude<Language,"en">,string>> = {
     "pt-BR": "Veja como funciona (45 s)",
     "de": "So funktioniert’s (45 Sek.)"
   },
-  "We'll email your 30-day Wave Plan. No spam, unsubscribe anytime.": {
-    "es": "Te enviaremos tu plan de 30 días. Sin spam. Puedes darte de baja cuando quieras.",
-    "fr": "Nous vous enverrons votre plan de 30 jours. Pas de spam, désinscription à tout moment.",
-    "pt-BR": "Enviaremos seu plano de 30 dias. Sem spam. Cancele quando quiser.",
-    "de": "Wir schicken dir deinen 30-Tage-Plan. Kein Spam, Abmeldung jederzeit."
+  "We'll email your Wave Check preview. The full 30-day action plan is in the $67 Toolkit. No spam, unsubscribe anytime.": {
+    "es": "Te enviaremos la vista previa de tu Wave Check. El plan de acción de 30 días está en el Toolkit de $67. Sin spam. Puedes darte de baja cuando quieras.",
+    "fr": "Nous vous enverrons l’aperçu de votre Wave Check. Le plan d’action de 30 jours est dans le Toolkit à 67 $. Pas de spam, désinscription à tout moment.",
+    "pt-BR": "Enviaremos a prévia do seu Wave Check. O plano de ação de 30 dias está no Toolkit de $67. Sem spam. Cancele quando quiser.",
+    "de": "Wir schicken dir die Wave-Check-Vorschau. Der 30-Tage-Aktionsplan steckt im 67-$-Toolkit. Kein Spam, Abmeldung jederzeit."
   }
 };
 export function translate(language: Language, value: string) {

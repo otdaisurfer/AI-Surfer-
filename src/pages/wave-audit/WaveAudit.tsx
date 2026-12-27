@@ -1,6 +1,6 @@
 import { LanguagePicker, useLanguage } from "../../features/languages/Language";
 import { translate } from "../../features/languages/copy";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, Loader2, Sparkles } from "lucide-react";
 import OceanBackground from "../../components/landing/OceanBackground";
@@ -9,7 +9,8 @@ import BioluminescentParticles from "../../components/landing/BioluminescentPart
 import { calculateWaveAuditResult } from "../../features/wave-audit/scoring";
 import { saveWaveAuditLead } from "../../features/wave-audit/leadCapture";
 import ExplainerVideo from "../../components/ExplainerVideo";
-import { sendWaveCheckComplete } from "../../lib/ga4";
+import { sendGaEvent } from "../../lib/ga4";
+import { trackWaveCheckLead, trackWaveCheckStart } from "../../lib/waveCheckTracking";
 import type { WaveAuditAnswers } from "../../features/wave-audit/types";
 import FullWaveReport from "./FullWaveReport";
 import ToolkitUpsell from "../toolkit/ToolkitUpsell";
@@ -18,6 +19,11 @@ type Question = {
   key: keyof WaveAuditAnswers;
   question: string;
   options: { value: string; label: string; description: string }[];
+};
+
+const ANSWER_MILESTONES: Partial<Record<keyof WaveAuditAnswers, string>> = {
+  businessType: "wave_check_first_answer",
+  aiPriority: "wave_check_fifth_answer",
 };
 
 const QUESTIONS: Question[] = [
@@ -70,19 +76,39 @@ export default function WaveAudit() {
   const [saveStatus, setSaveStatus] = useState<"saving" | "saved" | "uncertain">("saving");
   const [saveError, setSaveError] = useState("");
   const reportedReceipts = useRef(new Set<string>());
+  const advanceTimer = useRef<number | undefined>(undefined);
+  const recordedMilestones = useRef(new Set<string>());
+  useEffect(() => () => window.clearTimeout(advanceTimer.current), []);
+  useEffect(() => {
+    trackWaveCheckStart({ entry: "wave-check-page" });
+  }, []);
+
 
   const result = useMemo(() => Object.values(answers).every(Boolean) ? calculateWaveAuditResult(answers) : null, [answers]);
   const reportSavedReceipt = (receipt: string) => {
     if (!result || !receipt || reportedReceipts.current.has(receipt)) return;
     reportedReceipts.current.add(receipt);
-    sendWaveCheckComplete(result);
+    trackWaveCheckLead(result);
   };
   const currentQuestion = QUESTIONS[step];
   const selectedValue = answers[currentQuestion.key];
 
   const choose = (value: string) => {
     setAnswers((current) => ({ ...current, [currentQuestion.key]: value }));
-    if (step < QUESTIONS.length - 1) window.setTimeout(() => setStep((current) => current + 1), 180);
+    const milestone = ANSWER_MILESTONES[currentQuestion.key];
+    if (milestone && !recordedMilestones.current.has(milestone)) {
+      recordedMilestones.current.add(milestone);
+      sendGaEvent(milestone);
+    }
+    window.clearTimeout(advanceTimer.current);
+    if (step < QUESTIONS.length - 1) {
+      advanceTimer.current = window.setTimeout(() => setStep(step + 1), 180);
+    }
+  };
+
+  const goBack = () => {
+    window.clearTimeout(advanceTimer.current);
+    setStep((current) => current - 1);
   };
 
   const persistLead = async (receipt: string) => {
@@ -112,16 +138,21 @@ export default function WaveAudit() {
     const receipt = submissionId || globalThis.crypto.randomUUID();
     setSubmissionId(receipt);
 
-    const saved = await saveWaveAuditLead({ email, answers, result, source: "wave-audit", submissionId: receipt });
-    setSaveStatus(saved.status);
-
-    if (saved.status === "saved") {
-      setSaveError("");
-      setSubmitted(true);
-      reportSavedReceipt(receipt);
-    } else {
-      setSaveError("We couldn't confirm your report was saved. Please try again so we don't lose your Wave Check.");
+    try {
+      const saved = await saveWaveAuditLead({ email, answers, result, source: "wave-audit", submissionId: receipt });
+      setSaveStatus(saved.status);
+      if (saved.status === "saved") {
+        setSaveError("");
+      } else {
+        setSaveError("We couldn't confirm your email was saved. Your results and the $67 Toolkit are still available below.");
+      }
+    } catch (error) {
+      console.error("Wave Audit save failed:", error);
+      setSaveStatus("uncertain");
+      setSaveError("We couldn't confirm your email was saved. Your results and the $67 Toolkit are still available below.");
     }
+    setSubmitted(true);
+    reportSavedReceipt(receipt);
     setSubmitting(false);
   };
 
@@ -147,16 +178,21 @@ export default function WaveAudit() {
           <div className="inline-flex items-center gap-2 rounded-full border border-cyan-300/25 bg-cyan-300/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-cyan-200 backdrop-blur"><Sparkles size={14} /> {t("Free AI Wave Check")}</div>
           <h1 className="mx-auto mt-5 max-w-4xl text-4xl font-black tracking-tight md:text-6xl">{t("Find your biggest AI opportunity.")}</h1>
           <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-300 md:text-lg">{t("Answer five questions to see your score and first recommendation.")}</p>
+          {!result && step === 0 && (
+            <a href="#audit-question" className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-cyan-300 px-6 py-3 font-bold text-slate-950 hover:bg-cyan-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-200">
+              {t("Start my five-question check")}
+            </a>
+          )}
           <ExplainerVideo slug="wave-check" heading={t("See how it works (45 sec)")} />
         </div>
 
         <section lang="en" aria-labelledby="aeo-checker-explainer" className="mx-auto mb-10 max-w-3xl text-left text-slate-300">
-          <h2 id="aeo-checker-explainer" className="text-2xl font-black text-white">What this free AEO checker is</h2>
+          <h2 id="aeo-checker-explainer" className="text-2xl font-black text-white">What this free 5-question AI Wave Check covers</h2>
           <p className="mt-4 leading-7">
-            Answer engine optimization (AEO) is how a business shows up when someone asks an AI assistant for a recommendation. This Free AI Wave Check is the free starting point: five questions about your business, not a crawl of your website. You answer what you do, how big the team is, where the time goes, where opportunities slip away, and what you want AI to improve first.
+            The Free AI Wave Check is a $0 starting point for small businesses. Answer engine optimization (AEO) is how a business shows up when someone asks an AI assistant for a recommendation. This check asks five questions about your business. It is not a crawl of your website. You answer what type of business you run, how big the team is, what takes up the most time each week, where opportunities slip away, and what you want AI to improve first.
           </p>
           <p className="mt-4 leading-7">
-            From those answers you get an AI Opportunity Score and a recommended AI Surfer agent as a practical first step. It is for small and local businesses, including businesses in Charleston, South Carolina, that want to find leads, follow up, create content, handle customer care, or take repetitive work off the team. The deeper AEO Wave Audit is a separate $97 visibility review.
+            From those answers you get an AI Opportunity Score and a recommended AI Surfer agent as a practical first step. It is for small and local businesses, including businesses in Charleston, South Carolina, that want to find leads, follow up, create content, handle customer care, or take repetitive work off the team. When you want a paid visibility review after the free check, the <a className="font-bold text-cyan-200 hover:text-white" href="/aeo-wave-audit">$97 AEO Wave Audit</a> is the next step: a 100-point AEO analysis with the top visibility gaps and a 30-Day Wave Plan.
           </p>
           <h3 className="mt-6 text-lg font-black text-white">Read the guides behind the check</h3>
           <ul className="mt-3 list-disc space-y-2 pl-5">
@@ -172,7 +208,7 @@ export default function WaveAudit() {
               <span className="font-semibold text-slate-300">{language === "en" ? <>Question {step + 1} of {QUESTIONS.length}</> : <>{t("Question")} {step + 1} / {QUESTIONS.length}</>}</span>
               <div className="h-2 w-40 overflow-hidden rounded-full bg-slate-800" aria-hidden="true"><div className="h-full rounded-full bg-gradient-to-r from-cyan-300 to-teal-300 transition-all" style={{ width: `${((step + 1) / QUESTIONS.length) * 100}%` }} /></div>
             </div>
-            <h2 id="audit-question" className="text-3xl font-black md:text-4xl">{t(currentQuestion.question)}</h2>
+            <h2 id="audit-question" tabIndex={-1} className="scroll-mt-32 text-3xl font-black md:text-4xl">{t(currentQuestion.question)}</h2>
             <div className="relative z-20 mt-7 grid gap-3">
               {currentQuestion.options.map((option) => {
                 const active = selectedValue === option.value;
@@ -182,7 +218,7 @@ export default function WaveAudit() {
               })}
             </div>
             {step === QUESTIONS.length - 1 && selectedValue && <button type="button" onClick={() => setAnswers((current) => ({ ...current, aiPriority: selectedValue }))} className="relative z-20 mt-5 w-full touch-manipulation rounded-full bg-cyan-300 px-5 py-4 font-bold text-slate-950">{t("See my AI Opportunity Score")}</button>}
-            {step > 0 && <button type="button" onClick={() => setStep((current) => current - 1)} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-400 hover:text-white"><ArrowLeft size={16} /> {t("Back")}</button>}
+            {step > 0 && <button type="button" onClick={goBack} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-400 hover:text-white"><ArrowLeft size={16} /> {t("Back")}</button>}
           </section>
         ) : submitted ? (
           <FullWaveReport email={email.trim().toLowerCase()} submissionId={submissionId} saveStatus={saveStatus} onRetrySave={() => void retryLeadSave()} answers={answers} result={result} />
@@ -216,7 +252,7 @@ export default function WaveAudit() {
                 <button disabled={submitting} type="submit" className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-300 to-teal-300 px-6 py-4 font-black text-slate-950 disabled:cursor-not-allowed disabled:opacity-70">{submitting ? <Loader2 size={18} className="animate-spin" /> : <ArrowRight size={18} />}{t(submitting ? "Saving..." : "Email Me My Full Report")}</button>
               </form>
               {saveError && <p role="alert" className="mt-4 rounded-2xl border border-amber-300/25 bg-amber-300/10 px-4 py-3 text-sm font-semibold text-amber-100">{saveError}</p>}
-              <p className="mt-4 text-sm text-slate-200">{t("We'll email your 30-day Wave Plan. No spam, unsubscribe anytime.")}</p>
+              <p className="mt-4 text-sm text-slate-200">{t("We'll email your Wave Check preview. The full 30-day action plan is in the $67 Toolkit. No spam, unsubscribe anytime.")}</p>
             </div>
             <ToolkitUpsell />
           </section>

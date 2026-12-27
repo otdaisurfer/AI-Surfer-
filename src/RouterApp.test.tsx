@@ -138,12 +138,14 @@ describe("shared site branding", () => {
     const offer = renderToStaticMarkup(<MemoryRouter initialEntries={["/toolkit"]}><AuthProvider><RouterApp /></AuthProvider></MemoryRouter>);
     expect(offer).toContain("AI Wave Check Toolkit");
     expect(offer).toContain("https://buy.stripe.com/14AeVd0hl7lg5aO9ZZ4gg0z");
-    expect(offer).toContain("https://buy.stripe.com/4gMbJ11lp9to1YC5JJ4gg0y");
+    expect(offer).not.toContain("https://buy.stripe.com/4gMbJ11lp9to1YC5JJ4gg0y");
+    expect(offer).not.toContain("Complete Edition");
 
     const delivery = renderToStaticMarkup(<MemoryRouter initialEntries={["/toolkit-access"]}><AuthProvider><RouterApp /></AuthProvider></MemoryRouter>);
     expect(delivery).toContain("Your AI Wave Check Toolkit is ready!");
     expect(delivery).not.toContain("/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf");
     expect(delivery).not.toContain("/api/toolkit-pdf");
+    expect(delivery).not.toContain("token=");
 
     const instant = renderToStaticMarkup(<MemoryRouter initialEntries={["/toolkit-download"]}><AuthProvider><RouterApp /></AuthProvider></MemoryRouter>);
     expect(instant).toContain("your AI Wave Check Toolkit");
@@ -154,9 +156,25 @@ describe("shared site branding", () => {
     expect(instant).toContain('href="https://buy.stripe.com/cNi4gz1lp9to46K2xx4gg0c"');
   });
 
-  it("renders audit success", () => {
-    const html = renderToStaticMarkup(<MemoryRouter initialEntries={["/audit/success"]}><AuthProvider><RouterApp /></AuthProvider></MemoryRouter>);
-    expect(html).toContain("Your AEO Wave Audit Is Paid");
+  it.each([
+    "/audit/success?payment_link=1&session_id=synthetic-session",
+    "/audit/success",
+  ])("offers manual audit intake without claiming payment for %s", (path) => {
+    const html = renderToStaticMarkup(<MemoryRouter initialEntries={[path]}><AuthProvider><RouterApp /></AuthProvider></MemoryRouter>);
+    expect(html).toContain("Start your audit");
+    expect(html).toContain('href="mailto:oceantidedropservice@gmail.com?subject=');
+    expect(html).toContain("verify your payment in Stripe");
+    expect(html).not.toContain("Your AEO Wave Audit Is Paid");
+    expect(html).not.toContain("synthetic-session");
+    expect(html).not.toContain('href="/audit/intake');
+  });
+
+  it("keeps the signed-in verification route for an ordinary audit return", () => {
+    const path = "/audit/success?session_id=synthetic%2Bsession%2F";
+    const html = renderToStaticMarkup(<MemoryRouter initialEntries={[path]}><AuthProvider><RouterApp /></AuthProvider></MemoryRouter>);
+    expect(html).toContain('href="/audit/intake?session_id=synthetic%2Bsession%2F"');
+    expect(html).toContain("Sign in to verify your Stripe payment");
+    expect(html).not.toContain("Your AEO Wave Audit Is Paid");
   });
 
   it("renders a 404 page for unknown routes", () => {

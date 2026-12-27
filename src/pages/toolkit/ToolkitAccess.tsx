@@ -1,21 +1,25 @@
 import { Link } from "react-router-dom";
 import {
+  CONTACT_EMAIL,
   LEAD_LEAK_EMAIL,
-  LEAD_LEAK_FINDER_HREF,
+  LEAD_LEAK_FINDER_CHECKOUT_URL,
   TOOLKIT_COVER_ALT,
   TOOLKIT_COVER_SRC,
   TOOLKIT_NOTION_EMBED_SRC,
-  TOOLKIT_BUNDLE_FILE_NAME,
   TOOLKIT_NOTION_HREF,
+  TOOLKIT_PAGE_COUNT,
   TOOLKIT_START_STEPS,
 } from "./constants";
 import ToolkitPaidDownload from "./ToolkitPaidDownload";
+import { TOOLKIT_PDF_FILE_NAME } from "./toolkitPdfAccess";
 import { usePageMeta } from "./usePageMeta";
+import { useToolkitPurchase } from "./useToolkitPurchase";
 
 export default function ToolkitAccess() {
+  useToolkitPurchase();
   usePageMeta({
     title: "Your AI Wave Check Toolkit is ready | Ocean Tide Drop AI SURFER",
-    description: "Download your AI Wave Check Toolkit PDF and open your Notion workspace.",
+    description: "Download your 20-page AI Wave Check Toolkit PDF and open your Notion workspace.",
     robots: "noindex, nofollow",
   });
 
@@ -29,7 +33,7 @@ export default function ToolkitAccess() {
         <p className="text-xs font-black uppercase tracking-[0.22em] text-[#18eef1]">Ocean Tide Drop AI SURFER</p>
         <h1 className="mt-4 text-4xl font-black tracking-tight text-white md:text-6xl">Your AI Wave Check Toolkit is ready!</h1>
         <p className="mt-5 text-lg leading-8 text-[#c5d5e4]">
-          Welcome ashore. Your 28-page guide and interactive Notion workspace are here, ready for a calm first session.
+          Welcome ashore. Your {TOOLKIT_PAGE_COUNT}-page guide and interactive Notion workspace are here, ready for a calm first session.
         </p>
 
         <figure className="mt-8 overflow-hidden rounded-[2rem] border border-[#ffc14a]/30 shadow-[0_20px_70px_rgba(255,193,74,.12)]">
@@ -38,8 +42,8 @@ export default function ToolkitAccess() {
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           <ToolkitPaidDownload
-            file="bundle"
-            fileName={TOOLKIT_BUNDLE_FILE_NAME}
+            file="toolkit"
+            fileName={TOOLKIT_PDF_FILE_NAME}
             label="Download the toolkit PDF"
             className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-[#18eef1] to-[#8bc6ff] px-6 py-4 text-center font-black text-[#041018]"
           />
@@ -63,7 +67,7 @@ export default function ToolkitAccess() {
           </p>
           <div className="mt-6 overflow-hidden rounded-[2rem] border border-[#18eef1]/30 bg-white/[0.04] shadow-[0_20px_70px_rgba(24,238,241,.14)]">
             <iframe
-              title="AI Wave Check Toolkit & AI Visibility Report Notion Workspace"
+              title="AI Wave Check Toolkit Notion Workspace"
               src={TOOLKIT_NOTION_EMBED_SRC}
               width="100%"
               height={600}
@@ -90,14 +94,19 @@ export default function ToolkitAccess() {
         <section className="mt-12 rounded-[2rem] border border-[#ffc14a]/25 bg-[#ffc14a]/8 p-7">
           <h2 className="text-2xl font-black text-white">When you want a closer look at lost leads</h2>
           <p className="mt-3 leading-7 text-[#d7e4ee]">
-            The $197 Lead Leak Review is a gentle next step when follow-up feels fuzzy. It looks at where inquiries arrive, how fast they get a reply, and where good people drift away.
+            The $197 Lead Leak Finder is a gentle next step when follow-up feels fuzzy. It looks at where inquiries arrive, how fast they get a reply, and where good people drift away.
           </p>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <a href={LEAD_LEAK_FINDER_HREF} className="inline-flex font-black text-[#ffc14a]">
-              Visit the Lead Leak Finder →
+            <a
+              href={LEAD_LEAK_FINDER_CHECKOUT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex font-black text-[#ffc14a]"
+            >
+              Get the $197 Lead Leak Finder →
             </a>
             <a href={LEAD_LEAK_EMAIL} className="inline-flex font-bold text-[#18eef1]">
-              Email oceantidedrop@gmail.com
+              Email {CONTACT_EMAIL}
             </a>
           </div>
         </section>

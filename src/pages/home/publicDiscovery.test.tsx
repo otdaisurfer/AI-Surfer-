@@ -17,7 +17,7 @@ describe("public discovery pages", () => {
     const sitemap = readFileSync("public/sitemap.xml", "utf8");
     for (const episode of episodes) {
       const html = readFileSync(`public/episodes/${episode.slug}/index.html`, "utf8");
-      expect(html).toContain("G-PB5GTDQHXT");
+      expect(html).toContain("G-GVHNNP6Q6C");
       expect(html).toContain('"@type": "VideoObject"');
       expect(html).toContain(`https://aisurfer.surf/episodes/${episode.slug}/`);
       expect(html).toContain(episode.title[0]);
@@ -33,7 +33,7 @@ describe("public discovery pages", () => {
       .match(/[A-Za-z0-9'’$+.-]+/g);
     expect(words?.length).toBeGreaterThanOrEqual(900);
     expect(words?.length).toBeLessThanOrEqual(1300);
-    expect(article).toContain("G-PB5GTDQHXT");
+    expect(article).toContain("G-GVHNNP6Q6C");
     expect(article).toContain('datetime="2026-12-15"');
     expect(article).toContain('href="/wave-check"');
     expect(article).toContain('"@type": "BlogPosting"');
@@ -44,12 +44,30 @@ describe("public discovery pages", () => {
       "public/episodes/index.html",
       "public/404.html",
     ]) {
-      expect(readFileSync(file, "utf8")).toContain("G-PB5GTDQHXT");
+      expect(readFileSync(file, "utf8")).toContain("G-GVHNNP6Q6C");
+    }
+    const blogIndex = readFileSync("public/blog/index.html", "utf8");
+    const blogSchema = JSON.parse(blogIndex.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] ?? "null");
+    expect(blogSchema["@type"]).toBe("CollectionPage");
+    expect(blogSchema["@id"]).toBe("https://aisurfer.surf/blog/#webpage");
+    expect(blogSchema.about).toEqual({ "@id": "https://aisurfer.surf/#organization" });
+    expect(blogSchema.mainEntity["@type"]).toBe("Blog");
+    expect(blogSchema.mainEntity["@id"]).toBe("https://aisurfer.surf/blog/");
+    expect(blogSchema.mainEntity.blogPost.map((post: { url: string }) => post.url)).toEqual(expect.arrayContaining([
+      "https://aisurfer.surf/blog/what-is-an-aeo-check/",
+      "https://aisurfer.surf/blog/charleston-small-business-chatgpt-google-ai-overviews/",
+      "https://aisurfer.surf/blog/what-does-an-aeo-audit-include-and-cost/",
+    ]));
+    expect(readFileSync("public/sitemap.xml", "utf8")).toMatch(/<loc>https:\/\/aisurfer\.surf\/blog\/<\/loc>\s*<lastmod>2026-12-27<\/lastmod>/);
+    for (const file of ["public/episodes/index.html", "public/404.html"]) {
+      const html = readFileSync(file, "utf8");
+      expect(html).toContain('href="/blog/"');
+      expect(html).toContain('href="/episodes/"');
     }
   });
 
   it("links the main pages to the guides and episodes", () => {
-    for (const route of ["/", "/pricing", "/services", "/about", "/products", "/toolkit", "/contact", "/wave-check"]) {
+    for (const route of ["/", "/pricing", "/services", "/about", "/aeo-wave-audit", "/products", "/toolkit", "/contact", "/wave-check"]) {
       const html = renderToStaticMarkup(
         <MemoryRouter initialEntries={[route]}>
           <AuthProvider><RouterApp /></AuthProvider>
@@ -57,7 +75,7 @@ describe("public discovery pages", () => {
       );
       expect(html).toContain('href="/blog/"');
       expect(html).toContain('href="/episodes/"');
-      if (route === "/" || route === "/wave-check") {
+      if (route === "/" || route === "/wave-check" || route === "/pricing" || route === "/services" || route === "/about") {
         for (const guide of blogGuides) expect(html).toContain(`href="${guide}"`);
       }
     }

@@ -195,7 +195,7 @@ export default function SitesLanding() {
           </div>
           <p className="wave-check-hero-footnote">{t("No credit card. Results on screen right away.")}</p>
           <p className="trust-line">{t("Charleston, SC · Call or text (843) 870-4590")}</p>
-          <p className="founder-note">{t("Shannon, based in Charleston, SC, is building AI SURFER to give small businesses a practical first step with AI.")}</p>
+          <p className="founder-note" lang={language}>{t("Shannon founded AI SURFER in Charleston, SC to help small businesses across the United States get started with AI.")}</p>
         </div>
       </section>
 
@@ -479,12 +479,21 @@ export default function SitesLanding() {
             <article key={item.question}>
               <h3>{item.question}</h3>
               <p>{item.answer}</p>
+              {item.links?.length ? (
+                <p className="homepage-faq-guide-links">
+                  {item.links.map((link) => (
+                    <a key={link.href} href={link.href}>{link.label}</a>
+                  ))}
+                </p>
+              ) : null}
             </article>
           ))}
         </div>
         <p className="homepage-faq-links">
           <a href="/wave-check">Start the free AI Wave Check</a>
           <a href="/services#aeo-wave-audit">See the $97 AEO Wave Audit</a>
+          <a href="/blog/charleston-small-business-chatgpt-google-ai-overviews/">Charleston ChatGPT and AI Overviews</a>
+          <a href="/blog/what-does-an-aeo-audit-include-and-cost/">AEO audit cost</a>
         </p>
       </section>
 

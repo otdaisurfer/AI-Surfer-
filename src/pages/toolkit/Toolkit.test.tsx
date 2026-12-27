@@ -29,7 +29,11 @@ describe("AI Wave Check Toolkit page", () => {
   it("shows the six sections, cover, and live Stripe payment links", () => {
     const html = markup(<Toolkit />);
 
-    expect(html).toContain("AI Wave Check Toolkit &amp; AI Visibility Report");
+    expect(html).toContain("AI Wave Check Toolkit");
+    expect(html).toContain("$67");
+    expect(html).not.toContain("Complete Edition");
+    expect(html).not.toContain("$97 Complete");
+    expect(html).toContain("20-page");
     expect(html).toContain('src="/images/aifin-toolkit-cover.jpg"');
     for (const section of TOOLKIT_SECTIONS) {
       expect(html).toContain(section.title.replaceAll("&", "&amp;"));
@@ -39,6 +43,7 @@ describe("AI Wave Check Toolkit page", () => {
       expect(html).toContain(offer.cta);
     }
     expect(html).toContain('href="/wave-check"');
+    expect(html).toContain("$97 AEO Wave Audit");
     expect(html).not.toContain(TOOLKIT_NOTION_EMBED_SRC);
     expect(html).not.toContain("<iframe");
   });
@@ -52,10 +57,11 @@ describe("toolkit delivery page", () => {
     expect(html).toContain('src="/images/aifin-toolkit-cover.jpg"');
     expect(html).not.toContain("/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf");
     expect(html).not.toContain("/api/toolkit-pdf");
+    expect(html).not.toContain("token=");
     expect(html).toContain("The PDF unlocks only after Stripe sends you back here with a completed toolkit checkout.");
     expect(html).toContain(`href="${TOOLKIT_NOTION_HREF}"`);
     expect(html).toContain(`src="${TOOLKIT_NOTION_EMBED_SRC}"`);
-    expect(html).toContain('title="AI Wave Check Toolkit &amp; AI Visibility Report Notion Workspace"');
+    expect(html).toContain('title="AI Wave Check Toolkit Notion Workspace"');
     expect(html).toContain('loading="lazy"');
     expect(html).toContain('allowFullScreen=""');
     expect(html).toContain("border-0");
@@ -67,9 +73,9 @@ describe("toolkit delivery page", () => {
     expect(html).toContain("Download the PDF");
     expect(html).toContain("Duplicate your Notion workspace");
     expect(html).toContain("Take the first small wave");
-    expect(html).toContain("$197 Lead Leak Review");
-    expect(html).toContain('href="/#lead-leak-finder"');
-    expect(html).toContain('href="mailto:oceantidedrop@gmail.com"');
+    expect(html).toContain("$197 Lead Leak Finder");
+    expect(html).toContain('href="https://buy.stripe.com/cNi4gz1lp9to46K2xx4gg0c"');
+    expect(html).toContain('href="mailto:oceantidedropservice@gmail.com"');
   });
 
   it("asks search engines not to index the delivery page", async () => {

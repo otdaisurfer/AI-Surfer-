@@ -10,7 +10,24 @@ export default function MembersPricing({ publicView = false }: { publicView?: bo
       <header className="mb-8 mt-6">
         <p className="text-xs font-black uppercase tracking-widest text-cyan-200">Ocean Tide Drop AI SURFER</p>
         <h1 className="mt-3 text-3xl font-black text-white md:text-5xl">{publicView ? "AI Services for Small Businesses" : "Members Pricing & Payments"}</h1>
-        <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-100">{publicView ? "Start with the free AI Wave Check. Paid services are separate, and optional monthly support stays collapsed until you ask for it." : "Choose a focused service or optional monthly support. Each option has its own Stripe checkout."}</p>
+        {publicView ? (
+          <>
+            <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-100">
+              Ocean Tide Drop AI SURFER serves small businesses across the United States from Charleston, SC. We help you spot gaps in how ChatGPT and Google AI Overviews describe your business and how your team follows up with leads.
+            </p>
+            <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-100">
+              Start with the Free AI Wave Check. For a closer look at AI visibility, choose the $97 AEO Wave Audit. For missed inquiries and follow-up gaps, choose the $197 Lead Leak Review. Paid services are separate, and monthly support is optional. Read what the <a href="/aeo-wave-audit" className="font-bold text-cyan-200 hover:text-white">AEO Wave Audit includes</a> before you buy.
+            </p>
+            <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-100">
+              For local AEO answers, read{" "}
+              <a href="/blog/charleston-small-business-chatgpt-google-ai-overviews/" className="font-bold text-cyan-200 hover:text-white">how a Charleston, SC small business can get recommended by ChatGPT and Google AI Overviews</a>
+              {" "}and{" "}
+              <a href="/blog/what-does-an-aeo-audit-include-and-cost/" className="font-bold text-cyan-200 hover:text-white">what an AEO audit includes and what it costs</a>.
+            </p>
+          </>
+        ) : (
+          <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-100">Choose a focused service or optional monthly support. Each option has its own Stripe checkout.</p>
+        )}
         {publicView && <ExplainerVideo slug="services" />}
       </header>
       {publicView && (

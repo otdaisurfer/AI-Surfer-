@@ -50,7 +50,8 @@ describe("FullWaveReport", () => {
     const html = renderReport();
 
     expect(html).toContain("Your Full AI Wave Report");
-    expect(html).toContain("30-Day Wave Plan");
+    expect(html).not.toContain("30-Day Wave Plan");
+    expect(html).toContain("full 30-day action plan");
     expect(html).toContain("Copy Report");
     expect(html).toContain("Download Report");
     expect(html).toContain("Saved securely");
@@ -82,7 +83,7 @@ describe("FullWaveReport", () => {
     expect(html).toContain("60-Minute Implementation Checklist");
     expect(html).toContain("6 AI Fin Lead Follow-Up &amp; Content Templates");
     expect(html).toContain("4-Touch Plug-and-Play Nurture Sequence");
-    expect(html).toContain("Instant PDF + Notion download • One-time payment • No giant AI project required");
+    expect(html).toContain("Instant <!-- -->20<!-- -->-page PDF + Notion download • One-time $67 • No giant AI project required");
     expect(html).toContain("Get the AI Wave Check Toolkit — $67 →");
     expect(html).toMatch(/href="https:\/\/buy\.stripe\.com\/14AeVd0hl7lg5aO9ZZ4gg0z"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
     expect(toolkitAt).toBeGreaterThanOrEqual(0);

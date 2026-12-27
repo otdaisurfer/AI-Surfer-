@@ -2,10 +2,12 @@ import ExplainerVideo from "../../components/ExplainerVideo";
 import ProductVisualCatalog from "../../components/ProductVisualCatalog";
 import WaveHandlerVisual from "../../components/WaveHandlerVisual";
 import { useEffect } from "react";
+import { strategyCallUrl as STRATEGY_CALL_URL } from "./strategyCall";
+import { TOOLKIT_CHECKOUT_URL, TOOLKIT_NAME, TOOLKIT_PAGE_COUNT, TOOLKIT_PRICE } from "../toolkit/constants";
 
 const AEO_WAVE_AUDIT_URL = "https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a";
 const WAVE_STARTER_URL = "https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b";
-const STRATEGY_CALL_URL = "https://calendly.com/oceantidedrop/ai-surfer-business-ai-consultation";
+
 const STRATEGY_EMAIL = "mailto:oceantidedropservice@gmail.com?subject=AI%20Surfer%20Strategy%20Call";
 
 type FunnelEvent = {
@@ -25,14 +27,25 @@ function trackFunnelEvent(detail: FunnelEvent) {
 
 const offers = [
   {
+    title: TOOLKIT_NAME,
+    price: "$67",
+    priceValue: TOOLKIT_PRICE,
+    text: `A one-time ${TOOLKIT_PAGE_COUNT}-page PDF and Notion workspace with 12 prompts, 6 templates, and a 4-touch follow-up sequence after your free Wave Check.`,
+    cta: "Get the $67 Toolkit",
+    href: TOOLKIT_CHECKOUT_URL,
+    productPath: "/products/wave-check-toolkit",
+    kind: "checkout" as const,
+    featured: true,
+  },
+  {
     title: "AEO Wave Audit",
     price: "$97",
     priceValue: 97,
-    text: "See how your business appears across AI answers, generative search, and traditional search—and get the clearest visibility fixes to make first.",
+    text: "A separate done-for-you audit: see how your business appears across AI answers, generative search, and traditional search—and get the clearest visibility fixes to make first.",
     cta: "Get My Audit",
     href: AEO_WAVE_AUDIT_URL,
+    productPath: "/products/aeo-wave-audit",
     kind: "checkout" as const,
-    featured: true,
   },
   {
     title: "Wave Starter",
@@ -41,6 +54,7 @@ const offers = [
     text: "A focused implementation sprint to turn your clearest AI opportunity into a working business system.",
     cta: "Start My Build",
     href: WAVE_STARTER_URL,
+    productPath: "/products/wave-starter",
     kind: "checkout" as const,
   },
   // NOTE: Wave Builder ($1,997) and Tsunami Growth ($3,997) have no buy path yet —
@@ -54,6 +68,7 @@ const offers = [
     text: "A larger build for businesses ready to connect AI visibility, lead flow, follow-up, and automation into one practical growth system.",
     cta: "Book a Strategy Call",
     href: STRATEGY_CALL_URL,
+    productPath: "/products/wave-builder",
     kind: "strategy" as const,
   },
   {
@@ -63,6 +78,7 @@ const offers = [
     text: "Strategy plus deeper implementation for businesses that need multiple AI systems working together across the customer journey.",
     cta: "Book a Strategy Call",
     href: STRATEGY_CALL_URL,
+    productPath: "/products/tsunami-growth",
     kind: "strategy" as const,
   },
 ];
@@ -90,15 +106,23 @@ export default function Pricing() {
           <p className="text-xs font-black uppercase tracking-[0.2em] text-cyan-200">Ocean Tide Drop AI SURFER</p>
           <h1 className="mt-3 text-3xl font-black text-white md:text-5xl">Simple AI Help for Small Businesses, Starting Free</h1>
           <p className="mx-auto mt-4 max-w-3xl text-base leading-7 text-slate-100 md:text-lg">
-            The free AI Wave Check comes first. Start with the $97 AEO Wave Audit when you want a deeper look at where your business is missing from AI answers.
+            Ocean Tide Drop AI SURFER serves small businesses across the United States from Charleston, SC. The Free AI Wave Check takes about two minutes. The $67 AI Wave Check Toolkit is the self-guided next step. The $97 AEO Wave Audit is a separate done-for-you review of how your business appears in AI answers.
+          </p>
+          <p className="mx-auto mt-4 max-w-3xl text-base leading-7 text-slate-100 md:text-lg">
+            If you are comparing AEO cost or local AI visibility, read{" "}
+            <a href="/aeo-wave-audit" className="font-bold text-cyan-200 hover:text-white">what the $97 AEO Wave Audit includes</a>
+            {", "}
+            <a href="/blog/what-does-an-aeo-audit-include-and-cost/" className="font-bold text-cyan-200 hover:text-white">what an AEO audit includes and what it costs</a>
+            {" "}and{" "}
+            <a href="/blog/charleston-small-business-chatgpt-google-ai-overviews/" className="font-bold text-cyan-200 hover:text-white">how a Charleston, SC small business can get recommended by ChatGPT and Google AI Overviews</a>.
           </p>
           <ExplainerVideo slug="pricing" />
         </div>
 
-        <div id="packages" className="mt-8 scroll-mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+        <div id="packages" className="mt-8 scroll-mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {offers.map((offer) => (
             <article key={offer.title} className={`rounded-3xl border p-7 ${offer.featured ? "border-cyan-300 bg-cyan-300/10" : "border-white/10 bg-white/[0.04]"}`}>
-              <h2 className="text-2xl font-black">{offer.title}</h2>
+              <h2 className="text-2xl font-black"><a href={offer.productPath}>{offer.title}</a></h2>
               <div className="mt-3 text-4xl font-black text-cyan-300">{offer.price}</div>
               <p className="mt-4 leading-7 text-slate-300">{offer.text}</p>
               <a

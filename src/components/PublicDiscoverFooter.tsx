@@ -4,6 +4,7 @@ const PAGES = new Set([
   "/pricing",
   "/products",
   "/about",
+  "/aeo-wave-audit",
   "/contact",
   "/services",
   "/toolkit",

@@ -64,16 +64,4 @@ export function sendFunnelCtaClick(target: EventTarget | null) {
     transport_type: "beacon",
   };
   sendGaEvent("funnel_cta_click", params);
-  if (ctaId.startsWith("hero-wave-check")) sendGaEvent("wave_check_start", { ...params, offer_name: ctaId });
-}
-
-export function sendWaveCheckComplete(result: { score: number; topCategory: string; recommendedAgent: string }) {
-  const params = {
-    lead_source: "wave-check",
-    score: result.score,
-    top_category: result.topCategory,
-    recommended_agent: result.recommendedAgent,
-  };
-  sendGaEvent("generate_lead", params);
-  sendGaEvent("wave_check_complete", params);
 }

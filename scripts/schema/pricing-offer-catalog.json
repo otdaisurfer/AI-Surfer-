@@ -22,15 +22,49 @@
     },
     {
       "@type": "Offer",
-      "name": "AEO Wave Audit",
-      "price": "97",
+      "name": "AI Wave Check Toolkit",
+      "price": "67",
       "priceCurrency": "USD",
-      "url": "https://aisurfer.surf/pricing#packages",
+      "url": "https://aisurfer.surf/toolkit",
       "availability": "https://schema.org/InStock",
       "seller": {
         "@id": "https://aisurfer.surf/#organization"
       },
-      "description": "See how your business appears across AI answers, generative search, and traditional search—and get the clearest visibility fixes to make first."
+      "description": "A one-time $67 toolkit with a 20-page PDF, 12 prompts, 6 templates, a 4-touch follow-up sequence, and a Notion workspace."
+    },
+    {
+      "@type": "Service",
+      "@id": "https://aisurfer.surf/pricing#aeo-wave-audit",
+      "name": "AEO Wave Audit",
+      "description": "See how your business appears across AI answers, generative search, and traditional search—and get the clearest visibility fixes to make first.",
+      "url": "https://aisurfer.surf/aeo-wave-audit",
+      "provider": {
+        "@id": "https://aisurfer.surf/#organization"
+      },
+      "areaServed": [
+        {
+          "@type": "City",
+          "name": "Charleston",
+          "containedInPlace": {
+            "@type": "State",
+            "name": "South Carolina"
+          }
+        },
+        {
+          "@type": "Country",
+          "name": "United States"
+        }
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "97",
+        "priceCurrency": "USD",
+        "url": "https://aisurfer.surf/pricing#packages",
+        "availability": "https://schema.org/InStock",
+        "seller": {
+          "@id": "https://aisurfer.surf/#organization"
+        }
+      }
     },
     {
       "@type": "Offer",

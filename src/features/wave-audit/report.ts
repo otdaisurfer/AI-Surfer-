@@ -175,7 +175,35 @@ RECOMMENDED AI SURFER AGENT
 ${report.agent.name}: ${report.agent.fit}
 
 FIRST RECOMMENDATION
-${report.firstRecommendation}
+${report.firstRecommendation}${revenueLeakSection}
+
+Receipt: ${submissionId}`;
+}
+
+export function formatWaveAuditPreview(report: WaveAuditReport, submissionId: string, result?: WaveAuditResult): string {
+  const revenueLeaks = (result?.revenueLeaks ?? [])
+    .map((leak) => `• ${leak.title} — ${leak.impact} impact`)
+    .join("\n");
+  const revenueLeakSection = revenueLeaks ? `\n\nOPPORTUNITY SIGNALS\n${revenueLeaks}` : "";
+
+  return `OCEAN TIDE DROP AI SURFER — AI WAVE CHECK PREVIEW
+
+AI Opportunity Score: ${report.score}/100 (${report.opportunityLevel})
+${report.headline}
+
+BUSINESS SNAPSHOT
+${report.businessSnapshot}
+
+WHAT THIS MEANS
+${report.diagnosis}
+
+RECOMMENDED AI SURFER AGENT
+${report.agent.name}: ${report.agent.fit}
+
+FIRST RECOMMENDATION
+${report.firstRecommendation}${revenueLeakSection}
+
+The full 30-day action plan is in the $67 AI Wave Check Toolkit.
 
 Receipt: ${submissionId}`;
 }

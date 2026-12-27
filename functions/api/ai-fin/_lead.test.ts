@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { saveLead, validateLeadDraft } from './_lead';
 
@@ -52,11 +53,15 @@ describe('AI Fin lead validation', () => {
     const single = vi.fn().mockResolvedValue({ data: { id: 'lead-123' }, error: null });
     const select = vi.fn().mockReturnValue({ single });
     const insert = vi.fn().mockReturnValue({ select });
-    const supabase = { from: vi.fn().mockReturnValue({ insert }) } as any;
+    const eq = vi.fn().mockReturnThis();
+    const update = vi.fn(() => ({ eq }));
+    const supabase = { from: vi.fn().mockReturnValue({ insert, update }) } as any;
     const fetchMock = vi
       .fn()
+      .mockResolvedValueOnce(Response.json({ portalId: 246905480 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ results: [] }), { status: 200 }))
-      .mockResolvedValueOnce(new Response(JSON.stringify({ id: 'hubspot-456' }), { status: 201 }));
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: 'hubspot-456' }), { status: 201 }))
+      .mockResolvedValueOnce(Response.json({ id: 'note' }));
     vi.stubGlobal('fetch', fetchMock);
 
     const result = await saveLead(
@@ -71,14 +76,22 @@ describe('AI Fin lead validation', () => {
       'hubspot-token',
     );
 
-    expect(result).toEqual({ id: 'lead-123', hubspotStatus: 'synced' });
+    expect(result).toEqual({ id: insert.mock.calls[0][0].id, hubspotStatus: 'synced' });
+    expect(update).toHaveBeenCalledWith({ summary: 'AI Fin • HubSpot synced' });
+    expect(fetchMock.mock.calls[0][0]).toBe('https://api.hubapi.com/account-info/v3/details');
+    expect(JSON.parse(fetchMock.mock.calls[2][1].body).properties).toMatchObject({
+      firstname: 'Jane', lastname: 'Wave', email: 'jane@example.com', lifecyclestage: 'lead',
+    });
+    const note = JSON.parse(fetchMock.mock.calls[3][1].body);
+    expect(note.properties.hs_note_body).toContain('Needs faster lead follow-up');
+    expect(note.associations[0].to.id).toBe('hubspot-456');
     expect(fetchMock).toHaveBeenNthCalledWith(
-      1,
+      2,
       'https://api.hubapi.com/crm/v3/objects/contacts/search',
       expect.objectContaining({ method: 'POST' }),
     );
     expect(fetchMock).toHaveBeenNthCalledWith(
-      2,
+      3,
       'https://api.hubapi.com/crm/v3/objects/contacts',
       expect.objectContaining({ method: 'POST' }),
     );
