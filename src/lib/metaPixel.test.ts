@@ -70,4 +70,16 @@ describe("Meta Pixel helpers", () => {
       currency: "USD",
     });
   });
+
+  it("removes a toolkit checkout session id from the address bar before Meta events", () => {
+    vi.stubEnv("VITE_META_PIXEL_ID", "1234567890");
+    window.history.replaceState({}, "", "/toolkit-download?session_id=cs_live_secret&utm_source=stripe");
+    initMetaPixel();
+    trackMetaPageView();
+    trackMetaToolkitPurchase();
+    expect(window.location.pathname).toBe("/toolkit-download");
+    expect(window.location.search).toBe("?utm_source=stripe");
+    expect(window.location.href).not.toContain("cs_live_secret");
+    expect(window.location.href).not.toContain("session_id");
+  });
 });

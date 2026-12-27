@@ -1,5 +1,24 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { hideToolkitCheckoutSessionFromAddressBar } from "../../lib/metaPixel";
+
+const TOOLKIT_SESSION_STORAGE_KEY = "ai-surfer:toolkit-checkout-session";
+
+function readRememberedToolkitSession() {
+  try {
+    return window.sessionStorage.getItem(TOOLKIT_SESSION_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function rememberToolkitSession(sessionId: string) {
+  try {
+    window.sessionStorage.setItem(TOOLKIT_SESSION_STORAGE_KEY, sessionId);
+  } catch {
+    // The download check can still use the id already held in memory.
+  }
+}
 
 type DownloadState =
   | { status: "locked" }
@@ -19,8 +38,19 @@ export default function ToolkitPaidDownload({
   className: string;
 }) {
   const [params] = useSearchParams();
-  const sessionId = params.get("session_id");
+  const [sessionId] = useState(() => {
+    const fromUrl = params.get("session_id");
+    if (fromUrl) {
+      rememberToolkitSession(fromUrl);
+      return fromUrl;
+    }
+    return readRememberedToolkitSession();
+  });
   const [state, setState] = useState<DownloadState>(sessionId ? { status: "checking" } : { status: "locked" });
+
+  useEffect(() => {
+    hideToolkitCheckoutSessionFromAddressBar();
+  }, []);
 
   useEffect(() => {
     let active = true;

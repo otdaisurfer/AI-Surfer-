@@ -14,6 +14,7 @@ declare global {
 
 const PIXEL_SCRIPT_SRC = "https://connect.facebook.net/en_US/fbevents.js";
 const PURCHASE_STORAGE_KEY = "ai-surfer:meta-purchase:toolkit-67";
+const TOOLKIT_THANK_YOU_PATHS = new Set(["/toolkit-download", "/toolkit-access"]);
 
 let initialized = false;
 
@@ -47,9 +48,19 @@ function ensureFbq() {
   window._fbq = fbq;
 }
 
+export function hideToolkitCheckoutSessionFromAddressBar() {
+  if (typeof window === "undefined") return;
+  if (!TOOLKIT_THANK_YOU_PATHS.has(window.location.pathname)) return;
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has("session_id")) return;
+  url.searchParams.delete("session_id");
+  window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+}
+
 export function initMetaPixel() {
   const pixelId = getMetaPixelId();
   if (!pixelId || typeof window === "undefined") return;
+  hideToolkitCheckoutSessionFromAddressBar();
   ensureFbq();
   loadPixelScript();
   if (initialized) return;
@@ -59,6 +70,7 @@ export function initMetaPixel() {
 
 export function trackMetaEvent(name: string, params: MetaParams = {}, custom = false) {
   if (!pixelReady()) return;
+  hideToolkitCheckoutSessionFromAddressBar();
   window.fbq?.(custom ? "trackCustom" : "track", name, params);
 }
 
