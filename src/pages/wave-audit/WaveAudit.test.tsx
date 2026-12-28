@@ -106,7 +106,7 @@ describe("WaveAudit", () => {
     const builder = offerLinks.find((link) => link.textContent?.includes("Book Wave Builder Strategy Call"));
     const tsunami = offerLinks.find((link) => link.textContent?.includes("Book Tsunami Growth Strategy Call"));
 
-    expect(toolkit?.href).toBe("https://buy.stripe.com/14AeVd0hl7lg5aO9ZZ4gg0z");
+    expect(toolkit?.getAttribute("href")).toBe("/toolkit/checkout");
     expect(toolkit?.target).toBe("_blank");
     expect(toolkit?.rel).toContain("noopener");
     expect(toolkit?.rel).toContain("noreferrer");

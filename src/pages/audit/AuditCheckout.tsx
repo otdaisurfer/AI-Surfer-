@@ -2,10 +2,16 @@ import { useState, type FormEvent } from "react";
 import { supabase } from "../../lib/supabase";
 import { trackCheckout } from "../../lib/funnelAnalytics";
 
-const stripe = "https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a";
+import { TOOLKIT_STRIPE_URL } from "../toolkit/constants";
+
+const auditStripe = "https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a";
 const button = "mt-6 block w-full rounded-full bg-cyan-300 px-5 py-3 font-bold text-slate-950 disabled:opacity-60";
 
-export default function AuditCheckout() {
+export default function AuditCheckout({ toolkit = false }: { toolkit?: boolean }) {
+  const stripe = toolkit ? TOOLKIT_STRIPE_URL : auditStripe;
+  const offer = toolkit ? "AI Wave Check Toolkit" : "Wave Audit";
+  const amount = toolkit ? "$67" : "$97";
+  const key = toolkit ? "toolkit" : "audit";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [stopped, setStopped] = useState(false);
@@ -22,10 +28,10 @@ export default function AuditCheckout() {
       const email = String(fields.get("email") || "").trim();
       if (email) url.searchParams.set("prefilled_email", email);
       if (fields.has("reminder")) {
-        const { data, error } = await supabase.rpc("request_audit_reminder",
+        const { data, error } = await supabase.rpc(`request_${key}_reminder`,
           { p_email: email, p_consent: true }).abortSignal(AbortSignal.timeout(7000));
         if (error || !data) throw new Error();
-        url.searchParams.set("client_reference_id", "audit_" + data);
+        url.searchParams.set("client_reference_id", key + "_" + data);
       }
       try { trackCheckout(stripe, () => {}); } catch { /* analytics is optional */ }
       window.location.assign(url.href);
@@ -38,7 +44,7 @@ export default function AuditCheckout() {
   async function unsubscribe() {
     setBusy(true);
     try {
-      const { error } = await supabase.rpc("stop_audit_reminders", { p_id: stop });
+      const { error } = await supabase.rpc(`stop_${key}_reminders`, { p_id: stop });
       if (error) throw new Error();
       setError("");
       setStopped(true);
@@ -51,18 +57,18 @@ export default function AuditCheckout() {
     <section className="mx-auto max-w-lg rounded-3xl border border-cyan-300/25 bg-slate-900 p-8">
       <p className="font-bold tracking-widest text-cyan-300">AI SURFER</p>
       {stop ? <>
-        <h1 className="mt-4 text-2xl font-bold">Wave Audit reminders</h1>
+        <h1 className="mt-4 text-2xl font-bold">{offer} reminders</h1>
         {stopped ? <p role="status">You're unsubscribed.</p> :
           <button className={button} disabled={busy} onClick={unsubscribe}>Stop checkout reminders</button>}
       </> : <>
-        <h1 className="mt-4 text-3xl font-bold">AEO Wave Audit · $97</h1>
+        <h1 className="mt-4 text-3xl font-bold">{toolkit ? offer : "AEO Wave Audit"} · {amount}</h1>
         <p className="mt-3 text-slate-300">One-time payment. Enter your email to fill it in at Stripe. We save it here only if you request a reminder.</p>
         <form onSubmit={submit}>
           <label className="mt-6 block" htmlFor="audit-email">Email address</label>
           <input id="audit-email" className="mt-2 w-full rounded-xl bg-white p-3 text-slate-950" name="email" autoComplete="email" type="email" required maxLength={254}/>
           <label className="mt-5 flex items-start gap-3">
             <input className="mt-1 h-5 w-5 shrink-0" type="checkbox" name="reminder"/>
-            Email me one reminder from AI SURFER if my $97 Wave Audit checkout expires unpaid.
+            Email me one reminder from AI SURFER if my {amount} {offer} checkout expires unpaid.
           </label>
           <p className="mt-2 text-sm text-slate-300">Optional. No newsletter. Unsubscribe in the email or reply STOP.</p>
           <button className={button} disabled={busy}>{busy ? "Connecting…" : "Continue to Stripe"}</button>

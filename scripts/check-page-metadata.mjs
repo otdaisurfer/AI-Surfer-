@@ -396,7 +396,7 @@ test("pricing initial HTML includes the public audit offer and unchanged Stripe 
   assert.match(root.textContent, /The \$67 AI Wave Check Toolkit is the self-guided next step/);
   assert.match(root.textContent, /The \$97 AEO Wave Audit is a separate done-for-you review/);
   assert.match(root.textContent, /small businesses across the United States from Charleston, SC/);
-  assert.ok(root.querySelector('a[href="https://buy.stripe.com/14AeVd0hl7lg5aO9ZZ4gg0z"]'));
+  assert.ok(root.querySelector('a[href="/toolkit/checkout"]'));
   assert.ok(root.querySelector('a[href="/audit/checkout"]'));
   assert.ok(root.querySelector('a[href="https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b"]'));
   assert.equal(root.textContent.includes("Complete Edition"), false);

@@ -1,5 +1,5 @@
 import { SERVICE_OFFERS } from "../pages/members/serviceOffers";
-import { TOOLKIT_CHECKOUT_URL, TOOLKIT_NAME, TOOLKIT_PRICE } from "../pages/toolkit/constants";
+import { TOOLKIT_STRIPE_URL, TOOLKIT_NAME, TOOLKIT_PRICE } from "../pages/toolkit/constants";
 
 import { sendGaEvent } from "./ga4";
 import { trackMetaInitiateCheckout } from "./metaPixel";
@@ -9,7 +9,7 @@ const items = [
     name: TOOLKIT_NAME,
     price: TOOLKIT_PRICE,
     priceId: "ai-wave-check-toolkit",
-    checkoutUrl: TOOLKIT_CHECKOUT_URL,
+    checkoutUrl: TOOLKIT_STRIPE_URL,
   },
   ...SERVICE_OFFERS.flatMap(offer => [
     offer.slug === "aeo-wave-audit" ? { ...offer, checkoutUrl: "https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a" } : offer,
