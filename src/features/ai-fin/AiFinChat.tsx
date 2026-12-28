@@ -174,7 +174,6 @@ export default function AiFinChat({ mode, embedded = false }: AiFinChatProps) {
   if (!open && !embedded) {
     return (
       <div className="ai-fin-launcher-wrap" style={styles.launcherWrap}>
-        <div className="ai-fin-launcher-hint" style={styles.launcherHint}>Come say hi to AI Fin 🐬</div>
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -367,18 +366,6 @@ const styles: Record<string, React.CSSProperties> = {
     justifyItems: 'end',
     gap: 12,
     maxWidth: 'min(300px, calc(100vw - 36px))',
-  },
-  launcherHint: {
-    padding: '12px 16px',
-    border: '1px solid rgba(255,255,255,.18)',
-    borderRadius: 14,
-    background: 'rgba(6,12,38,.94)',
-    color: '#eaf8ff',
-    fontSize: 16,
-    fontWeight: 900,
-    lineHeight: 1.3,
-    boxShadow: '0 10px 30px rgba(0,0,0,.28)',
-    backdropFilter: 'blur(14px)',
   },
   launcher: {
     display: 'flex',
