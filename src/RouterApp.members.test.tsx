@@ -28,7 +28,7 @@ describe("members route", () => {
     );
     const container = document.createElement("div");
     container.innerHTML = html;
-    const links = [...container.querySelectorAll<HTMLAnchorElement>('a[href^="https://buy.stripe.com/"], a[href="/audit/checkout"]')];
+    const links = [...container.querySelectorAll<HTMLAnchorElement>('a[href^="https://buy.stripe.com/"], a[href="/audit/checkout"], a[href="/wave-starter/checkout"]')];
     expect(container.textContent).toContain("Members Pricing & Payments");
     expect(container.textContent).not.toContain("$17");
     expect(container.textContent).toContain("renews monthly until cancelled");

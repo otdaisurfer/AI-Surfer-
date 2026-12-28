@@ -39,7 +39,7 @@ describe("launch revenue conversion path", () => {
     expect(Array.from(buttons, (button) => button.getAttribute("href"))).toEqual([
       "/toolkit/checkout",
       "/audit/checkout",
-      "https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b",
+      "/wave-starter/checkout",
       "https://calendly.com/oceantidedrop/ai-surfer-business-ai-consultation",
       "https://calendly.com/oceantidedrop/ai-surfer-business-ai-consultation",
     ]);

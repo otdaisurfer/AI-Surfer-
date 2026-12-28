@@ -7,7 +7,7 @@ export type AiFinProductAction = {
   funnelEvent: "recommendation_cta_click" | "checkout_start" | "strategy_call_click";
 };
 
-const WAVE_STARTER_CHECKOUT = "https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b";
+const WAVE_STARTER_CHECKOUT = "/wave-starter/checkout";
 const STRATEGY_CALL_URL = "https://calendly.com/oceantidedrop/ai-surfer-business-ai-consultation";
 
 const PRODUCT_ACTIONS: Record<ProductId, AiFinProductAction> = {

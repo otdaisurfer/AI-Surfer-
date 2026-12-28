@@ -92,7 +92,7 @@ export const SERVICE_OFFERS: ServiceOffer[] = [
     "description": "A focused AI implementation starter service for SMBs, including priority setup and a clear launch path.",
     "price": 497,
     "priceId": "price_1UFGCrEx9w41hLckoEbkez4J",
-    "checkoutUrl": "https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b",
+    "checkoutUrl": "/wave-starter/checkout",
     "support": {
       "price": 197,
       "priceId": "price_1UO6ySEx9w41hLckhyKnaz9j",
