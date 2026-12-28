@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { strategyCallUrl as STRATEGY_CALL_URL } from "./strategyCall";
 import { TOOLKIT_CHECKOUT_URL, TOOLKIT_NAME, TOOLKIT_PAGE_COUNT, TOOLKIT_PRICE } from "../toolkit/constants";
 
-const AEO_WAVE_AUDIT_URL = "https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a";
+const AEO_WAVE_AUDIT_URL = "/audit/checkout";
 const WAVE_STARTER_URL = "https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b";
 
 const STRATEGY_EMAIL = "mailto:oceantidedropservice@gmail.com?subject=AI%20Surfer%20Strategy%20Call";

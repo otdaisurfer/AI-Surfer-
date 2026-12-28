@@ -4,7 +4,7 @@ export type AeoWaveAuditFaq = {
 };
 
 export const AEO_WAVE_AUDIT_URL = "https://aisurfer.surf/aeo-wave-audit";
-export const AEO_WAVE_AUDIT_CHECKOUT_URL = "https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a";
+export const AEO_WAVE_AUDIT_CHECKOUT_URL = "/audit/checkout";
 
 export const aeoWaveAuditFaqs: AeoWaveAuditFaq[] = [
   {

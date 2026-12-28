@@ -29,7 +29,7 @@ describe("launch revenue conversion path", () => {
     expect(names).not.toContain("AEO + GEO Wave Audit");
     expect(names).not.toContain("AI Wave Audit");
     const audit = [...container.querySelectorAll("a")].find((a) => a.textContent?.trim() === "Get My Audit");
-    expect(audit?.getAttribute("href")).toBe("https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a");
+    expect(audit?.getAttribute("href")).toBe("/audit/checkout");
     act(() => root.unmount());
   });
 
@@ -38,7 +38,7 @@ describe("launch revenue conversion path", () => {
     const buttons = container.querySelectorAll("#packages a[target='_blank']");
     expect(Array.from(buttons, (button) => button.getAttribute("href"))).toEqual([
       "https://buy.stripe.com/14AeVd0hl7lg5aO9ZZ4gg0z",
-      "https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a",
+      "/audit/checkout",
       "https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b",
       "https://calendly.com/oceantidedrop/ai-surfer-business-ai-consultation",
       "https://calendly.com/oceantidedrop/ai-surfer-business-ai-consultation",

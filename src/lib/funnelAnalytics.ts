@@ -12,7 +12,7 @@ const items = [
     checkoutUrl: TOOLKIT_CHECKOUT_URL,
   },
   ...SERVICE_OFFERS.flatMap(offer => [
-    offer,
+    offer.slug === "aeo-wave-audit" ? { ...offer, checkoutUrl: "https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a" } : offer,
     { ...offer.support, name: offer.name + " monthly support" },
   ]),
 ];

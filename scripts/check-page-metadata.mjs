@@ -264,7 +264,7 @@ test("the dedicated AEO Wave Audit page answers first and exposes matching FAQ a
   const { document } = dom.window;
   assert.match(document.querySelector("title")?.textContent ?? "", /AEO Wave Audit/);
   assert.doesNotMatch(document.querySelector("title")?.textContent ?? "", /AEO \+ GEO/);
-  assert.ok(document.querySelector('a[href="https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a"]'));
+  assert.ok(document.querySelector('a[href="/audit/checkout"]'));
   assert.ok(document.querySelector('a[href="/wave-check"]'));
   const visible = [...document.querySelectorAll("#faq article")].map((article) => ({
     question: article.querySelector("h3")?.textContent ?? "",
@@ -397,7 +397,7 @@ test("pricing initial HTML includes the public audit offer and unchanged Stripe 
   assert.match(root.textContent, /The \$97 AEO Wave Audit is a separate done-for-you review/);
   assert.match(root.textContent, /small businesses across the United States from Charleston, SC/);
   assert.ok(root.querySelector('a[href="https://buy.stripe.com/14AeVd0hl7lg5aO9ZZ4gg0z"]'));
-  assert.ok(root.querySelector('a[href="https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a"]'));
+  assert.ok(root.querySelector('a[href="/audit/checkout"]'));
   assert.ok(root.querySelector('a[href="https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b"]'));
   assert.equal(root.textContent.includes("Complete Edition"), false);
   assert.equal(root.querySelector('a[href="https://buy.stripe.com/cNi00j5BFcFAcDg7RR4gg03"]'), null);
