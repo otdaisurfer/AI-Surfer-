@@ -37,7 +37,7 @@ describe("launch revenue conversion path", () => {
     const { container, root } = renderPricing();
     const buttons = container.querySelectorAll("#packages a[target='_blank']");
     expect(Array.from(buttons, (button) => button.getAttribute("href"))).toEqual([
-      "https://buy.stripe.com/14AeVd0hl7lg5aO9ZZ4gg0z",
+      "/toolkit/checkout",
       "/audit/checkout",
       "https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b",
       "https://calendly.com/oceantidedrop/ai-surfer-business-ai-consultation",
