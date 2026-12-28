@@ -4,14 +4,18 @@ import { trackCheckout } from "../../lib/funnelAnalytics";
 
 import { TOOLKIT_STRIPE_URL } from "../toolkit/constants";
 
-const auditStripe = "https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a";
+import { AUDIT_STRIPE, STARTER_STRIPE } from "../../lib/checkoutLinks";
+
+const offers = {
+  audit: { stripe: AUDIT_STRIPE, offer: "Wave Audit", amount: "$97" },
+  toolkit: { stripe: TOOLKIT_STRIPE_URL, offer: "AI Wave Check Toolkit", amount: "$67" },
+  starter: { stripe: STARTER_STRIPE, offer: "Wave Starter", amount: "$497" },
+};
 const button = "mt-6 block w-full rounded-full bg-cyan-300 px-5 py-3 font-bold text-slate-950 disabled:opacity-60";
 
-export default function AuditCheckout({ toolkit = false }: { toolkit?: boolean }) {
-  const stripe = toolkit ? TOOLKIT_STRIPE_URL : auditStripe;
-  const offer = toolkit ? "AI Wave Check Toolkit" : "Wave Audit";
-  const amount = toolkit ? "$67" : "$97";
-  const key = toolkit ? "toolkit" : "audit";
+export default function AuditCheckout({ product = "audit" }: { product?: keyof typeof offers }) {
+  const { stripe, offer, amount } = offers[product];
+  const key = product;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [stopped, setStopped] = useState(false);
@@ -61,7 +65,7 @@ export default function AuditCheckout({ toolkit = false }: { toolkit?: boolean }
         {stopped ? <p role="status">You're unsubscribed.</p> :
           <button className={button} disabled={busy} onClick={unsubscribe}>Stop checkout reminders</button>}
       </> : <>
-        <h1 className="mt-4 text-3xl font-bold">{toolkit ? offer : "AEO Wave Audit"} · {amount}</h1>
+        <h1 className="mt-4 text-3xl font-bold">{product === "audit" ? "AEO Wave Audit" : offer} · {amount}</h1>
         <p className="mt-3 text-slate-300">One-time payment. Enter your email to fill it in at Stripe. We save it here only if you request a reminder.</p>
         <form onSubmit={submit}>
           <label className="mt-6 block" htmlFor="audit-email">Email address</label>

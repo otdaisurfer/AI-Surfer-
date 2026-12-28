@@ -1,3 +1,4 @@
+import { AUDIT_STRIPE, STARTER_STRIPE } from "./checkoutLinks";
 import { SERVICE_OFFERS } from "../pages/members/serviceOffers";
 import { TOOLKIT_STRIPE_URL, TOOLKIT_NAME, TOOLKIT_PRICE } from "../pages/toolkit/constants";
 
@@ -12,7 +13,8 @@ const items = [
     checkoutUrl: TOOLKIT_STRIPE_URL,
   },
   ...SERVICE_OFFERS.flatMap(offer => [
-    offer.slug === "aeo-wave-audit" ? { ...offer, checkoutUrl: "https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a" } : offer,
+    offer.slug === "aeo-wave-audit" ? { ...offer, checkoutUrl: AUDIT_STRIPE } :
+      offer.slug === "wave-starter" ? { ...offer, checkoutUrl: STARTER_STRIPE } : offer,
     { ...offer.support, name: offer.name + " monthly support" },
   ]),
 ];

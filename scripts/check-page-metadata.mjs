@@ -398,7 +398,7 @@ test("pricing initial HTML includes the public audit offer and unchanged Stripe 
   assert.match(root.textContent, /small businesses across the United States from Charleston, SC/);
   assert.ok(root.querySelector('a[href="/toolkit/checkout"]'));
   assert.ok(root.querySelector('a[href="/audit/checkout"]'));
-  assert.ok(root.querySelector('a[href="https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b"]'));
+  assert.ok(root.querySelector('a[href="/wave-starter/checkout"]'));
   assert.equal(root.textContent.includes("Complete Edition"), false);
   assert.equal(root.querySelector('a[href="https://buy.stripe.com/cNi00j5BFcFAcDg7RR4gg03"]'), null);
   dom.window.close();

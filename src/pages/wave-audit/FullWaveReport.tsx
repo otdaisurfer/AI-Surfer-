@@ -31,7 +31,7 @@ const OFFERS: Offer[] = [
     price: "$497",
     description: "A focused implementation sprint for one clear AI opportunity, lead leak, or repeatable workflow.",
     cta: "Buy Wave Starter",
-    href: "https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b",
+    href: "/wave-starter/checkout",
   },
   {
     id: "wave-builder",

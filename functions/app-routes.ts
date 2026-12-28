@@ -25,6 +25,7 @@ export const APP_ROUTE_PATTERNS = [
   "/reset-password",
   "/audit/success",
   "/audit/checkout",
+  "/wave-starter/checkout",
   "/toolkit/checkout",
   "/audit/intake",
   "/audit/report/:orderId",
