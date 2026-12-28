@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getAiFinProductAction } from "./productActions";
 
 describe("AI Fin product actions", () => {
-  it("routes Wave Starter to live Stripe checkout", () => {
+  it("routes Wave Starter through the optional reminder form", () => {
     expect(getAiFinProductAction("wave-starter")).toEqual(expect.objectContaining({
       href: "/wave-starter/checkout",
       external: true,
