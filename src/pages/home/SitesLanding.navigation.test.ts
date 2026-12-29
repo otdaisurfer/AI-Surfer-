@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { translate } from "../../features/languages/copy";
 
-const source = readFileSync(new URL("./SitesLanding.tsx", import.meta.url), "utf8");
-const css = readFileSync(new URL("./SitesLanding.css", import.meta.url), "utf8");
-const routes = readFileSync(new URL("../../RouterApp.tsx", import.meta.url), "utf8");
+const source = readFileSync(resolve(process.cwd(), "src/pages/home/SitesLanding.tsx"), "utf8");
+const css = readFileSync(resolve(process.cwd(), "src/pages/home/SitesLanding.css"), "utf8");
+const routes = readFileSync(resolve(process.cwd(), "src/RouterApp.tsx"), "utf8");
 
 const nav = source.match(/<nav className="nav-shell beach-nav"[\s\S]*?<\/nav>/)?.[0] ?? "";
 
