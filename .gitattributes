@@ -13,3 +13,11 @@
 *.jpg filter=lfs diff=lfs merge=lfs -text
 *.jpeg filter=lfs diff=lfs merge=lfs -text
 
+
+/public/videos/homepage/video.mp4 -filter -diff -merge -text
+
+/public/videos/homepage/poster.jpg -filter -diff -merge -text
+
+/public/videos/wave-check/video.mp4 -filter -diff -merge -text
+
+/public/videos/wave-check/poster.jpg -filter -diff -merge -text
