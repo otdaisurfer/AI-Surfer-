@@ -183,7 +183,7 @@ export default function WaveAudit() {
               {t("Start my five-question check")}
             </a>
           )}
-          <ExplainerVideo slug="wave-check" heading={t("See how it works (45 sec)")} />
+          <ExplainerVideo slug="wave-check" heading={t("See how it works (45 sec)").replace("45", "33")} />
         </div>
 
         <section lang="en" aria-labelledby="aeo-checker-explainer" className="mx-auto mb-10 max-w-3xl text-left text-slate-300">
