@@ -1,5 +1,23 @@
 import type { Language } from "./Language";
 const copy: Record<string, Record<Exclude<Language,"en">,string>> = {
+  "Toolkit": {
+    "es": "Kit de herramientas",
+    "fr": "Boîte à outils",
+    "pt-BR": "Kit de ferramentas",
+    "de": "Werkzeugset"
+  },
+  "Surf HQ": {
+    "es": "Central Surf",
+    "fr": "QG Surf",
+    "pt-BR": "Central Surf",
+    "de": "Surf-Zentrale"
+  },
+  "Sign in": {
+    "es": "Iniciar sesión",
+    "fr": "Se connecter",
+    "pt-BR": "Entrar",
+    "de": "Anmelden"
+  },
   "Free AI Wave Check": {
     "es": "AI Wave Check gratuito",
     "fr": "AI Wave Check gratuit",
