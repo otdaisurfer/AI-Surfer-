@@ -196,6 +196,7 @@ export default function WaveAudit() {
           </p>
           <h3 className="mt-6 text-lg font-black text-white">Read the guides behind the check</h3>
           <ul className="mt-3 list-disc space-y-2 pl-5">
+            <li><a className="font-bold text-cyan-200 hover:text-white" href="/blog/how-to-check-if-chatgpt-mentions-your-business/">How do I check if ChatGPT, Gemini, Perplexity, or Google AI Overviews mention my small business?</a></li>
             <li><a className="font-bold text-cyan-200 hover:text-white" href="/blog/what-is-an-aeo-check/">What is an AEO check? How to see if ChatGPT and AI search can find your small business</a></li>
             <li><a className="font-bold text-cyan-200 hover:text-white" href="/blog/charleston-small-business-chatgpt-google-ai-overviews/">How a Charleston small business can get recommended by ChatGPT and Google AI Overviews</a></li>
             <li><a className="font-bold text-cyan-200 hover:text-white" href="/blog/what-does-an-aeo-audit-include-and-cost/">What an AEO audit includes, and what it costs</a></li>

@@ -7,6 +7,7 @@ import RouterApp from "../../RouterApp";
 import { AuthProvider } from "../../context/AuthContext";
 
 const blogGuides = [
+  "/blog/how-to-check-if-chatgpt-mentions-your-business/",
   "/blog/what-is-an-aeo-check/",
   "/blog/charleston-small-business-chatgpt-google-ai-overviews/",
   "/blog/what-does-an-aeo-audit-include-and-cost/",
@@ -53,11 +54,20 @@ describe("public discovery pages", () => {
     expect(blogSchema.about).toEqual({ "@id": "https://aisurfer.surf/#organization" });
     expect(blogSchema.mainEntity["@type"]).toBe("Blog");
     expect(blogSchema.mainEntity["@id"]).toBe("https://aisurfer.surf/blog/");
+    expect(blogSchema.mainEntity.blogPost).toHaveLength(9);
     expect(blogSchema.mainEntity.blogPost.map((post: { url: string }) => post.url)).toEqual(expect.arrayContaining([
+      "https://aisurfer.surf/blog/how-to-check-if-chatgpt-mentions-your-business/",
       "https://aisurfer.surf/blog/what-is-an-aeo-check/",
       "https://aisurfer.surf/blog/charleston-small-business-chatgpt-google-ai-overviews/",
       "https://aisurfer.surf/blog/what-does-an-aeo-audit-include-and-cost/",
     ]));
+    const mentionGuide = readFileSync("public/blog/how-to-check-if-chatgpt-mentions-your-business/index.html", "utf8");
+    expect(mentionGuide).toContain("G-GVHNNP6Q6C");
+    expect(mentionGuide).toContain('datetime="2026-12-27"');
+    expect(mentionGuide).toContain('"@type": "BlogPosting"');
+    expect(mentionGuide).toContain('"@type": "FAQPage"');
+    expect(readFileSync("public/sitemap.xml", "utf8")).toContain("https://aisurfer.surf/blog/how-to-check-if-chatgpt-mentions-your-business/");
+    expect(readFileSync("public/llms.txt", "utf8")).toContain("https://aisurfer.surf/blog/how-to-check-if-chatgpt-mentions-your-business/");
     expect(readFileSync("public/sitemap.xml", "utf8")).toMatch(/<loc>https:\/\/aisurfer\.surf\/blog\/<\/loc>\s*<lastmod>2026-12-27<\/lastmod>/);
     for (const file of ["public/episodes/index.html", "public/404.html"]) {
       const html = readFileSync(file, "utf8");

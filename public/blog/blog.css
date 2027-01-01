@@ -34,6 +34,24 @@
   background: #061522;
 }
 
+article table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0 28px;
+  font-size: 0.95rem;
+}
+article th,
+article td {
+  border: 1px solid #446574;
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+article th {
+  color: #fff;
+  background: #0b2535;
+}
+
 .wave-cta {
   margin: 28px 0;
   padding: clamp(18px, 4vw, 28px);

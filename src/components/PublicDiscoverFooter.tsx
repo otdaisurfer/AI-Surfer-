@@ -21,6 +21,7 @@ export default function PublicDiscoverFooter() {
       <nav className="mx-auto flex max-w-6xl flex-wrap gap-x-5 gap-y-2">
         <a className="font-bold text-cyan-200 hover:text-white" href="/blog/">AI and AEO guides</a>
         <a className="font-bold text-cyan-200 hover:text-white" href="/episodes/">Episodes</a>
+        <a className="font-bold text-cyan-200 hover:text-white" href="/blog/how-to-check-if-chatgpt-mentions-your-business/">Check ChatGPT mentions</a>
         <a className="font-bold text-cyan-200 hover:text-white" href="/blog/what-is-an-aeo-check/">What is an AEO check?</a>
         <a className="font-bold text-cyan-200 hover:text-white" href="/blog/charleston-small-business-chatgpt-google-ai-overviews/">Charleston ChatGPT and AI Overviews</a>
         <a className="font-bold text-cyan-200 hover:text-white" href="/blog/what-does-an-aeo-audit-include-and-cost/">AEO audit cost</a>
