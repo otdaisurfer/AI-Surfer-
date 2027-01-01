@@ -6,9 +6,18 @@ import { episodes } from "../public/episodes/catalog.js";
 
 const site = "https://aisurfer.surf";
 const guideArticles = [
+  "how-to-check-if-chatgpt-mentions-your-business",
   "what-is-an-aeo-check",
   "charleston-small-business-chatgpt-google-ai-overviews",
   "what-does-an-aeo-audit-include-and-cost",
+];
+const organizationSameAs = [
+  "https://github.com/otdaisurfer/AI-Surfer-",
+  "https://www.youtube.com/@AISurferotd",
+  "https://www.tiktok.com/@oceantidedropadmin",
+  "https://facebook.com/520398791160627",
+  "https://instagram.com/ocean_tide_drop_ai_surfer",
+  "https://x.com/AISurferOTD13",
 ];
 const archivedArticles = ["our-story", "building-ai-surfer-one-wave-at-a-time-episode-1", "building-ai-surfer-one-wave-at-a-time-episode-2"];
 const christmasArticle = "christmas-edition";
@@ -173,7 +182,7 @@ test("homepage FAQ text matches the FAQPage JSON-LD and the specific description
   assert.equal(organization.address.addressRegion, "SC");
   assert.equal(organization.address.postalCode, "29414");
   assertServiceArea(organization);
-  assert.deepEqual(organization.sameAs, ["https://github.com/otdaisurfer/AI-Surfer-"]);
+  assert.deepEqual(organization.sameAs, organizationSameAs);
   const website = blocks.find((data) => data["@type"] === "WebSite");
   const webpage = blocks.find((data) => data["@type"] === "WebPage");
   assert.equal(website?.["@id"], "https://aisurfer.surf/#website");
@@ -337,8 +346,52 @@ test("the AEO audit-cost guide links to the dedicated audit page", async () => {
   assert.match(html, /href="https:\/\/aisurfer\.surf\/aeo-wave-audit"/);
 });
 
+test("prerendered pages keep one verified organization sameAs list", async () => {
+  for (const file of ["index.html", "about.html", "services.html", "pricing.html", "wave-check.html", "aeo-wave-audit.html", "contact.html"]) {
+    const html = await load(file);
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => JSON.parse(match[1]));
+    const organization = blocks.find((data) => Array.isArray(data["@type"]) && data["@type"].includes("ProfessionalService"));
+    assert.ok(organization, `${file} is missing organization JSON-LD`);
+    assert.equal(organization["@id"], "https://aisurfer.surf/#organization");
+    assert.deepEqual(organization.sameAs, organizationSameAs);
+  }
+});
+
+test("the mention-check guide publishes matching BlogPosting and FAQ JSON-LD", async () => {
+  const html = await load("blog/how-to-check-if-chatgpt-mentions-your-business/index.html");
+  const sitemap = await load("sitemap.xml");
+  const llms = await load("llms.txt");
+  assert.match(sitemap, /<loc>https:\/\/aisurfer\.surf\/blog\/how-to-check-if-chatgpt-mentions-your-business\/<\/loc>\s*<lastmod>2026-12-27<\/lastmod>/);
+  assert.match(llms, /https:\/\/aisurfer\.surf\/blog\/how-to-check-if-chatgpt-mentions-your-business\//);
+  const dom = new JSDOM(html);
+  const { document } = dom.window;
+  assert.equal(document.title, "Check If ChatGPT Mentions Your Business | AI SURFER");
+  assert.equal(document.querySelector("h1")?.textContent, "How do I check if ChatGPT, Gemini, Perplexity, or Google AI Overviews mention my small business?");
+  assert.equal(document.querySelector("time")?.getAttribute("datetime"), "2026-12-27");
+  const faqHeading = [...document.querySelectorAll("h2")].find((heading) => heading.textContent === "Frequently asked questions");
+  assert.ok(faqHeading, "mention-check guide is missing the FAQ heading");
+  const visible = [];
+  for (let node = faqHeading.nextElementSibling; node; node = node.nextElementSibling) {
+    if (node.tagName === "H2") break;
+    if (node.tagName === "H3") {
+      visible.push({ question: node.textContent ?? "", answer: node.nextElementSibling?.textContent ?? "" });
+    }
+  }
+  const blocks = [...document.querySelectorAll('script[type="application/ld+json"]')].map((node) => JSON.parse(node.textContent));
+  const posting = blocks.find((data) => data["@type"] === "BlogPosting");
+  const faq = blocks.find((data) => data["@type"] === "FAQPage");
+  assert.equal(posting?.["@id"], "https://aisurfer.surf/blog/how-to-check-if-chatgpt-mentions-your-business/#blogposting");
+  assert.equal(posting?.datePublished, "2026-12-27");
+  assert.equal(posting?.dateModified, "2026-12-27");
+  assert.equal(posting?.publisher?.["@id"], "https://aisurfer.surf/#organization");
+  assert.equal(faq?.["@id"], "https://aisurfer.surf/blog/how-to-check-if-chatgpt-mentions-your-business/#faq");
+  assert.deepEqual(faq.mainEntity.map((item) => ({ question: item.name, answer: item.acceptedAnswer.text })), visible);
+  assert.doesNotMatch(html, /AEO \+ GEO/);
+  dom.window.close();
+});
+
 test("the $97 audit keeps one name on public pages and in llms.txt", async () => {
-  for (const file of ["index.html", "pricing.html", "about.html", "services.html", "aeo-wave-audit.html", "llms.txt", "blog/what-does-an-aeo-audit-include-and-cost/index.html"]) {
+  for (const file of ["index.html", "pricing.html", "about.html", "services.html", "aeo-wave-audit.html", "llms.txt", "blog/what-does-an-aeo-audit-include-and-cost/index.html", "blog/how-to-check-if-chatgpt-mentions-your-business/index.html"]) {
     const html = await load(file);
     assert.match(html, /AEO Wave Audit/);
     assert.doesNotMatch(html, /AEO \+ GEO/);
