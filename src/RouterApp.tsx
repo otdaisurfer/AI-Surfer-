@@ -64,6 +64,7 @@ export default function RouterApp() {
             <Route path="/contact" element={<Contact />} />
             <Route path="/support" element={<Support />} />
             <Route path="/services" element={<MembersPricing publicView />} />
+            <Route path="/wave-starter/checkout" element={<AuditCheckout product="starter" />} />
             <Route path="/wave-starter/success" element={<WaveStarterSuccess />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
@@ -76,6 +77,7 @@ export default function RouterApp() {
             <Route path="/login" element={<Login />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/audit/success" element={<AuditSuccess />} />
+            <Route path="/toolkit/checkout" element={<AuditCheckout product="toolkit" />} />
             <Route path="/audit/checkout" element={<AuditCheckout />} />
             <Route path="/audit/intake" element={<ProtectedRoute><AuditIntake /></ProtectedRoute>} />
             <Route path="/audit/report/:orderId" element={<ProtectedRoute><AuditReport /></ProtectedRoute>} />

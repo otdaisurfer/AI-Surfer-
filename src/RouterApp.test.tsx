@@ -137,7 +137,7 @@ describe("shared site branding", () => {
   it("renders the toolkit offer and post-purchase delivery routes", () => {
     const offer = renderToStaticMarkup(<MemoryRouter initialEntries={["/toolkit"]}><AuthProvider><RouterApp /></AuthProvider></MemoryRouter>);
     expect(offer).toContain("AI Wave Check Toolkit");
-    expect(offer).toContain("https://buy.stripe.com/14AeVd0hl7lg5aO9ZZ4gg0z");
+    expect(offer).toContain("/toolkit/checkout");
     expect(offer).not.toContain("https://buy.stripe.com/4gMbJ11lp9to1YC5JJ4gg0y");
     expect(offer).not.toContain("Complete Edition");
 

@@ -17,7 +17,7 @@ export const SERVICE_OFFERS: ServiceOffer[] = [
     "description": "Personalized 100-point AEO analysis with six detailed AI visibility categories, top three visibility gaps, a 10-question Customer Question Map, Biggest Wave analysis, a 30-Day Wave Plan, and a personalized AI Surfer recommendation.",
     "price": 97,
     "priceId": "price_1UAChqEx9w41hLck5o31IgAl",
-    "checkoutUrl": "https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a",
+    "checkoutUrl": "/audit/checkout",
     "support": {
       "price": 97,
       "priceId": "price_1UO6yMEx9w41hLckMR13jZfp",
@@ -92,7 +92,7 @@ export const SERVICE_OFFERS: ServiceOffer[] = [
     "description": "A focused AI implementation starter service for SMBs, including priority setup and a clear launch path.",
     "price": 497,
     "priceId": "price_1UFGCrEx9w41hLckoEbkez4J",
-    "checkoutUrl": "https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b",
+    "checkoutUrl": "/wave-starter/checkout",
     "support": {
       "price": 197,
       "priceId": "price_1UO6ySEx9w41hLckhyKnaz9j",

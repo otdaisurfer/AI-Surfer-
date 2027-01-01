@@ -85,7 +85,7 @@ describe("FullWaveReport", () => {
     expect(html).toContain("4-Touch Plug-and-Play Nurture Sequence");
     expect(html).toContain("Instant <!-- -->20<!-- -->-page PDF + Notion download • One-time $67 • No giant AI project required");
     expect(html).toContain("Get the AI Wave Check Toolkit — $67 →");
-    expect(html).toMatch(/href="https:\/\/buy\.stripe\.com\/14AeVd0hl7lg5aO9ZZ4gg0z"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
+    expect(html).toMatch(/href="\/toolkit\/checkout"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
     expect(toolkitAt).toBeGreaterThanOrEqual(0);
     expect(toolkitAt).toBeLessThan(handsOnAt);
     expect(handsOnAt).toBeLessThan(starterAt);
@@ -94,8 +94,8 @@ describe("FullWaveReport", () => {
   it("routes the $67 toolkit and $497 offer to Stripe and higher tiers to strategy-call handoffs", () => {
     const html = renderReport();
 
-    expect(html).toContain("https://buy.stripe.com/14AeVd0hl7lg5aO9ZZ4gg0z");
-    expect(html).toContain("https://buy.stripe.com/aFa8wP7JN3500Uy1tt4gg0b");
+    expect(html).toContain("/toolkit/checkout");
+    expect(html).toContain("/wave-starter/checkout");
     expect(html).toContain("https://calendly.com/oceantidedrop/ai-surfer-business-ai-consultation");
     expect(html.match(/https:\/\/calendly\.com\/oceantidedrop\/ai-surfer-business-ai-consultation/g)?.length).toBeGreaterThanOrEqual(2);
     expect(html).not.toContain('href="/audit/checkout"');
@@ -111,7 +111,7 @@ describe("FullWaveReport", () => {
 
     await act(async () => root.render(reportElement()));
 
-    const link = container.querySelector<HTMLAnchorElement>('a[href="https://buy.stripe.com/14AeVd0hl7lg5aO9ZZ4gg0z"]');
+    const link = container.querySelector<HTMLAnchorElement>('a[href="/toolkit/checkout"]');
     expect(link?.textContent).toContain("Get the AI Wave Check Toolkit — $67 →");
     expect(link?.target).toBe("_blank");
     expect(link?.rel).toBe("noopener noreferrer");

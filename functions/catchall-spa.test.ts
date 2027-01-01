@@ -6,7 +6,7 @@ function request(path: string) {
 }
 
 describe("Pages catch-all SPA fallback", () => {
-  it.each(["/wave-audit", "/audit/checkout", "/toolkit", "/toolkit-access", "/toolkit-download"])(
+  it.each(["/wave-audit", "/audit/checkout", "/wave-starter/checkout", "/toolkit/checkout", "/toolkit", "/toolkit-access", "/toolkit-download"])(
     "serves the app shell when known React route %s misses the static asset server",
     async (path) => {
       const next = vi.fn(async () => new Response("asset not found", { status: 404 }));
@@ -41,6 +41,7 @@ describe("Pages HEAD document validation", () => {
     "/blog/building-ai-surfer-one-wave-at-a-time-episode-2/",
     "/blog/charleston-small-business-chatgpt-google-ai-overviews/",
     "/blog/what-does-an-aeo-audit-include-and-cost/",
+    "/blog/how-to-check-if-chatgpt-mentions-your-business/",
   ])("validates a bodyless asset response for %s", async (path) => {
     const url = new URL(path, "https://aisurfer.surf");
     url.searchParams.set("utm_source", "test");

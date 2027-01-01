@@ -37,6 +37,7 @@ describe("application routes", () => {
     expect(isAppRoute("/members/")).toBe(true);
     expect(isAppRoute("/faq")).toBe(false);
     expect(isAppRoute("/blog/what-does-an-aeo-audit-include-and-cost/")).toBe(false);
+    expect(isAppRoute("/blog/how-to-check-if-chatgpt-mentions-your-business/")).toBe(false);
     expect(isAppRoute("/members/not-a-page")).toBe(false);
   });
 });

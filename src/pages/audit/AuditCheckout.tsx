@@ -1,40 +1,85 @@
-import { useEffect, useRef } from "react";
-
+import { useState, type FormEvent } from "react";
+import { supabase } from "../../lib/supabase";
 import { trackCheckout } from "../../lib/funnelAnalytics";
 
-const AEO_WAVE_AUDIT_PAYMENT_LINK = "https://buy.stripe.com/eVq4gzaVZ350cDg5JJ4gg0a";
+import { TOOLKIT_STRIPE_URL } from "../toolkit/constants";
 
-export default function AuditCheckout() {
-  const started = useRef(false);
-  useEffect(() => {
-    let active = true;
-    const redirect = () => {
-      if (!active) return;
-      active = false;
-      window.location.replace(AEO_WAVE_AUDIT_PAYMENT_LINK);
-    };
-    const timer = window.setTimeout(redirect, 450);
-    if (!started.current) {
-      started.current = true;
-      trackCheckout(AEO_WAVE_AUDIT_PAYMENT_LINK, redirect);
+import { AUDIT_STRIPE, STARTER_STRIPE } from "../../lib/checkoutLinks";
+
+const offers = {
+  audit: { stripe: AUDIT_STRIPE, offer: "Wave Audit", amount: "$97" },
+  toolkit: { stripe: TOOLKIT_STRIPE_URL, offer: "AI Wave Check Toolkit", amount: "$67" },
+  starter: { stripe: STARTER_STRIPE, offer: "Wave Starter", amount: "$497" },
+};
+const button = "mt-6 block w-full rounded-full bg-cyan-300 px-5 py-3 font-bold text-slate-950 disabled:opacity-60";
+
+export default function AuditCheckout({ product = "audit" }: { product?: keyof typeof offers }) {
+  const { stripe, offer, amount } = offers[product];
+  const key = product;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [stopped, setStopped] = useState(false);
+  const stop = typeof window === "undefined" ? null : new URLSearchParams(window.location.hash.slice(1)).get("stop");
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const fields = new FormData(event.currentTarget);
+    setBusy(true);
+    setError("");
+    try {
+      const url = new URL(stripe);
+      const email = String(fields.get("email") || "").trim();
+      if (email) url.searchParams.set("prefilled_email", email);
+      if (fields.has("reminder")) {
+        const { data, error } = await supabase.rpc(`request_${key}_reminder`,
+          { p_email: email, p_consent: true }).abortSignal(AbortSignal.timeout(7000));
+        if (error || !data) throw new Error();
+        url.searchParams.set("client_reference_id", key + "_" + data);
+      }
+      try { trackCheckout(stripe, () => {}); } catch { /* analytics is optional */ }
+      window.location.assign(url.href);
+    } catch {
+      setBusy(false);
+      setError("We couldn't set up a reminder. Try again or continue directly to Stripe below.");
     }
-    return () => {
-      active = false;
-      window.clearTimeout(timer);
-    };
-  }, []);
+  }
 
-  return (
-    <main className="min-h-screen bg-slate-950 px-5 py-16 text-white">
-      <section className="mx-auto max-w-xl rounded-[2rem] border border-cyan-300/25 bg-slate-900/80 p-8 text-center shadow-2xl">
-        <div className="text-5xl" aria-hidden="true">🌊</div>
-        <h1 className="mt-4 text-3xl font-black">Opening Secure Checkout</h1>
-        <p className="mt-3 text-slate-300">Connecting your $97 AEO Wave Audit to Stripe securely.</p>
-        <p className="mt-4 text-sm text-slate-400">If Stripe does not open automatically, use the secure checkout button below.</p>
-        <a data-audit-fallback href={AEO_WAVE_AUDIT_PAYMENT_LINK} className="mt-6 inline-flex rounded-full bg-gradient-to-r from-cyan-300 to-teal-300 px-7 py-4 font-black text-slate-950">
-          Open Secure $97 Checkout
-        </a>
-      </section>
-    </main>
-  );
+  async function unsubscribe() {
+    setBusy(true);
+    try {
+      const { error } = await supabase.rpc(`stop_${key}_reminders`, { p_id: stop });
+      if (error) throw new Error();
+      setError("");
+      setStopped(true);
+    } catch {
+      setError("Please try again or reply STOP to your reminder.");
+    } finally { setBusy(false); }
+  }
+
+  return <main className="min-h-screen bg-slate-950 px-5 py-16 text-white">
+    <section className="mx-auto max-w-lg rounded-3xl border border-cyan-300/25 bg-slate-900 p-8">
+      <p className="font-bold tracking-widest text-cyan-300">AI SURFER</p>
+      {stop ? <>
+        <h1 className="mt-4 text-2xl font-bold">{offer} reminders</h1>
+        {stopped ? <p role="status">You're unsubscribed.</p> :
+          <button className={button} disabled={busy} onClick={unsubscribe}>Stop checkout reminders</button>}
+      </> : <>
+        <h1 className="mt-4 text-3xl font-bold">{product === "audit" ? "AEO Wave Audit" : offer} · {amount}</h1>
+        <p className="mt-3 text-slate-300">One-time payment. Enter your email to fill it in at Stripe. We save it here only if you request a reminder.</p>
+        <form onSubmit={submit}>
+          <label className="mt-6 block" htmlFor="audit-email">Email address</label>
+          <input id="audit-email" className="mt-2 w-full rounded-xl bg-white p-3 text-slate-950" name="email" autoComplete="email" type="email" required maxLength={254}/>
+          <label className="mt-5 flex items-start gap-3">
+            <input className="mt-1 h-5 w-5 shrink-0" type="checkbox" name="reminder"/>
+            Email me one reminder from AI SURFER if my {amount} {offer} checkout expires unpaid.
+          </label>
+          <p className="mt-2 text-sm text-slate-300">Optional. No newsletter. Unsubscribe in the email or reply STOP.</p>
+          <button className={button} disabled={busy}>{busy ? "Connecting…" : "Continue to Stripe"}</button>
+        </form>
+        <a href={stripe} className="mt-5 block text-center text-cyan-200 underline">Skip this step and pay on Stripe</a>
+      </>}
+      {error && <p role="alert" className="mt-4 text-amber-200">{error}</p>}
+    </section>
+  </main>;
 }

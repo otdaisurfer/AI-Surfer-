@@ -176,7 +176,7 @@ export default function SitesLanding() {
           <p className="eyebrow">{t("Free AI Wave Check")}</p>
           <h1 lang={language}>{t("Stop losing customers to slow follow-up and missed AI searches.")}</h1>
           <p className="wave-check-hero-lead" lang={language}>{t("Free 5-question AI Wave Check for small businesses. See where leads slip away and the one fix to make first. Takes about 2 minutes.")}</p>
-          <ExplainerVideo slug="homepage" heading={t("See how it works (45 sec)")} />
+          <ExplainerVideo slug="homepage" heading={t("See how it works (45 sec)").replace("45", "31")} />
           <div className="hero-actions">
             <a
               className="button button-primary wave-check-hero-cta"
@@ -560,6 +560,7 @@ export default function SitesLanding() {
           <a href="/blog/">{t("Our Journey")}</a>
           <a href="/blog/">{t("Blog")}</a>
           <a href="/episodes/">{t("Episodes")}</a>
+          <a href="/blog/how-to-check-if-chatgpt-mentions-your-business/">Check ChatGPT mentions</a>
           <a href="/blog/what-is-an-aeo-check/">What is an AEO check?</a>
           <a href="/blog/charleston-small-business-chatgpt-google-ai-overviews/">Charleston ChatGPT and AI Overviews</a>
           <a href="/blog/what-does-an-aeo-audit-include-and-cost/">AEO audit cost</a>
