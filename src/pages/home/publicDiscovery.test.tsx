@@ -69,7 +69,9 @@ describe("public discovery pages", () => {
       "https://aisurfer.surf/blog/what-does-an-aeo-audit-include-and-cost/",
     ]));
     const mentionGuide = readFileSync("public/blog/how-to-check-if-chatgpt-mentions-your-business/index.html", "utf8");
-    expect(mentionGuide).toContain("G-GVHNNP6Q6C");
+    expect(mentionGuide).toContain("G-PB5GTDQHXT");
+    expect(mentionGuide).toContain('host !== "aisurfer.surf"');
+    expect(mentionGuide).not.toContain("G-GVHNNP6Q6C");
     expect(mentionGuide).toContain('datetime="2026-12-27"');
     expect(mentionGuide).toContain('"@type": "BlogPosting"');
     expect(mentionGuide).toContain('"@type": "FAQPage"');
