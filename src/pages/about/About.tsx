@@ -43,7 +43,6 @@ export default function About() {
           <li>Wave Starter — $497</li>
           <li>Wave Builder — $1,997</li>
           <li>Tsunami Growth — $3,997</li>
-          <li>Membership — $17/mo</li>
         </ul>
         <p className="mt-5 text-lg leading-8 text-slate-300">
           From the free check, businesses can choose the implementation wave that fits: the AEO Wave Audit

@@ -187,16 +187,9 @@ describe("handleRouteStatus", () => {
   it("preserves static assets and existing error responses", async () => {
     const assetResponse = await handleRouteStatus(request("/assets/app.js"), async () => new Response("js", { status: 200 }));
     const textResponse = await handleRouteStatus(request("/llms.txt"), async () => new Response("guide", { status: 200, headers: { "Content-Type": "text/plain" } }));
-    const downloadResponse = await handleRouteStatus(
-      request("/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf"),
-      async () => new Response("pdf", { status: 200, headers: { "Content-Type": "application/pdf" } }),
-    );
     const missingResponse = await handleRouteStatus(request("/missing.png"), async () => new Response("missing", { status: 404 }));
     expect(assetResponse.status).toBe(200);
     expect(await textResponse.text()).toBe("guide");
-    expect(downloadResponse.status).toBe(200);
-    expect(downloadResponse.headers.get("Content-Type")).toBe("application/pdf");
-    expect(await downloadResponse.text()).toBe("pdf");
     expect(missingResponse.status).toBe(404);
     expect(await missingResponse.text()).not.toContain('rel="canonical"');
   });
@@ -230,7 +223,9 @@ describe("handleRouteStatus", () => {
 
   it.each([
     "/downloads/AI-Wave-Check-Toolkit.pdf",
+    "/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf",
     "/private-downloads/AI-Wave-Check-Toolkit.pdf",
+    "/private-downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf",
   ])("does not serve the paid toolkit PDF at %s", async (path) => {
     const next = vi.fn(async () => new Response("pdf", {
       status: 200,
@@ -245,6 +240,7 @@ describe("handleRouteStatus", () => {
   it.each([
     "/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf",
     "/downloads/AI-Wave-Check-Toolkit.pdf",
+    "/private-downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf",
   ])("does not replace a missing toolkit download %s with the app shell", async (path) => {
     const fallback = vi.fn(async () => new Response("app shell"));
     const response = await handleRouteStatus(
@@ -254,5 +250,29 @@ describe("handleRouteStatus", () => {
     );
     expect(response.status).toBe(404);
     expect(fallback).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["/lead-leak-finder", "https://aisurfer.surf/#lead-leak-finder"],
+    ["/lead-leak-finder/", "https://aisurfer.surf/#lead-leak-finder"],
+    ["/lead-leak-finder?utm_source=whatsapp", "https://aisurfer.surf/?utm_source=whatsapp#lead-leak-finder"],
+  ])("redirects %s to the homepage Lead Leak Finder section", async (path, destination) => {
+    const next = vi.fn(async () => new Response("should not run", { status: 200 }));
+    const response = await handleRouteStatus(request(path), next);
+    expect(response.status).toBe(301);
+    expect(response.headers.get("Location")).toBe(destination);
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    "https://otdaisurfer.surf/about?ref=old",
+    "https://www.otdaisurfer.surf/pricing",
+  ])("redirects alias host %s to aisurfer.surf with the path preserved", async (source) => {
+    const next = vi.fn(async () => new Response("should not run", { status: 200 }));
+    const response = await handleRouteStatus(new Request(source), next);
+    const incoming = new URL(source);
+    expect(response.status).toBe(301);
+    expect(response.headers.get("Location")).toBe(`https://aisurfer.surf${incoming.pathname}${incoming.search}`);
+    expect(next).not.toHaveBeenCalled();
   });
 });

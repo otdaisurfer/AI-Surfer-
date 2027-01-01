@@ -35,4 +35,16 @@ describe("Christmas Journey route reconciliation", () => {
     expect(response.status).toBe(301);
     expect(response.headers.get("Location")).toBe(`https://aisurfer.surf${destination}${query}`);
   });
+
+  it.each(["GET", "HEAD"])("redirects %s /lead-leak-finder to the homepage section", async (method) => {
+    const unused = async () => { throw new Error("Lead Leak Finder redirect must run before the asset lookup"); };
+    const query = "?utm_source=whatsapp&ref=catalog";
+    const response = await onRequest({
+      request: new Request(`https://aisurfer.surf/lead-leak-finder/${query}`, { method }),
+      next: unused,
+      env: { ASSETS: { fetch: unused } },
+    });
+    expect(response.status).toBe(301);
+    expect(response.headers.get("Location")).toBe(`https://aisurfer.surf/${query}#lead-leak-finder`);
+  });
 });

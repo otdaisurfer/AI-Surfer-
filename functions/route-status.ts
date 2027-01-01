@@ -46,9 +46,22 @@ export async function handleRouteStatus(
   if (isBlockedPaidToolkitPdf(pathname)) return finish(notFoundResponse());
 
   const url = new URL(request.url);
+  const host = url.hostname.toLowerCase();
+  if (host === "otdaisurfer.surf" || host === "www.otdaisurfer.surf") {
+    url.protocol = "https:";
+    url.hostname = "aisurfer.surf";
+    url.port = "";
+    return Response.redirect(url.toString(), 301);
+  }
+
   const legacyPath = pathname.replace(/\/$/, "");
   if (legacyPath === "/reviews" || legacyPath === "/home") {
     url.pathname = legacyPath === "/reviews" ? "/pricing" : "/";
+    return Response.redirect(url.toString(), 301);
+  }
+  if (legacyPath === "/lead-leak-finder") {
+    url.pathname = "/";
+    url.hash = "lead-leak-finder";
     return Response.redirect(url.toString(), 301);
   }
 

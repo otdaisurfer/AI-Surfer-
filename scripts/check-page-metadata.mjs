@@ -73,6 +73,7 @@ test("the build publishes public agent discovery documents", async () => {
   assert.match(guide, /\(843\) 870-4590/);
   assert.match(guide, /oceantidedropservice@gmail.com/);
   assert.match(guide, /https:\/\/aisurfer\.surf\/about/);
+  assert.doesNotMatch(guide, /\$17/);
   const links = [...guide.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map(([, url]) => new URL(url));
   assert.ok(links.length > 0);
   for (const link of links) {
@@ -117,7 +118,7 @@ const visibleCopy = {
   "/wave-check": ["What type of business do you run?", "Free AI Wave Check", "five questions", "$97 AEO Wave Audit"],
   "/aeo-wave-audit": ["AEO Wave Audit", "$97", "Free AI Wave Check", "Charleston, SC", "100-point"],
   "/products": ["AI Surfer Products", "$97"],
-  "/about": ["About AI Surfer", "Charleston", "South Carolina", "Shannon", "29414", "$0", "$97", "$197", "$497", "$1,997", "$3,997", "$17/mo", "(843) 870-4590", "oceantidedropservice@gmail.com", "not affiliated with the AISurf surf-forecast app"],
+  "/about": ["About AI Surfer", "Charleston", "South Carolina", "Shannon", "29414", "$0", "$97", "$197", "$497", "$1,997", "$3,997", "(843) 870-4590", "oceantidedropservice@gmail.com", "not affiliated with the AISurf surf-forecast app"],
   "/contact": ["Talk to Shannon About Your Business", "Charleston, South Carolina", "AEO Wave Audit", "Free AI Wave Check"],
   "/support": ["Support", "oceantidedropservice@gmail.com", "Refunds"],
   "/toolkit": ["AI Wave Check Toolkit", "$67"],
@@ -335,6 +336,15 @@ test("high-intent episode pages include answer-first summaries and keep VideoObj
 test("the AEO audit-cost guide links to the dedicated audit page", async () => {
   const html = await load("blog/what-does-an-aeo-audit-include-and-cost/index.html");
   assert.match(html, /href="https:\/\/aisurfer\.surf\/aeo-wave-audit"/);
+});
+
+test("retired $17 membership pricing is absent from public pages and structured data", async () => {
+  for (const file of ["about.html", "pricing.html", "services.html", "llms.txt", "episodes/offer-ladder/index.html"]) {
+    const html = await load(file);
+    assert.doesNotMatch(html, /\$17(?:\/mo|\/month| a month|\/mo membership)?/);
+    assert.doesNotMatch(html, /"price": "17"/);
+    assert.doesNotMatch(html, /Membership — \$17/);
+  }
 });
 
 test("the $97 audit keeps one name on public pages and in llms.txt", async () => {
