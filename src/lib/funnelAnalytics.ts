@@ -3,6 +3,7 @@ import { SERVICE_OFFERS } from "../pages/members/serviceOffers";
 import { TOOLKIT_STRIPE_URL, TOOLKIT_NAME, TOOLKIT_PRICE } from "../pages/toolkit/constants";
 
 import { sendGaEvent } from "./ga4";
+import { GA4_MEASUREMENT_ID } from "./ga4Config";
 import { trackMetaInitiateCheckout } from "./metaPixel";
 
 const items = [
@@ -23,7 +24,7 @@ export function trackCheckout(url: string, afterSend?: () => void) {
   const item = items.find(candidate => candidate.checkoutUrl === url);
   if (!item) return;
   sendGaEvent("begin_checkout", {
-    send_to: "G-GVHNNP6Q6C",
+    send_to: GA4_MEASUREMENT_ID,
     currency: "USD",
     value: item.price,
     items: [{ item_id: item.priceId, item_name: item.name, price: item.price, quantity: 1 }],
@@ -38,7 +39,7 @@ export function trackFunnelLink(event: MouseEvent) {
   if (!link) return;
   const destination = link.origin + link.pathname.replace(/\/$/, "");
   if (destination === "https://calendly.com/oceantidedrop/ai-surfer-business-ai-consultation") {
-    sendGaEvent("consultation_click", { send_to: "G-GVHNNP6Q6C", booking_provider: "calendly" });
+    sendGaEvent("consultation_click", { send_to: GA4_MEASUREMENT_ID, booking_provider: "calendly" });
   } else if (link.hostname === "buy.stripe.com" && !link.hasAttribute("data-audit-fallback")) {
     trackCheckout(destination);
   }

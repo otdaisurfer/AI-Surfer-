@@ -23,7 +23,7 @@ const archivedArticles = ["our-story", "building-ai-surfer-one-wave-at-a-time-ep
 const christmasArticle = "christmas-edition";
 const episodeThree = "building-ai-surfer-one-wave-at-a-time-episode-3";
 const articles = [...guideArticles, christmasArticle, episodeThree, ...archivedArticles];
-const slugs = ["services", "pricing", "products", "wave-check", "about", "aeo-wave-audit", "contact", "support", "toolkit"];
+const slugs = ["services", "pricing", "products", "wave-check", "about", "aeo-wave-audit", "contact", "support", "toolkit", "lead-leak-finder"];
 const episodePaths = episodes.map((episode) => `/episodes/${episode.slug}/`);
 const walkthroughs = JSON.parse(await readFile("src/pages/products/walkthroughs.json", "utf8"));
 const paths = ["/", ...walkthroughs.map(item => "/products/" + item.slug), "/episodes/", ...episodePaths, ...slugs.map((slug) => "/" + slug), "/blog/", ...articles.map((slug) => `/blog/${slug}/`)];
@@ -130,6 +130,7 @@ const visibleCopy = {
   "/contact": ["Talk to Shannon About Your Business", "Charleston, South Carolina", "AEO Wave Audit", "Free AI Wave Check"],
   "/support": ["Support", "oceantidedropservice@gmail.com", "Refunds"],
   "/toolkit": ["AI Wave Check Toolkit", "$67"],
+  "/lead-leak-finder": ["Lead Leak Review", "$197", "Buy Lead Leak Review"],
 };
 
 for (const [pathname, phrases] of Object.entries(visibleCopy)) {

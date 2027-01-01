@@ -35,6 +35,11 @@ export const publicPages = {
   privacy: ["Privacy Policy", "How Ocean Tide Drop AI SURFER collects, uses, and protects information for small businesses in Charleston, South Carolina."],
   terms: ["Terms of Service", "Terms for Ocean Tide Drop AI SURFER audits, implementation, and AI services."],
   toolkit: ["AI Wave Check Toolkit", "A one-time $67 AI Wave Check Toolkit with a 20-page PDF and an interactive Notion workspace."],
+  "lead-leak-finder": [
+    "Lead Leak Review",
+    "The $197 Lead Leak Review from Ocean Tide Drop AI SURFER looks at lead capture, response time, and follow-up gaps for small businesses.",
+    "Lead Leak Review | $197 Hands-On Follow-Up Review | Ocean Tide Drop AI SURFER",
+  ],
 };
 
 export const privatePages = {

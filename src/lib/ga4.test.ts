@@ -45,4 +45,18 @@ describe("ga4 helpers", () => {
     expect(gtag).not.toHaveBeenCalled();
   });
 
+  it("does not send events on preview hosts", () => {
+    const original = window.location;
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { ...original, hostname: "aisurferotd.pages.dev", href: "https://aisurferotd.pages.dev/pricing" },
+    });
+    try {
+      sendGaPageView("/pricing");
+      expect(gtag).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(window, "location", { configurable: true, value: original });
+    }
+  });
+
 });
