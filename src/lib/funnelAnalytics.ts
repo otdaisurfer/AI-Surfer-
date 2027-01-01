@@ -23,7 +23,6 @@ export function trackCheckout(url: string, afterSend?: () => void) {
   const item = items.find(candidate => candidate.checkoutUrl === url);
   if (!item) return;
   sendGaEvent("begin_checkout", {
-    send_to: "G-GVHNNP6Q6C",
     currency: "USD",
     value: item.price,
     items: [{ item_id: item.priceId, item_name: item.name, price: item.price, quantity: 1 }],
@@ -38,7 +37,7 @@ export function trackFunnelLink(event: MouseEvent) {
   if (!link) return;
   const destination = link.origin + link.pathname.replace(/\/$/, "");
   if (destination === "https://calendly.com/oceantidedrop/ai-surfer-business-ai-consultation") {
-    sendGaEvent("consultation_click", { send_to: "G-GVHNNP6Q6C", booking_provider: "calendly" });
+    sendGaEvent("consultation_click", { booking_provider: "calendly" });
   } else if (link.hostname === "buy.stripe.com" && !link.hasAttribute("data-audit-fallback")) {
     trackCheckout(destination);
   }

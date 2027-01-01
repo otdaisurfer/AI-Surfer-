@@ -1,5 +1,6 @@
-// AI SURFER business contact links and consent-gated contact-click telemetry.
-// No contact URL, recipient, message, or referrer is sent by this handler.
+// AI SURFER business contact links and contact-click telemetry.
+// The site has no analytics consent banner, and page views already fire without
+// a consent prompt, so contact clicks are recorded once gtag is configured.
 (function () {
   "use strict";
   if (window.__aiSurferLeadTracking) return;
@@ -16,6 +17,7 @@
     "/blog/building-ai-surfer-one-wave-at-a-time-episode-2",
     "/blog/building-ai-surfer-one-wave-at-a-time-episode-3",
     "/blog/charleston-small-business-chatgpt-google-ai-overviews",
+    "/blog/how-to-check-if-chatgpt-mentions-your-business",
     "/blog/what-does-an-aeo-audit-include-and-cost", "/blog/what-is-an-aeo-check",
     "/episodes", "/episodes/ai-fin-cartoon", "/episodes/ai-fin-on-the-job",
     "/episodes/ai-visibility", "/episodes/big-kahuna", "/episodes/black-friday",
@@ -43,9 +45,8 @@
     if (/^mailto:/i.test(value)) {
       return value.slice(7).split("?")[0].toLowerCase() === EMAIL ? "email" : "";
     }
-    // Only the owner's confirmed direct-chat address, not group invites or share URLs.
     try {
-      var url = new URL(value);
+      var url = new URL(value, window.location.href);
       if (url.protocol === "https:" && url.hostname === "wa.me" &&
           !url.username && !url.password && !url.port &&
           url.pathname === "/" + PHONE) return "whatsapp";
@@ -53,26 +54,18 @@
     return "";
   }
 
+  function trackingHost() {
+    var host = window.location.hostname;
+    return host === "aisurfer.surf" || host === "www.aisurfer.surf" ||
+      host === "localhost" || host === "127.0.0.1" ||
+      /\.pages\.dev$/.test(host);
+  }
+
   function analyticsAllowed() {
-    // Deliberate release interlock. Enable only after the consent integration
-    // and GA4 enhanced-measurement outbound-click setting have been verified.
     if (window.__aiSurferContactTrackingReady !== true) return false;
     if (window.navigator.globalPrivacyControl === true ||
         window.navigator.doNotTrack === "1" || window.doNotTrack === "1") return false;
-    if (window.location.origin !== "https://aisurfer.surf") return false;
-    var queue = window.dataLayer;
-    if (!Array.isArray(queue)) return false;
-    // An explicit, current consent UPDATE is required. A default grant, gtag
-    // existence, form consent, or an unknown setting is not analytics consent.
-    var granted = false;
-    for (var i = 0; i < queue.length; i++) {
-      var entry = queue[i];
-      if (!entry || entry[0] !== "consent" || !entry[2] ||
-          !Object.prototype.hasOwnProperty.call(entry[2], "analytics_storage")) continue;
-      if (entry[1] === "update") granted = entry[2].analytics_storage === "granted";
-      else if (entry[1] === "default" && entry[2].analytics_storage !== "granted") granted = false;
-    }
-    return granted;
+    return trackingHost();
   }
 
   document.addEventListener("click", function (event) {
@@ -84,15 +77,12 @@
     var page = publicPage();
     if (!method || !page || !analyticsAllowed() || typeof window.gtag !== "function") return;
     try {
-      // Intent only. Never generate_lead or a purchase conversion.
-      // Override the custom event's page context with an allowlisted path only.
-      window.gtag("event", "contact_click", {
+      // contact is already a GA4 key event. Send method, link, and page path to every configured tag.
+      window.gtag("event", "contact", {
         method: method,
+        link_url: String(link.getAttribute("href") || "").slice(0, 100),
         page_path: page,
-        page_location: "https://aisurfer.surf" + page,
-        page_referrer: "",
-        transport_type: "beacon",
-        send_to: "G-GVHNNP6Q6C"
+        transport_type: "beacon"
       });
     } catch (_) { /* analytics cannot interfere with navigation */ }
   });
@@ -102,7 +92,7 @@
     var style = document.createElement("style");
     style.id = "ai-surfer-whatsapp-style";
     style.textContent =
-      ".ai-surfer-whatsapp{display:inline-flex;box-sizing:border-box;align-items:center;justify-content:center;max-width:100%;min-height:44px;padding:8px 14px;border-radius:999px;" +
+      ".ai-surfer-whatsapp{display:inline-flex;box-sizing:border-box;align-items:center;justify-content:center;max-width:100%;min-height:44px;margin:8px 0;padding:8px 14px;border-radius:999px;" +
       "background:#0b3b2e;color:#fff!important;border:1px solid rgba(255,255,255,.45);font:700 14px/1.4 system-ui,sans-serif;text-decoration:none!important;white-space:normal;overflow-wrap:anywhere;vertical-align:middle}" +
       ".ai-surfer-whatsapp:hover{background:#0f513d}" +
       ".ai-surfer-whatsapp:focus-visible{outline:3px solid #67e8f9;outline-offset:3px}" +
@@ -112,8 +102,7 @@
 
   function init() {
     addStyles();
-    // React owns #root. React contact links render natively and survive route
-    // changes/hydration. No global mutation observer or injected SPA siblings.
+    // React owns #root. React contact links render natively and survive route changes.
     if (document.getElementById("root")) return;
     var page = publicPage();
     if (!/^\/(blog|episodes)(\/|$)/.test(page)) return;

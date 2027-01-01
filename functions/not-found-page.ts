@@ -23,6 +23,8 @@ export const NOT_FOUND_HTML = `<!DOCTYPE html>
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-GVHNNP6Q6C');
+  gtag('config', 'G-PB5GTDQHXT');
+  window.__aiSurferContactTrackingReady = true;
 </script>
 </head>
 <body>

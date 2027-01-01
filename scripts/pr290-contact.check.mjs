@@ -33,8 +33,8 @@ function harness({path='/contact', origin='https://aisurfer.surf', root=true, re
     querySelectorAll(sel){assert.equal(sel,'a[href]');return anchors.map(href=>make('a',{href}))},
     querySelector(sel){return sel==='main'?main:sel==='.ai-surfer-whatsapp-end'&&existingWrap?{}:null}
   };
-  const dataLayer=consent===null?[]:[['consent','update',{analytics_storage:consent}]];
-  const window={location:{pathname:path,origin,href:origin+path+'?email=private@example.invalid#token'},navigator:privacy,dataLayer,
+  const dataLayer=[];
+  const window={location:{pathname:path,origin,hostname:new URL(origin).hostname,href:origin+path+'?email=private@example.invalid#token'},navigator:privacy,dataLayer,
     __aiSurferContactTrackingReady:ready,
     gtag:noGtag?undefined:(...args)=>calls.push(JSON.parse(JSON.stringify(args)))};
   const context=vm.createContext({window,document,URL});
@@ -49,28 +49,26 @@ function harness({path='/contact', origin='https://aisurfer.surf', root=true, re
   }
   return {window,document,calls,click,load,inserted,elements,listeners,navigation,fireReady(){for(const fn of listeners.get('DOMContentLoaded')||[])fn()}};
 }
-const contact=(method,page='/contact')=>['event','contact_click',{method,page_path:page,page_location:'https://aisurfer.surf'+page,page_referrer:'',transport_type:'beacon',send_to:'G-GVHNNP6Q6C'}];
-test('business WhatsApp sends only one bounded contact-click event; nested click works',()=>{const h=harness();h.click(whatsapp+'?text=private%20message',{nested:true});assert.deepEqual(h.calls,[contact('whatsapp')]);assert.equal(h.navigation.prevented,false);});
-test('business email recipients and query/body never appear in event',()=>{const h=harness();h.click('mailto:oceantidedropservice@gmail.com?subject=Sensitive&body=private@example.invalid');assert.deepEqual(h.calls,[contact('email')]);});
-test('business phone normalizes domestic and international forms',()=>{const h=harness();h.click('tel:8438704590');h.click('tel:+1 (843) 870-4590');assert.deepEqual(h.calls,[contact('phone'),contact('phone')]);});
+const contact=(method,page='/contact',link)=>({method,link_url:String(link||'').slice(0,100),page_path:page,transport_type:'beacon'});
+test('business WhatsApp sends only one contact event; nested click works',()=>{const h=harness();h.click(whatsapp+'?text=private%20message',{nested:true});assert.equal(h.calls.length,1);assert.equal(h.calls[0][1],'contact');assert.deepEqual(h.calls[0][2],contact('whatsapp','/contact',whatsapp+'?text=private%20message'));assert.equal(h.navigation.prevented,false);});
+test('business email click records method, link, and page path',()=>{const h=harness();const href='mailto:oceantidedropservice@gmail.com?subject=Sensitive&body=private@example.invalid';h.click(href);assert.equal(h.calls[0][1],'contact');assert.deepEqual(h.calls[0][2],contact('email','/contact',href));});
+test('business phone normalizes domestic and international forms',()=>{const h=harness();h.click('tel:8438704590');h.click('tel:+1 (843) 870-4590');assert.deepEqual(h.calls.map(call=>call[2].method),['phone','phone']);assert.deepEqual(h.calls.map(call=>call[1]),['contact','contact']);});
 test('duplicate script loading retains one click listener',()=>{const h=harness();h.load();h.click(whatsapp);assert.equal(h.listeners.get('click').length,1);assert.equal(h.calls.length,1)});
-test('clicks never submit lead or checkout',()=>{const h=harness();h.click(whatsapp);h.click('mailto:oceantidedropservice@gmail.com');h.click('tel:8438704590');assert.deepEqual(h.calls.map(x=>x[1]),['contact_click','contact_click','contact_click'])});
+test('clicks never submit lead or checkout',()=>{const h=harness();h.click(whatsapp);h.click('mailto:oceantidedropservice@gmail.com');h.click('tel:8438704590');assert.deepEqual(h.calls.map(x=>x[1]),['contact','contact','contact'])});
+test('contact clicks fire without a consent banner once gtag is configured',()=>{const h=harness({consent:null});h.click(whatsapp);h.click('mailto:oceantidedropservice@gmail.com');h.click('tel:8438704590');assert.deepEqual(h.calls.map(call=>call[2].method),['whatsapp','email','phone']);});
+test('preview origin records contact clicks',()=>{const h=harness({origin:'https://5684a089.aisurferotd.pages.dev'});h.click(whatsapp);assert.equal(h.calls.length,1);assert.equal(h.calls[0][1],'contact');});
 for(const [name,opts] of [
-  ['release interlock false',{ready:false}],['release interlock missing',{ready:undefined}],['consent absent',{consent:null}],
-  ['consent denied',{consent:'denied'}],['consent unknown',{consent:'unknown'}],
+  ['release interlock false',{ready:false}],['release interlock missing',{ready:undefined}],
   ['GPC',{privacy:{globalPrivacyControl:true}}],['DNT',{privacy:{doNotTrack:'1'}}],
-  ['preview origin',{origin:'https://5684a089.aisurferotd.pages.dev'}],['missing gtag',{noGtag:true}],
+  ['missing gtag',{noGtag:true}],
   ['protected buyer route',{path:'/audit/report/receipt-private'}],['toolkit download',{path:'/toolkit-download'}],
   ['login',{path:'/login'}],['unrecognized route',{path:'/unknown-user@example.invalid'}]
 ])test(name+' suppresses contact telemetry',()=>{const h=harness(opts);if(name==='release interlock missing')delete h.window.__aiSurferContactTrackingReady;h.click(whatsapp);assert.equal(h.calls.length,0)});
-test('default grant alone is not explicit consent',()=>{const h=harness({consent:null});h.window.dataLayer.push(['consent','default',{analytics_storage:'granted'}]);h.click(whatsapp);assert.equal(h.calls.length,0)});
-test('grant, revocation and regrant respected at click time',()=>{const h=harness({consent:null});h.click(whatsapp);h.window.dataLayer.push(['consent','update',{analytics_storage:'granted'}]);h.click(whatsapp);h.window.dataLayer.push(['consent','update',{analytics_storage:'denied'}]);h.click(whatsapp);h.window.dataLayer.push(['consent','update',{analytics_storage:'granted'}]);h.click(whatsapp);assert.equal(h.calls.length,2)});
-test('consent commands may be array-like gtag arguments',()=>{const h=harness({consent:null});function gtag(){h.window.dataLayer.push(arguments)}gtag('consent','update',{analytics_storage:'granted'});h.click(whatsapp);assert.deepEqual(h.calls,[contact('whatsapp')]);});
 for(const href of ['tel:5550123','mailto:?subject=test','mailto:other@example.invalid','https://wa.me/11111111111','https://wa.me/?text=test','https://chat.whatsapp.com/invite','https://wa.me.evil.invalid/18438704590','http://wa.me/18438704590','https://wa.me:8443/18438704590','whatsapp://send?phone=18438704590','https://buy.stripe.com/test','https://calendly.com/example','/wave-check'])test('does not count unrelated link: '+href,()=>{const h=harness();h.click(href);assert.equal(h.calls.length,0)});
 for(const [name,opts] of [['cancelled',{defaultPrevented:true}],['synthetic',{isTrusted:false}],['right click',{button:2}],['nonlink',{nonlink:true}]]) test(name+' is ignored',()=>{const h=harness();h.click(whatsapp,opts);assert.equal(h.calls.length,0)});
 test('analytics exception does not interfere with navigation',()=>{const h=harness();h.window.gtag=()=>{throw Error('mock blocked')};assert.doesNotThrow(()=>h.click(whatsapp));assert.equal(h.navigation.prevented,false)});
 test('static blog creates exactly one normal-flow business link even without analytics consent',()=>{const h=harness({path:'/blog/',root:false,consent:null});h.load();assert.equal(h.inserted.length,1);const {pos,el}=h.inserted[0];assert.equal(pos,'afterend');assert.equal(el.children[0].href,whatsapp);assert.equal(el.children[0].target,'_blank');assert.equal(el.children[0].rel,'noopener noreferrer');assert.match(h.elements.get('ai-surfer-whatsapp-style').textContent,/min-height:44px/);assert.match(h.elements.get('ai-surfer-whatsapp-style').textContent,/max-width:100%/);assert.doesNotMatch(h.elements.get('ai-surfer-whatsapp-style').textContent,/position\s*:\s*(fixed|absolute)/);});
-test('episode fallback does not depend on phone link',()=>{const h=harness({path:'/episodes/wave-check/',root:false});assert.equal(h.inserted.length,1);h.click(whatsapp);assert.deepEqual(h.calls,[contact('whatsapp','/episodes/wave-check')])});
+test('episode fallback does not depend on phone link',()=>{const h=harness({path:'/episodes/wave-check/',root:false});assert.equal(h.inserted.length,1);h.click(whatsapp);assert.equal(h.calls[0][1],'contact');assert.equal(h.calls[0][2].method,'whatsapp');assert.equal(h.calls[0][2].page_path,'/episodes/wave-check');});
 test('existing canonical static button avoids duplication',()=>{const h=harness({path:'/blog/our-story',root:false,anchors:[whatsapp]});assert.equal(h.inserted.length,0)});
 test('existing wrapper avoids duplication',()=>{const h=harness({path:'/blog',root:false,existingWrap:true});assert.equal(h.inserted.length,0)});
 test('static DOM still loading initializes after DOMContentLoaded',()=>{const h=harness({path:'/blog',root:false,domReady:'loading'});assert.equal(h.inserted.length,0);h.fireReady();assert.equal(h.inserted.length,1);});

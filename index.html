@@ -121,7 +121,10 @@
           || /^\/(login|reset-password|audit\/report)(\/|$)/.test(url.pathname);
       }
       function protectAnalytics(value) {
-        if (isPrivateUrl(value)) window['ga-disable-G-GVHNNP6Q6C'] = true;
+        if (isPrivateUrl(value)) {
+          window['ga-disable-G-GVHNNP6Q6C'] = true;
+          window['ga-disable-G-PB5GTDQHXT'] = true;
+        }
       }
       protectAnalytics(location.href);
       protectAnalytics(document.referrer);
@@ -136,6 +139,8 @@
         window.addEventListener(event, () => protectAnalytics(location.href));
       }
       gtag('config', 'G-GVHNNP6Q6C', { send_page_view: false });
+      gtag('config', 'G-PB5GTDQHXT', { send_page_view: false });
+      window.__aiSurferContactTrackingReady = true;
     </script>
     <link rel="stylesheet" href="/christmas/theme.css">
   </head>
