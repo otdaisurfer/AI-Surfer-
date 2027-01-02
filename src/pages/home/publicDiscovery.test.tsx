@@ -21,6 +21,7 @@ describe("public discovery pages", () => {
     for (const episode of episodes) {
       const html = readFileSync(`public/episodes/${episode.slug}/index.html`, "utf8");
       expect(html).toContain("G-GVHNNP6Q6C");
+      expect(html).toContain("G-PB5GTDQHXT");
       expect(html).toContain('"@type": "VideoObject"');
       expect(html).toContain(`https://aisurfer.surf/episodes/${episode.slug}/`);
       expect(html).toContain(episode.title[0]);
@@ -37,6 +38,7 @@ describe("public discovery pages", () => {
     expect(words?.length).toBeGreaterThanOrEqual(900);
     expect(words?.length).toBeLessThanOrEqual(1300);
     expect(article).toContain("G-GVHNNP6Q6C");
+    expect(article).toContain("G-PB5GTDQHXT");
     expect(article).toContain('datetime="2026-12-15"');
     expect(article).toContain('href="/wave-check"');
     expect(article).toContain('"@type": "BlogPosting"');
@@ -48,6 +50,7 @@ describe("public discovery pages", () => {
       "public/404.html",
     ]) {
       expect(readFileSync(file, "utf8")).toContain("G-GVHNNP6Q6C");
+      expect(readFileSync(file, "utf8")).toContain("G-PB5GTDQHXT");
     }
     const blogIndex = readFileSync("public/blog/index.html", "utf8");
     const blogSchema = JSON.parse(blogIndex.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] ?? "null");
@@ -80,6 +83,8 @@ describe("public discovery pages", () => {
     expect(readFileSync("public/llms.txt", "utf8")).toContain("https://aisurfer.surf/charleston-ai-automation/");
     const mentionGuide = readFileSync("public/blog/how-to-check-if-chatgpt-mentions-your-business/index.html", "utf8");
     expect(mentionGuide).toContain("G-GVHNNP6Q6C");
+    expect(mentionGuide).toContain("G-PB5GTDQHXT");
+    expect(mentionGuide).toContain('src="/lead-tracking.js"');
     expect(mentionGuide).toContain('datetime="2026-12-27"');
     expect(mentionGuide).toContain('"@type": "BlogPosting"');
     expect(mentionGuide).toContain('"@type": "FAQPage"');
