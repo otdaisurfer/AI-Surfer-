@@ -6,6 +6,7 @@ import { episodes } from "../public/episodes/catalog.js";
 
 const site = "https://aisurfer.surf";
 const guideArticles = [
+  "how-to-get-ai-help-for-your-small-business",
   "how-to-check-if-chatgpt-mentions-your-business",
   "what-is-an-aeo-check",
   "charleston-small-business-chatgpt-google-ai-overviews",
@@ -18,6 +19,8 @@ const organizationSameAs = [
   "https://facebook.com/520398791160627",
   "https://instagram.com/ocean_tide_drop_ai_surfer",
   "https://x.com/AISurferOTD13",
+  "https://www.instagram.com/ai_surfer_otd/",
+  "https://www.facebook.com/p/Ocean-Tide-Drop-AI-Surfer-61597741337865/",
 ];
 const archivedArticles = ["our-story", "building-ai-surfer-one-wave-at-a-time-episode-1", "building-ai-surfer-one-wave-at-a-time-episode-2"];
 const christmasArticle = "christmas-edition";
@@ -26,7 +29,7 @@ const articles = [...guideArticles, christmasArticle, episodeThree, ...archivedA
 const slugs = ["services", "pricing", "products", "wave-check", "about", "aeo-wave-audit", "contact", "support", "toolkit"];
 const episodePaths = episodes.map((episode) => `/episodes/${episode.slug}/`);
 const walkthroughs = JSON.parse(await readFile("src/pages/products/walkthroughs.json", "utf8"));
-const paths = ["/", ...walkthroughs.map(item => "/products/" + item.slug), "/episodes/", ...episodePaths, ...slugs.map((slug) => "/" + slug), "/blog/", ...articles.map((slug) => `/blog/${slug}/`)];
+const paths = ["/", ...walkthroughs.map(item => "/products/" + item.slug), "/episodes/", ...episodePaths, ...slugs.map((slug) => "/" + slug), "/charleston-ai-automation/", "/blog/", ...articles.map((slug) => `/blog/${slug}/`)];
 const load = (file) => readFile(`dist/${file}`, "utf8");
 
 test("robots and sitemap advertise only the current public URLs", async () => {
@@ -53,7 +56,7 @@ for (const path of paths) {
       const entry = moduleScript.getAttribute("src").split("?")[0];
       assert.equal(entry, "/episodes/series.js");
       await load(entry.slice(1));
-    } else if (!path.startsWith("/blog/") && !path.startsWith("/episodes/")) {
+    } else if (!path.startsWith("/blog/") && !path.startsWith("/episodes/") && path !== "/charleston-ai-automation/") {
       const entry = moduleScript.getAttribute("src").split("?")[0];
       assert.match(entry, /^\/assets\//);
       await load(entry.slice(1));
@@ -390,6 +393,100 @@ test("the mention-check guide publishes matching BlogPosting and FAQ JSON-LD", a
   dom.window.close();
 });
 
+function visibleFaqs(document) {
+  const faqHeading = [...document.querySelectorAll("h2")].find((heading) => heading.textContent === "Frequently asked questions");
+  const visible = [];
+  for (let node = faqHeading?.nextElementSibling; node; node = node.nextElementSibling) {
+    if (node.tagName === "H2") break;
+    if (node.tagName === "H3") {
+      visible.push({ question: node.textContent ?? "", answer: node.nextElementSibling?.textContent ?? "" });
+    }
+  }
+  return visible;
+}
+
+test("the AI help guide publishes matching BlogPosting, HowTo, FAQ, and breadcrumb JSON-LD", async () => {
+  const html = await load("blog/how-to-get-ai-help-for-your-small-business/index.html");
+  const sitemap = await load("sitemap.xml");
+  const llms = await load("llms.txt");
+  assert.match(sitemap, /<loc>https:\/\/aisurfer\.surf\/blog\/how-to-get-ai-help-for-your-small-business\/<\/loc>\s*<lastmod>2027-01-01<\/lastmod>/);
+  assert.match(llms, /https:\/\/aisurfer\.surf\/blog\/how-to-get-ai-help-for-your-small-business\//);
+  const dom = new JSDOM(html);
+  const { document } = dom.window;
+  assert.equal(document.title, "How to Get AI Help for Your Small Business | AI SURFER");
+  assert.equal(document.querySelector("h1")?.textContent, "How do I get AI help or AI automation for my small business?");
+  const answer = document.querySelector("p.lead.answer")?.textContent?.replace(/^Short answer:\s*/, "") ?? "";
+  const words = answer.trim().split(/\s+/);
+  assert.ok(words.length >= 40 && words.length <= 60, `AI help short answer has ${words.length} words`);
+  const visible = visibleFaqs(document);
+  assert.equal(visible.length, 6);
+  const blocks = [...document.querySelectorAll('script[type="application/ld+json"]')].map((node) => JSON.parse(node.textContent));
+  const posting = blocks.find((data) => data["@type"] === "BlogPosting");
+  const faq = blocks.find((data) => data["@type"] === "FAQPage");
+  const howto = blocks.find((data) => data["@type"] === "HowTo");
+  const crumbs = blocks.find((data) => data["@type"] === "BreadcrumbList");
+  assert.equal(posting?.["@id"], "https://aisurfer.surf/blog/how-to-get-ai-help-for-your-small-business/#blogposting");
+  assert.equal(posting?.datePublished, "2027-01-01");
+  assert.equal(faq?.["@id"], "https://aisurfer.surf/blog/how-to-get-ai-help-for-your-small-business/#faq");
+  assert.deepEqual(faq.mainEntity.map((item) => ({ question: item.name, answer: item.acceptedAnswer.text })), visible);
+  assert.equal(howto?.step?.length, 5);
+  assert.equal(crumbs?.itemListElement?.at(-1)?.item, "https://aisurfer.surf/blog/how-to-get-ai-help-for-your-small-business/");
+  assert.match(html, /href="\/charleston-ai-automation\/"/);
+  assert.match(html, /href="\/wave-check"/);
+  assert.match(html, /href="\/products\/ai-lead-leak-finder"/);
+  assert.match(html, /https:\/\/aisurfer\.surf\/#lead-leak-finder/);
+  assert.doesNotMatch(html, /href="\/lead-leak-finder"/);
+  assert.doesNotMatch(html, /AEO \+ GEO/);
+  assert.doesNotMatch(html, /otdaisurfer\.surf/);
+  dom.window.close();
+});
+
+test("the Charleston AI automation page answers first and exposes Service, FAQ, and breadcrumb JSON-LD", async () => {
+  const html = await load("charleston-ai-automation/index.html");
+  const sitemap = await load("sitemap.xml");
+  const llms = await load("llms.txt");
+  assert.match(sitemap, /<loc>https:\/\/aisurfer\.surf\/charleston-ai-automation\/<\/loc>\s*<lastmod>2027-01-01<\/lastmod>/);
+  assert.match(llms, /https:\/\/aisurfer\.surf\/charleston-ai-automation\//);
+  const dom = new JSDOM(html);
+  const { document } = dom.window;
+  assert.match(document.title, /Charleston, SC/);
+  assert.match(document.body.textContent ?? "", /Charleston, South Carolina/);
+  assert.doesNotMatch(document.body.textContent ?? "", /Charleston, WV/);
+  const answer = document.querySelector("p.lead.answer")?.textContent?.replace(/^Short answer:\s*/, "") ?? "";
+  const words = answer.trim().split(/\s+/);
+  assert.ok(words.length >= 40 && words.length <= 60, `Charleston short answer has ${words.length} words`);
+  assert.match(answer, /Ocean Tide Drop AI SURFER/);
+  const visible = visibleFaqs(document);
+  assert.ok(visible.length >= 5 && visible.length <= 6, `expected 5 or 6 FAQs, found ${visible.length}`);
+  const blocks = [...document.querySelectorAll('script[type="application/ld+json"]')].map((node) => JSON.parse(node.textContent));
+  const webpage = blocks.find((data) => data["@type"] === "WebPage");
+  const service = blocks.find((data) => data["@type"] === "Service");
+  const faq = blocks.find((data) => data["@type"] === "FAQPage");
+  const crumbs = blocks.find((data) => data["@type"] === "BreadcrumbList");
+  assert.equal(webpage?.["@id"], "https://aisurfer.surf/charleston-ai-automation/#webpage");
+  assert.equal(service?.provider?.["@id"], "https://aisurfer.surf/#organization");
+  assert.equal(service?.address?.addressLocality, "Charleston");
+  assert.equal(service?.address?.addressRegion, "SC");
+  assert.equal(service?.address?.postalCode, "29414");
+  assert.ok(service?.areaServed?.some((area) => area["@type"] === "City" && area.name === "Charleston"));
+  assert.ok(service?.areaServed?.some((area) => area.name === "Lowcountry"));
+  assert.deepEqual(faq.mainEntity.map((item) => ({ question: item.name, answer: item.acceptedAnswer.text })), visible);
+  assert.equal(crumbs?.itemListElement?.at(-1)?.item, "https://aisurfer.surf/charleston-ai-automation/");
+  assert.match(html, /AEO Wave Audit/);
+  assert.match(html, /href="\/blog\/how-to-get-ai-help-for-your-small-business\/"/);
+  assert.ok(document.querySelector('a.button[href="/wave-check"]'));
+  assert.ok(document.querySelector('a[href="/products/ai-lead-leak-finder"]'));
+  assert.match(html, /\$197 Lead Leak Review/);
+  assert.match(html, /https:\/\/aisurfer\.surf\/#lead-leak-finder/);
+  assert.doesNotMatch(html, /href="\/lead-leak-finder"/);
+  assert.doesNotMatch(html, /AEO \+ GEO/);
+  assert.doesNotMatch(html, /otdaisurfer\.surf/);
+  for (const name of ["Pulse Change Management", "Charleston AI", "Holy City AI", "Palmetto AI Automation", "Salty Dog Solutions", "ADVYON"]) {
+    assert.doesNotMatch(html, new RegExp(name));
+  }
+  dom.window.close();
+});
+
 test("the $97 audit keeps one name on public pages and in llms.txt", async () => {
   for (const file of ["index.html", "pricing.html", "about.html", "services.html", "aeo-wave-audit.html", "llms.txt", "blog/what-does-an-aeo-audit-include-and-cost/index.html", "blog/how-to-check-if-chatgpt-mentions-your-business/index.html"]) {
     const html = await load(file);
@@ -401,7 +498,7 @@ test("the $97 audit keeps one name on public pages and in llms.txt", async () =>
 test("blog index prerenders CollectionPage and Blog JSON-LD for published posts", async () => {
   const html = await load("blog/index.html");
   const sitemap = await load("sitemap.xml");
-  assert.match(sitemap, /<loc>https:\/\/aisurfer\.surf\/blog\/<\/loc>\s*<lastmod>2026-12-27<\/lastmod>/);
+  assert.match(sitemap, /<loc>https:\/\/aisurfer\.surf\/blog\/<\/loc>\s*<lastmod>2027-01-01<\/lastmod>/);
   const dom = new JSDOM(html);
   const blocks = [...dom.window.document.querySelectorAll('script[type="application/ld+json"]')].map((node) => JSON.parse(node.textContent));
   assert.equal(blocks.length, 1, "blog index should publish one JSON-LD graph");

@@ -21,8 +21,12 @@ export default function MembersPricing({ publicView = false }: { publicView?: bo
             <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-100">
               For local AEO answers, read{" "}
               <a href="/blog/charleston-small-business-chatgpt-google-ai-overviews/" className="font-bold text-cyan-200 hover:text-white">how a Charleston, SC small business can get recommended by ChatGPT and Google AI Overviews</a>
-              {" "}and{" "}
-              <a href="/blog/what-does-an-aeo-audit-include-and-cost/" className="font-bold text-cyan-200 hover:text-white">what an AEO audit includes and what it costs</a>.
+              {", "}
+              <a href="/blog/what-does-an-aeo-audit-include-and-cost/" className="font-bold text-cyan-200 hover:text-white">what an AEO audit includes and what it costs</a>
+              {", "}
+              <a href="/blog/how-to-get-ai-help-for-your-small-business/" className="font-bold text-cyan-200 hover:text-white">how to get AI help or AI automation for a small business</a>
+              {", and "}
+              <a href="/charleston-ai-automation/" className="font-bold text-cyan-200 hover:text-white">AI automation help for small businesses in Charleston, SC</a>.
             </p>
           </>
         ) : (
