@@ -38,6 +38,8 @@ describe("application routes", () => {
     expect(isAppRoute("/faq")).toBe(false);
     expect(isAppRoute("/blog/what-does-an-aeo-audit-include-and-cost/")).toBe(false);
     expect(isAppRoute("/blog/how-to-check-if-chatgpt-mentions-your-business/")).toBe(false);
+    expect(isAppRoute("/blog/how-to-get-ai-help-for-your-small-business/")).toBe(false);
+    expect(isAppRoute("/charleston-ai-automation/")).toBe(false);
     expect(isAppRoute("/members/not-a-page")).toBe(false);
   });
 });

@@ -7,6 +7,8 @@ import RouterApp from "../../RouterApp";
 import { AuthProvider } from "../../context/AuthContext";
 
 const blogGuides = [
+  "/blog/how-to-get-ai-help-for-your-small-business/",
+  "/charleston-ai-automation/",
   "/blog/how-to-check-if-chatgpt-mentions-your-business/",
   "/blog/what-is-an-aeo-check/",
   "/blog/charleston-small-business-chatgpt-google-ai-overviews/",
@@ -54,13 +56,28 @@ describe("public discovery pages", () => {
     expect(blogSchema.about).toEqual({ "@id": "https://aisurfer.surf/#organization" });
     expect(blogSchema.mainEntity["@type"]).toBe("Blog");
     expect(blogSchema.mainEntity["@id"]).toBe("https://aisurfer.surf/blog/");
-    expect(blogSchema.mainEntity.blogPost).toHaveLength(9);
+    expect(blogSchema.mainEntity.blogPost).toHaveLength(10);
     expect(blogSchema.mainEntity.blogPost.map((post: { url: string }) => post.url)).toEqual(expect.arrayContaining([
+      "https://aisurfer.surf/blog/how-to-get-ai-help-for-your-small-business/",
       "https://aisurfer.surf/blog/how-to-check-if-chatgpt-mentions-your-business/",
       "https://aisurfer.surf/blog/what-is-an-aeo-check/",
       "https://aisurfer.surf/blog/charleston-small-business-chatgpt-google-ai-overviews/",
       "https://aisurfer.surf/blog/what-does-an-aeo-audit-include-and-cost/",
     ]));
+    expect(blogIndex).toContain('href="/charleston-ai-automation/"');
+    const helpGuide = readFileSync("public/blog/how-to-get-ai-help-for-your-small-business/index.html", "utf8");
+    expect(helpGuide).toContain("G-GVHNNP6Q6C");
+    expect(helpGuide).toContain('datetime="2027-01-01"');
+    expect(helpGuide).toContain('"@type": "BlogPosting"');
+    expect(helpGuide).toContain('"@type": "FAQPage"');
+    expect(helpGuide).toContain('"@type": "HowTo"');
+    expect(readFileSync("public/sitemap.xml", "utf8")).toContain("https://aisurfer.surf/blog/how-to-get-ai-help-for-your-small-business/");
+    expect(readFileSync("public/llms.txt", "utf8")).toContain("https://aisurfer.surf/blog/how-to-get-ai-help-for-your-small-business/");
+    const charlestonPage = readFileSync("public/charleston-ai-automation/index.html", "utf8");
+    expect(charlestonPage).toContain("Charleston, South Carolina");
+    expect(charlestonPage).toContain('"@type": "Service"');
+    expect(readFileSync("public/sitemap.xml", "utf8")).toContain("https://aisurfer.surf/charleston-ai-automation/");
+    expect(readFileSync("public/llms.txt", "utf8")).toContain("https://aisurfer.surf/charleston-ai-automation/");
     const mentionGuide = readFileSync("public/blog/how-to-check-if-chatgpt-mentions-your-business/index.html", "utf8");
     expect(mentionGuide).toContain("G-GVHNNP6Q6C");
     expect(mentionGuide).toContain('datetime="2026-12-27"');
@@ -68,7 +85,7 @@ describe("public discovery pages", () => {
     expect(mentionGuide).toContain('"@type": "FAQPage"');
     expect(readFileSync("public/sitemap.xml", "utf8")).toContain("https://aisurfer.surf/blog/how-to-check-if-chatgpt-mentions-your-business/");
     expect(readFileSync("public/llms.txt", "utf8")).toContain("https://aisurfer.surf/blog/how-to-check-if-chatgpt-mentions-your-business/");
-    expect(readFileSync("public/sitemap.xml", "utf8")).toMatch(/<loc>https:\/\/aisurfer\.surf\/blog\/<\/loc>\s*<lastmod>2026-12-27<\/lastmod>/);
+    expect(readFileSync("public/sitemap.xml", "utf8")).toMatch(/<loc>https:\/\/aisurfer\.surf\/blog\/<\/loc>\s*<lastmod>2027-01-01<\/lastmod>/);
     for (const file of ["public/episodes/index.html", "public/404.html"]) {
       const html = readFileSync(file, "utf8");
       expect(html).toContain('href="/blog/"');

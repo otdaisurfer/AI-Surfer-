@@ -99,7 +99,16 @@ describe("handleRouteStatus", () => {
     expect(publishedContent).toContain("/blog/charleston-small-business-chatgpt-google-ai-overviews/");
     expect(publishedContent).toContain("/blog/what-does-an-aeo-audit-include-and-cost/");
     expect(publishedContent).toContain("/blog/how-to-check-if-chatgpt-mentions-your-business/");
+    expect(publishedContent).toContain("/blog/how-to-get-ai-help-for-your-small-business/");
     expect(publishedContent).toContain("/episodes/");
+    expect(existsSync("public/charleston-ai-automation/index.html")).toBe(true);
+  });
+
+  it("keeps the Charleston AI automation answer page successful", async () => {
+    const path = "/charleston-ai-automation/";
+    const response = await handleRouteStatus(request(path), async () => documentFor(path));
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain("article");
   });
 
   it.each(publishedContent)("keeps published static page %s successful", async (path) => {

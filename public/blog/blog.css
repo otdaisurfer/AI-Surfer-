@@ -61,11 +61,13 @@ article th {
 }
 .wave-cta p { margin: 0 0 14px; color: #f4fbff; font-size: 1.05rem; }
 .wave-cta-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
-.wave-cta .button-secondary {
+.wave-cta .button-secondary,
+.callout .button-secondary {
   background: transparent;
   color: #8debf1;
   border: 2px solid #8debf1;
 }
+.callout .wave-cta-actions { margin-top: 14px; }
 @media (max-width: 640px) {
   .wave-cta .button, .wave-cta .button-secondary { display: block; text-align: center; }
 }

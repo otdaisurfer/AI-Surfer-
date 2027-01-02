@@ -42,6 +42,8 @@ describe("Pages HEAD document validation", () => {
     "/blog/charleston-small-business-chatgpt-google-ai-overviews/",
     "/blog/what-does-an-aeo-audit-include-and-cost/",
     "/blog/how-to-check-if-chatgpt-mentions-your-business/",
+    "/blog/how-to-get-ai-help-for-your-small-business/",
+    "/charleston-ai-automation/",
   ])("validates a bodyless asset response for %s", async (path) => {
     const url = new URL(path, "https://aisurfer.surf");
     url.searchParams.set("utm_source", "test");
