@@ -8,10 +8,10 @@ export default function SiteLogoHeader() {
     >
       <Link to="/" aria-label="Ocean Tide Drop AI Surfer home" style={styles.link}>
         <img
-          src="/images/brand/ai-surfer-christmas.svg"
+          src="/images/brand/ai-surfer-wide.webp"
           alt="Ocean Tide Drop AI Surfer"
-          width={160}
-          height={64}
+          width={1536}
+          height={838}
           data-site-emblem="true"
           style={styles.emblem}
         />
@@ -37,12 +37,12 @@ const styles: Record<string, React.CSSProperties> = {
     width: "100%",
     padding: "8px 16px",
     boxSizing: "border-box",
-    background: "var(--christmas-header, #020305)",
+    background: "#020305",
     borderBottom: "1px solid rgba(103, 232, 249, .22)",
   },
   link: {
     display: "block",
-    width: 120,
+    width: "min(52vw, 220px)",
     lineHeight: 0,
   },
   emblem: {

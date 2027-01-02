@@ -6,12 +6,6 @@ const copy: Record<string, Record<Exclude<Language,"en">,string>> = {
     "pt-BR": "AI Wave Check grátis",
     "de": "Kostenloser AI Wave Check"
   },
-  "Christmas with AI Fin": {
-    "es": "Navidad con AI Fin",
-    "fr": "Noël avec AI Fin",
-    "pt-BR": "Natal com AI Fin",
-    "de": "Weihnachten mit AI Fin"
-  },
   "Take the Free AI Wave Check": {
     "es": "Haz el AI Wave Check gratis",
     "fr": "Faites le bilan IA gratuit",
@@ -23,18 +17,6 @@ const copy: Record<string, Record<Exclude<Language,"en">,string>> = {
     "fr": "Découvrez où l’IA peut vous aider.",
     "pt-BR": "Descubra onde a IA pode ajudar.",
     "de": "Entdecke, wo dir KI helfen kann."
-  },
-  "Holiday questions piling up? Answer five quick questions to find where AI could help your business this Christmas.": {
-    "es": "¿Se acumulan las consultas navideñas? Responde cinco preguntas para descubrir cómo la IA podría ayudar a tu negocio esta Navidad.",
-    "fr": "Les demandes affluent pour les fêtes ? Répondez à cinq questions pour découvrir où l’IA pourrait aider votre entreprise à Noël.",
-    "pt-BR": "As dúvidas dos clientes aumentaram neste Natal? Responda a cinco perguntas e descubra onde a IA pode ajudar seu negócio.",
-    "de": "Viele Kundenfragen vor Weihnachten? Finde mit fünf kurzen Fragen heraus, wo KI dein Geschäft unterstützen kann."
-  },
-  "A customer asks a coastal gift shop whether it is open on Christmas Eve.": {
-    "es": "Un cliente pregunta si una tienda de regalos costera abre en Nochebuena.",
-    "fr": "Un client demande si une boutique en bord de mer ouvre la veille de Noël.",
-    "pt-BR": "Um cliente pergunta se uma loja de presentes no litoral abre na véspera de Natal.",
-    "de": "Ein Kunde fragt einen Geschenkeladen am Meer, ob er an Heiligabend geöffnet hat."
   },
   "Answer five questions to see your score and first recommendation.": {
     "es": "Responde cinco preguntas para ver tu puntuación y una primera recomendación.",

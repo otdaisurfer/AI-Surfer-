@@ -111,9 +111,11 @@ export default function SitesLanding() {
         <a className="landing-logo-link" href="#top" aria-label="Ocean Tide Drop AI SURFER home">
           <img
             className="landing-logo"
-            src="/images/brand/ai-surfer-christmas.svg"
-            width={720}
-            height={720}
+            src="/images/brand/ai-surfer-wide.webp"
+            srcSet="/images/brand/ai-surfer-wide-280.webp 280w, /images/brand/ai-surfer-wide-560.webp 560w"
+            sizes="(max-width: 720px) 72px, 92px"
+            width={1536}
+            height={838}
             alt=""
             aria-hidden="true"
             data-homepage-logo="true"
@@ -149,7 +151,7 @@ export default function SitesLanding() {
         </section>
       ) : (
       <div className="announcement">
-        <span lang={language}>❄ {t("Christmas with AI Fin")}</span>
+        <span>🌊 Start here</span>
         <strong lang={language}>{t("Free AI Wave Check")}</strong>
         <a href={campaignLinks[language].wave}>{t("Take the Free AI Wave Check")} →</a>
       </div>
@@ -209,10 +211,12 @@ export default function SitesLanding() {
             <figure className="wave-check-hero-media">
               <img
                 className="wave-check-hero-image"
-                src="/images/christmas/wave-check-1240.webp"
-                width={1240}
-                height={1240}
-                alt={t("A customer asks a coastal gift shop whether it is open on Christmas Eve.")}
+                src="/images/wave-handler/wave-check.webp"
+                srcSet="/images/wave-handler/wave-check-480.webp 480w, /images/wave-handler/wave-check-mobile.webp 768w, /images/wave-handler/wave-check.webp 1229w"
+                sizes="(max-width: 720px) calc(100vw - 18px), 620px"
+                width={1229}
+                height={1536}
+                alt="Wave Handler and AI Fin inviting you to find lost leads with the Free AI Wave Check"
                 fetchPriority="high"
                 decoding="async"
               />
@@ -501,28 +505,19 @@ export default function SitesLanding() {
 
       <section className="founder-journey" id="our-journey" aria-labelledby="founder-journey-title">
         <div className="founder-journey-art">
-          <img
-            src="/images/journey/christmas-420.webp"
-            width={420}
-            height={525}
-            alt="AI Fin in a red scarf surfing past Christmas lights on the Charleston waterfront"
-            loading="lazy"
-            decoding="async"
-          />
-          <a className="text-link" href="/blog/christmas-edition/#christmas-video">
-            Watch the Christmas video →
-          </a>
+          <img src="/images/brand/ai-surfer-round.webp" width={280} height={280} alt="Ocean Tide Drop AI SURFER" loading="lazy" decoding="async" />
+          <p>My life. My lessons.<br />One wave at a time.</p>
         </div>
         <div className="founder-journey-copy">
-          <p className="eyebrow">OUR JOURNEY · CHRISTMAS EDITION</p>
+          <p className="eyebrow">BUILDING AI SURFER · ONE WAVE AT A TIME</p>
           <h2 id="founder-journey-title">There&apos;s a life behind the logo.</h2>
           <p>
-            This Christmas, I&apos;m looking back at what it took to bring Ocean Tide Drop AI SURFER
-            to life, from imagining a dolphin on a surfboard to building a place where small business
-            owners can find their first step with AI.
+            Can a big dream become a small business? I&apos;m building Ocean Tide Drop AI SURFER—and
+            I&apos;m taking you along to find out. Follow the personal story behind the work:
+            what I&apos;m navigating, what I&apos;m learning, and what I try next.
           </p>
-          <a className="button button-primary" href="/blog/christmas-edition/">
-            Read the Christmas Edition →
+          <a className="button button-primary" href="/blog/">
+            Read Our Journey →
           </a>
           <p className="founder-journey-note"><a className="text-link" href="/blog/">See all Journey posts →</a></p>
         </div>

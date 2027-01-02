@@ -18,7 +18,7 @@ describe("shared site branding", () => {
       expect(headerPosition).toBeGreaterThanOrEqual(0);
       expect(routeContentPosition).toBeGreaterThan(headerPosition);
       expect(html).toContain('data-site-emblem="true"');
-      expect(html).toContain('src="/images/brand/ai-surfer-christmas.svg"');
+      expect(html).toContain('src="/images/brand/ai-surfer-wide.webp"');
     },
   );
 
@@ -28,7 +28,7 @@ describe("shared site branding", () => {
     expect(html).toContain("THE AI SURFER PRODUCT WAVE");
     expect(html).toContain('aria-label="Ocean Tide Drop AI SURFER home"');
     expect(html).toContain('data-homepage-logo="true"');
-    expect(html).toContain('src="/images/brand/ai-surfer-christmas.svg"');
+    expect(html).toContain('src="/images/brand/ai-surfer-wide.webp"');
     expect(html).not.toContain('aria-label="Ocean Tide Drop AI Surfer brand"');
     expect(html).toContain("Get My Free AI Wave Check");
   });
@@ -56,6 +56,8 @@ describe("shared site branding", () => {
     );
 
     expect(html).toContain("Get My Free AI Wave Check");
+    expect(html).not.toContain("Christmas with AI Fin");
+    expect(html).toContain('src="/images/wave-handler/wave-check.webp"');
     expect(html).toContain('data-funnel-cta="hero-wave-check"');
     expect(html).toContain('href="/wave-check"');
     expect(html).not.toContain('href="https://otdaisurfer.surf/wave-check"');

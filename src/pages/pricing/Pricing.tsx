@@ -100,7 +100,7 @@ export default function Pricing() {
   };
 
   return (
-    <main className="christmas-offers min-h-screen bg-slate-950 px-5 py-8 text-white">
+    <main className="min-h-screen bg-slate-950 px-5 py-8 text-white">
       <section className="mx-auto max-w-6xl">
         <div className="text-center">
           <p className="text-xs font-black uppercase tracking-[0.2em] text-cyan-200">Ocean Tide Drop AI SURFER</p>
