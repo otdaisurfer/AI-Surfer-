@@ -20,8 +20,11 @@ afterEach(() => {
 });
 
 describe("AI Wave Check Toolkit page", () => {
-  it("serves the branded PDF and cover from the public folder", () => {
-    expect(existsSync("public/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf")).toBe(true);
+  it("keeps the paid toolkit PDFs out of the public downloads folder", () => {
+    expect(existsSync("public/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf")).toBe(false);
+    expect(existsSync("public/downloads/AI-Wave-Check-Toolkit.pdf")).toBe(false);
+    expect(existsSync("public/private-downloads/AI-Wave-Check-Toolkit.pdf")).toBe(true);
+    expect(existsSync("public/private-downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf")).toBe(true);
     expect(existsSync("public/images/aifin-toolkit-cover.jpg")).toBe(true);
   });
 
