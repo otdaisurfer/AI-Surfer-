@@ -24,4 +24,16 @@ describe("public product walkthroughs", () => {
   it("rejects unknown product slugs", () => {
     expect(isAppRoute("/products/no-such-product")).toBe(false);
   });
+  it("serves the $197 Lead Leak Review at /lead-leak-finder with the existing Stripe checkout", () => {
+    expect(isAppRoute("/lead-leak-finder")).toBe(true);
+    const html = renderToStaticMarkup(<MemoryRouter initialEntries={["/lead-leak-finder"]}><Routes>
+      <Route path="/lead-leak-finder" element={<ProductDetail slug="ai-lead-leak-finder" />} />
+    </Routes></MemoryRouter>);
+    const page = new DOMParser().parseFromString(html, "text/html");
+    expect(page.querySelector("h1")?.textContent).toBe("Lead Leak Review");
+    expect(html).toContain("$197");
+    const buy = page.querySelector('a[data-funnel-cta="lead-leak-paid-review"]');
+    expect(buy?.textContent).toContain("Buy Lead Leak Review");
+    expect(buy?.getAttribute("href")).toBe("https://buy.stripe.com/cNi4gz1lp9to46K2xx4gg0c");
+  });
 });

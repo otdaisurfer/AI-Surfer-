@@ -6,6 +6,11 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "jsdom",
+    environmentOptions: {
+      jsdom: {
+        url: "https://aisurfer.surf/",
+      },
+    },
     coverage: {
       provider: "v8",
       reporter: ["text", "lcov"],

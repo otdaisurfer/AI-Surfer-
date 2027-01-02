@@ -7,6 +7,7 @@ export const APP_ROUTE_PATTERNS = [
   "/products",
   "/products/:slug",
   "/products/wave-check-toolkit-complete",
+  "/lead-leak-finder",
   "/about",
   "/aeo-wave-audit",
   "/contact",

@@ -27,8 +27,9 @@ function nextStep(slug: string): NextStep {
   }
 }
 
-export default function ProductDetail() {
-  const { slug } = useParams();
+export default function ProductDetail({ slug: slugProp }: { slug?: string } = {}) {
+  const { slug: slugParam } = useParams();
+  const slug = slugProp ?? slugParam;
   const product = walkthroughs.find(item => item.slug === slug);
   if (!product) return <NotFound />;
   const action = nextStep(product.slug);
@@ -44,7 +45,7 @@ export default function ProductDetail() {
           <h1 className="mt-3 text-4xl font-black tracking-tight md:text-5xl">{product.name}</h1>
           <p className="mt-5 text-lg leading-8 text-slate-200">{service?.description ?? product.question}</p>
           <p className="mt-5 text-xl font-bold">{action.price}</p>
-          <a className="mt-3 inline-flex min-h-12 items-center rounded-full bg-cyan-300 px-6 py-3 font-bold text-slate-950" href={action.href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>{action.label}</a>
+          <a className="mt-3 inline-flex min-h-12 items-center rounded-full bg-cyan-300 px-6 py-3 font-bold text-slate-950" href={action.href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} data-funnel-cta={product.slug === "ai-lead-leak-finder" ? "lead-leak-paid-review" : undefined}>{action.label}</a>
         </header>
         <video key={media} controls playsInline preload="none" poster={media + "/poster.jpg"} width="960" height="720" className="block w-full rounded-2xl bg-slate-900" aria-label={product.name + " walkthrough"}>
           <source src={media + "/video.mp4"} type="video/mp4" />

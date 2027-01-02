@@ -54,6 +54,7 @@ describe("handleRouteStatus", () => {
     "/toolkit",
     "/toolkit-access",
     "/toolkit-download",
+    "/lead-leak-finder",
     "/audit/success?session_id=test",
     "/audit/intake?session_id=test",
     "/audit/report/test-order",

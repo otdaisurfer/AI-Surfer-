@@ -59,6 +59,7 @@ export default function RouterApp() {
             <Route path="/products" element={<Products />} />
             <Route path="/products/wave-check-toolkit-complete" element={<Navigate to="/toolkit" replace />} />
             <Route path="/products/:slug" element={<ProductDetail />} />
+            <Route path="/lead-leak-finder" element={<ProductDetail slug="ai-lead-leak-finder" />} />
             <Route path="/about" element={<About />} />
             <Route path="/aeo-wave-audit" element={<AeoWaveAudit />} />
             <Route path="/contact" element={<Contact />} />

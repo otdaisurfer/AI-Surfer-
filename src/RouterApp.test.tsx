@@ -179,4 +179,13 @@ describe("shared site branding", () => {
     const html = renderToStaticMarkup(<MemoryRouter initialEntries={["/not-a-route"]}><AuthProvider><RouterApp /></AuthProvider></MemoryRouter>);
     expect(html).toContain("That wave drifted out to sea.");
   });
+
+  it("serves the $197 Lead Leak Review at /lead-leak-finder", () => {
+    const html = renderToStaticMarkup(<MemoryRouter initialEntries={["/lead-leak-finder"]}><AuthProvider><RouterApp /></AuthProvider></MemoryRouter>);
+    expect(html).toContain("Lead Leak Review");
+    expect(html).toContain("$197");
+    expect(html).toContain("Buy Lead Leak Review");
+    expect(html).toContain('href="https://buy.stripe.com/cNi4gz1lp9to46K2xx4gg0c"');
+    expect(html).not.toContain("That wave drifted out to sea.");
+  });
 });
