@@ -1,3 +1,4 @@
+import WhatsAppContactLink from "./WhatsAppContactLink";
 import { useLocation } from "react-router-dom";
 
 const PAGES = new Set([
@@ -19,6 +20,7 @@ export default function PublicDiscoverFooter() {
   return (
     <footer aria-label="Guides and episodes" className="border-t border-cyan-300/20 bg-slate-950 px-5 py-8 text-sm text-slate-300">
       <nav className="mx-auto flex max-w-6xl flex-wrap gap-x-5 gap-y-2">
+        {pathname !== "/contact" && <WhatsAppContactLink />}
         <a className="font-bold text-cyan-200 hover:text-white" href="/blog/">AI and AEO guides</a>
         <a className="font-bold text-cyan-200 hover:text-white" href="/episodes/">Episodes</a>
         <a className="font-bold text-cyan-200 hover:text-white" href="/blog/how-to-get-ai-help-for-your-small-business/">Get AI help</a>

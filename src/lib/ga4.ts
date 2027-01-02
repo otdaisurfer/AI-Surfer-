@@ -45,6 +45,11 @@ export function sendFunnelCtaClick(target: EventTarget | null) {
   if (!cta) return;
   const ctaId = cta.getAttribute("data-funnel-cta") ?? "";
   const link = cta instanceof HTMLAnchorElement ? cta : null;
+  const contactLink = target.closest<HTMLAnchorElement>("a[href]");
+  // Contact destinations (including non-business/share links) must not leak
+  // through the generic CTA event or duplicate the dedicated contact_click.
+  if (contactLink && (/^(tel:|mailto:|whatsapp:|sms:)/i.test(contactLink.protocol) ||
+      /(^|\.)(wa\.me|whatsapp\.com)$/i.test(contactLink.hostname))) return;
   const params = {
     cta_id: ctaId,
     link_url: link?.href,

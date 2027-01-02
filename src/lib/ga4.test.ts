@@ -39,6 +39,21 @@ describe("ga4 helpers", () => {
     expect(gtag).toHaveBeenCalledWith("event", "funnel_cta_click", expect.objectContaining({ cta_id: "hero-wave-check", link_text: "Start" }));
   });
 
+  it.each([
+    "tel:8438704590", "mailto:example@example.invalid?subject=private",
+    "https://wa.me/18438704590?text=private", "https://api.whatsapp.com/send?phone=123",
+    "whatsapp://send?text=private", "sms:123"
+  ])("does not send contact destinations through generic CTA tracking (%s)", (href) => {
+    const link = document.createElement("a");
+    link.href = href;
+    const inner = document.createElement("span");
+    inner.setAttribute("data-funnel-cta", "contact");
+    link.appendChild(inner);
+    document.body.appendChild(link);
+    sendFunnelCtaClick(inner);
+    expect(gtag).not.toHaveBeenCalled();
+  });
+
   it("ignores clicks outside a funnel CTA", () => {
     document.body.innerHTML = "<button id='x'>x</button>";
     sendFunnelCtaClick(document.getElementById("x"));

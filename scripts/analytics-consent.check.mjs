@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import { JSDOM } from 'jsdom';
+const code=fs.readFileSync('public/analytics-consent.js','utf8');
+const site='https://aisurfer.surf', key='ai-surfer:analytics-consent:v1';
+const disabled='ga-disable-G-GVHNNP6Q6C';
+const record=(value,at=Date.now())=>JSON.stringify({value,at});
+function harness({url=site+'/',referrer,stored,privacy={},blockedStorage=false}={}) {
+  const dom=new JSDOM('<!doctype html><html lang="en"><head></head><body><div id="root"></div></body></html>',{url,referrer,runScripts:'outside-only'});
+  const w=dom.window, d=w.document;
+  if(stored!==undefined) w.localStorage.setItem(key,stored);
+  for(const [k,v] of Object.entries(privacy)) Object.defineProperty(w.navigator,k,{value:v,configurable:true});
+  if(blockedStorage) Object.defineProperty(w,'localStorage',{get(){throw new Error('blocked');}});
+  w.eval(code);
+  d.dispatchEvent(new w.Event('DOMContentLoaded'));
+  const calls=()=>Array.from(w.dataLayer,v=>Array.from(v));
+  const events=()=>calls().filter(v=>v[0]==='event');
+  const script=()=>d.querySelectorAll('script[src*="googletagmanager.com"]').length;
+  const click=(id)=>{const b=d.getElementById('ai-surfer-analytics-'+id);assert.ok(b,id+' button');b.click()};
+  // jsdom does not implement scrollIntoView; this is not a network call.
+  w.HTMLElement.prototype.scrollIntoView=()=>{};
+  return {w,d,events,calls,script,click,close:()=>dom.window.close()};
+}
+function check(state, expected){assert.equal(state.w[disabled],!expected);assert.equal(state.w.aiSurferAnalyticsConsent.allowed(),expected);}
+test('unknown consent denies by default and never queues an early event',()=>{const h=harness();try{check(h,false);assert.equal(h.script(),0);h.w.gtag('event','generate_lead',{email:'synthetic@example.invalid'});assert.equal(h.events().length,0);const q=h.calls()[0];assert.deepEqual(JSON.parse(JSON.stringify(q)),['consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'}]);}finally{h.close()}});
+test('grant loads one Google tag, sends consent before configuration, sends one page view, and never replays denied events',()=>{const h=harness();try{h.w.gtag('event','generate_lead');h.click('allow');check(h,true);assert.equal(h.script(),1);assert.equal(h.events().length,1);assert.equal(h.events()[0][1],'page_view');assert.equal(h.calls()[1][1],'update');assert.equal(h.calls()[1][2].analytics_storage,'granted');assert.equal(h.calls()[1][2].ad_storage,'denied');assert.equal(h.calls().find(x=>x[0]==='config')[2].send_page_view,false);h.w.gtag('event','page_view');assert.equal(h.events().length,1);assert.equal(h.w.__aiSurferContactTrackingReady,false);}finally{h.close()}});
+test('decline keeps Google script unloaded and remembers denial',()=>{const h=harness();try{h.click('decline');check(h,false);assert.equal(h.script(),0);assert.equal(JSON.parse(h.w.localStorage.getItem(key)).value,'denied');}finally{h.close()}});
+test('saved grant loads once; saved decline does not load',()=>{const grant=harness({stored:record('granted')});const deny=harness({stored:record('denied')});try{check(grant,true);assert.equal(grant.script(),1);check(deny,false);assert.equal(deny.script(),0);assert.ok(deny.d.getElementById('ai-surfer-analytics-settings'));}finally{grant.close();deny.close()}});
+for(const stored of ['not-json',record('granted',Date.now()-181*86400000),record('granted',Date.now()+30000),JSON.stringify({value:'granted'})])test('invalid or expired consent fails closed: '+stored,()=>{const h=harness({stored});try{check(h,false);assert.equal(h.script(),0);assert.ok(h.d.getElementById('ai-surfer-analytics-decline'));}finally{h.close()}});
+test('revocation clears GA cookie only, blocks subsequent events and does not load another tag when reallowed',()=>{const h=harness();try{h.click('allow');h.d.cookie='_ga=example; Path=/';h.d.cookie='session=keep; Path=/';h.click('settings');h.click('decline');check(h,false);assert.ok(!h.d.cookie.includes('_ga='));assert.ok(h.d.cookie.includes('session=keep'));h.w.gtag('event','contact_click');assert.equal(h.events().length,1);h.click('settings');h.click('allow');check(h,true);assert.equal(h.script(),1);}finally{h.close()}});
+test('cross-tab removal immediately disables measurement',()=>{const h=harness({stored:record('granted')});try{h.w.localStorage.removeItem(key);h.w.dispatchEvent(new h.w.StorageEvent('storage',{key,newValue:null}));check(h,false);h.w.gtag('event','page_view');assert.equal(h.events().length,1);}finally{h.close()}});
+for(const privacy of [{globalPrivacyControl:true},{doNotTrack:'1'},{doNotTrack:'yes'}])test('browser privacy overrides saved grant '+JSON.stringify(privacy),()=>{const h=harness({stored:record('granted'),privacy});try{check(h,false);assert.equal(h.script(),0);}finally{h.close()}});
+for(const url of [site+'/login',site+'/audit/report/synthetic-order',site+'/toolkit-download',site+'/members',site+'/wave-check?receipt=synthetic',site+'/contact#private=secret',site+'/wave-check?utm_campaign=example%40example.invalid',site+'/pricing?utm_source=facebook&utm_source=other',site+'/products/unknown-secret',site+'/nonexistent', 'https://preview.pages.dev/'])test('private/unknown context blocks even saved opt-in: '+url,()=>{const h=harness({url,stored:record('granted')});try{check(h,false);assert.equal(h.script(),0);}finally{h.close()}});
+test('same-origin private referrer blocks collection on next document',()=>{const h=harness({url:site+'/pricing',referrer:site+'/audit/report/synthetic',stored:record('granted')});try{check(h,false);assert.equal(h.script(),0);}finally{h.close()}});
+test('SPA private route disables before navigation and remains disabled upon going back',()=>{const h=harness({stored:record('granted')});try{h.w.history.pushState({},'', '/audit/report/synthetic');check(h,false);h.w.history.replaceState({},'', '/pricing');check(h,false);h.w.gtag('event','generate_lead');assert.equal(h.events().length,1);}finally{h.close()}});
+test('campaign and language navigation preserve only safe campaign context; contact event excludes even UTM and link metadata',()=>{const h=harness({url:site+'/wave-check?lang=fr&utm_source=facebook&utm_medium=social&utm_campaign=winter-wave',stored:record('granted')});try{check(h,true);const initial=h.events()[0][2];assert.equal(initial.page_path,'/wave-check');assert.ok(initial.page_location.includes('utm_source=facebook'));assert.ok(!initial.page_location.includes('lang='));h.w.gtag('event','contact_click',{method:'whatsapp',link_url:'https://wa.me/18438704590?text=private',page_location:'https://bad.invalid/',page_referrer:'secret'});const sent=h.events()[1][2];assert.equal(sent.page_location,site+'/wave-check');assert.equal(sent.page_referrer,'');assert.ok(!('link_url' in sent));h.w.history.pushState({},'','/pricing');h.w.gtag('event','page_view');assert.equal(h.events().filter(x=>x[1]==='page_view').length,2);}finally{h.close()}});
+test('unavailable local storage keeps optional consent explicit and navigation functional',()=>{const h=harness({blockedStorage:true});try{check(h,false);h.click('allow');check(h,true);assert.equal(h.script(),1);h.click('settings');h.click('decline');check(h,false);}finally{h.close()}});
+for(const lang of ['en','es','fr','pt-BR','de'])test('equal-choice localized consent controls '+lang,()=>{const h=harness({url:site+'/wave-check?lang='+lang});try{assert.equal(h.d.getElementById('ai-surfer-analytics').lang,lang);assert.ok(h.d.getElementById('ai-surfer-analytics-allow'));assert.ok(h.d.getElementById('ai-surfer-analytics-decline'));}finally{h.close()}});
+function htmlFiles(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>{const p=path.join(dir,e.name);return e.isDirectory()?htmlFiles(p):p.endsWith('.html')?[p]:[];});}
+test('all 34 analytics HTML entrypoints use only first-party consent bootstrap, not raw Google tags',()=>{const files=['index.html',...htmlFiles('public')];let tagged=0;for(const f of files){const text=fs.readFileSync(f,'utf8');assert.ok(!text.includes('www.googletagmanager.com/gtag/js'),f);if(text.includes('data-ga4="G-GVHNNP6Q6C"')){tagged++;assert.equal((text.match(/src="\/analytics-consent\.js"/g)||[]).length,1,f);}}assert.equal(tagged,34);const fallback=fs.readFileSync('functions/not-found-page.ts','utf8');assert.ok(!fallback.includes('www.googletagmanager.com/gtag/js'));assert.ok(fallback.includes('src="/analytics-consent.js"'));});

@@ -26,11 +26,11 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Audit dependencies
         run: npm audit --audit-level=moderate
-        continue-on-error: true
+
 
   trivy-scan:
     runs-on: ubuntu-latest
@@ -53,6 +53,9 @@ jobs:
 
   codeql:
     runs-on: ubuntu-latest
+    env:
+      # Release review requires a fresh extraction, not a cached base database.
+      CODEQL_OVERLAY_DATABASE_MODE: none
     name: CodeQL Analysis
 
     permissions:
@@ -66,6 +69,7 @@ jobs:
         uses: github/codeql-action/init@v3
         with:
           languages: javascript
+          trap-caching: false
 
       - name: Autobuild
         uses: github/codeql-action/autobuild@v3

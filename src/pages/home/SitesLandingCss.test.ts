@@ -17,7 +17,7 @@ function parsedKeyframeSelectors(animationName: string) {
   ) as CSSKeyframesRule | undefined;
 
   return Array.from(keyframes?.cssRules ?? []).map(
-    (rule) => (rule as CSSKeyframeRule).keyText,
+    (rule) => (rule as CSSKeyframeRule).keyText.replace(/^100%$/, "to"), // CSSOM may serialize "to" as "100%".
   );
 }
 
