@@ -1,3 +1,4 @@
+import { BookOpen, Clapperboard, Compass, LogIn, Package, Sailboat, Sun, Waves } from "lucide-react";
 import { campaignLinks, LanguagePicker, useLanguage } from "../../features/languages/Language";
 import { translate } from "../../features/languages/copy";
 import WaveHandlerVisual from "../../components/WaveHandlerVisual";
@@ -155,16 +156,38 @@ export default function SitesLanding() {
       </div>
       )}
 
-      <nav className="nav-shell" aria-label="Main navigation">
-        <div className="nav-links" lang={language}>
-          <a href={campaignLinks[language].episodes}>{t("Episodes")}</a>
+      <nav className="nav-shell beach-nav" aria-label="Main navigation">
+        <div className="beach-nav-grid" lang={language}>
+          <a className="beach-nav-button beach-nav-primary" data-tone="sea" href={campaignLinks[language].wave} data-funnel-cta="nav-wave-check">
+            <Waves aria-hidden="true" /><span>{t("Free Wave Check")}</span>
+          </a>
+          <a className="beach-nav-button" data-tone="coral" href="/products">
+            <Package aria-hidden="true" /><span>{t("Products")}</span>
+          </a>
+          <a className="beach-nav-button" data-tone="sand" href="/toolkit">
+            <Sailboat aria-hidden="true" /><span>{t("Toolkit")}</span>
+          </a>
+          <a className="beach-nav-button" data-tone="sunset" href="/pricing">
+            <Sun aria-hidden="true" /><span>{t("Pricing")}</span>
+          </a>
+          <a className="beach-nav-button" data-tone="sand" href="/blog/">
+            <BookOpen aria-hidden="true" /><span>{t("Blog")}</span>
+          </a>
+          <a className="beach-nav-button" data-tone="coral" href={campaignLinks[language].episodes}>
+            <Clapperboard aria-hidden="true" /><span>{t("Episodes")}</span>
+          </a>
+          <a className="beach-nav-button" data-tone="sea" href="/members" aria-label={`${t("Surf HQ")} — ${t("Members")}`}>
+            <Compass aria-hidden="true" /><span>{t("Surf HQ")}</span>
+          </a>
+          <a className="beach-nav-button" data-tone="sand" href="/login">
+            <LogIn aria-hidden="true" /><span>{t("Sign in")}</span>
+          </a>
+        </div>
+        <div className="nav-links beach-nav-utility" lang={language}>
           <a href="#wave-check-steps">{t("How It Works")}</a>
-          <a href="/pricing">{t("Pricing")}</a>
           <a href="/blog/">{t("Our Journey")}</a>
-          <a href="/blog/">{t("Blog")}</a>
           <a href="/contact">{t("Contact")}</a>
           <a href="tel:8438704590">{t("Call/Text (843) 870-4590")}</a>
-          <a className="nav-button" href={campaignLinks[language].wave} data-funnel-cta="nav-wave-check">{t("Free Wave Check")}</a>
         </div>
       </nav>
 
