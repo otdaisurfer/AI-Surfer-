@@ -38,6 +38,11 @@ jobs:
   coverage:
     runs-on: ubuntu-latest
     name: Coverage Check
+    permissions:
+      contents: read
+    env:
+      VITE_SUPABASE_URL: https://example.supabase.co
+      VITE_SUPABASE_ANON_KEY: test-anon-key
     steps:
       - uses: actions/checkout@v4
       
@@ -48,15 +53,15 @@ jobs:
           cache: 'npm'
       
       - name: Install dependencies
-        run: npm install
-      
+        run: npm ci
+
       - name: Generate coverage
-        run: npm test --if-present -- --coverage --watchAll=false
-        continue-on-error: true
-      
-      - name: Comment PR with coverage
-        uses: romeovs/lcov-reporter-action@v0.3.1
-        if: github.event_name == 'pull_request'
+        run: npm run test:coverage -- --run
+
+      - name: Save coverage report
+        uses: actions/upload-artifact@v4
         with:
-          lcov-file: ./coverage/lcov.info
-        continue-on-error: true
+          name: vitest-coverage
+          path: coverage/lcov.info
+          if-no-files-found: error
+          retention-days: 14
