@@ -112,7 +112,7 @@ function pageHtml(episode, transcript) {
   <main>
     <p class="eyebrow">AI SURFER commercial series</p>
     <h1>${escapeHtml(title)}</h1>
-    <p>${escapeHtml(description)} Watch AI Fin’s coastal Christmas adventures and the Ocean Tide Drop AI SURFER commercial series, then take the free AI Wave Check if you want a practical first step.</p>
+    <p>${escapeHtml(description)} Watch the Ocean Tide Drop AI SURFER commercial series, then take the free AI Wave Check if you want a practical first step.</p>
     <section class="feature">
       <video controls playsinline preload="none" poster="${escapeHtml(episode.poster)}" aria-label="${escapeHtml(title)}">
         <source src="${escapeHtml(videoPath)}" type="video/mp4">${track}
@@ -141,19 +141,18 @@ function indexHtml(transcriptNote) {
   }).join("\n");
 
   return `<!doctype html>
-<html lang="en" class="christmas-site christmas-editorial">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>AI SURFER Episodes | Ocean Tide Drop</title>
-  <meta name="description" content="Watch AI Fin’s coastal Christmas adventures and the Ocean Tide Drop AI SURFER commercial series.">
+  <meta name="description" content="Watch the Ocean Tide Drop AI SURFER commercial series.">
   <meta property="og:url" content="${site}/episodes/">
   <meta property="og:title" content="AI SURFER Episodes">
-  <meta property="og:description" content="Watch AI Fin’s coastal Christmas adventures and the Ocean Tide Drop AI SURFER commercial series.">
+  <meta property="og:description" content="Watch the Ocean Tide Drop AI SURFER commercial series.">
   <meta property="og:image" content="${site}/episodes/media/winter-wave.webp">
   <link rel="canonical" href="${site}/episodes/">
   <link rel="stylesheet" href="/episodes/series.css">
-  <link rel="stylesheet" href="/christmas/theme.css">
   ${staticGa4Snippet.trim()}
 </head>
 <body>
@@ -221,7 +220,7 @@ for (const episode of episodes) {
 await writeFile(
   join(root, "public/episodes/index.html"),
   indexHtml(
-    "Watch AI Fin’s coastal Christmas adventures and the Ocean Tide Drop AI SURFER commercial series. Each episode has its own page with a title, a description, and the video.",
+    "Watch the Ocean Tide Drop AI SURFER commercial series. Each episode has its own page with a title, a description, and the video.",
   ),
 );
 

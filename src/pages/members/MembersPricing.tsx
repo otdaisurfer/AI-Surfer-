@@ -5,7 +5,7 @@ import ServiceCheckout from "./ServiceCheckout";
 
 export default function MembersPricing({ publicView = false }: { publicView?: boolean }) {
   return (
-    <main className="christmas-offers mx-auto min-h-screen max-w-6xl bg-slate-950 px-4 py-8 text-white md:px-6">
+    <main className="mx-auto min-h-screen max-w-6xl bg-slate-950 px-4 py-8 text-white md:px-6">
       <Link to={publicView ? "/pricing" : "/members"} className="font-bold text-cyan-200">{publicView ? "← Pricing" : "← Command Center"}</Link>
       <header className="mb-8 mt-6">
         <p className="text-xs font-black uppercase tracking-widest text-cyan-200">Ocean Tide Drop AI SURFER</p>
