@@ -3,7 +3,6 @@ export const TOOLKIT_PAGE_COUNT = 20;
 export const TOOLKIT_PROMPT_COUNT = 12;
 export const TOOLKIT_TEMPLATE_COUNT = 6;
 export const TOOLKIT_FOLLOW_UP_TOUCHES = 4;
-export const TOOLKIT_PDF_HREF = "/downloads/AI-Wave-Check-Toolkit-and-Visibility-Report.pdf";
 export const TOOLKIT_COVER_SRC = "/images/aifin-toolkit-cover.jpg";
 export const TOOLKIT_COVER_ALT = "AI Fin, a smiling dolphin in gold headphones, surfing a turquoise wave at sunset";
 export const TOOLKIT_NOTION_HREF = "https://fossil-carob-411.notion.site/4353390315fe811e91e6f72e156959d3";

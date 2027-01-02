@@ -10,7 +10,8 @@ import {
   TOOLKIT_PAGE_COUNT,
   TOOLKIT_START_STEPS,
 } from "./constants";
-import { TOOLKIT_PDF_DOWNLOAD_HREF, TOOLKIT_PDF_FILE_NAME } from "./toolkitPdfAccess";
+import ToolkitPaidDownload from "./ToolkitPaidDownload";
+import { TOOLKIT_PDF_FILE_NAME } from "./toolkitPdfAccess";
 import { usePageMeta } from "./usePageMeta";
 import { useToolkitPurchase } from "./useToolkitPurchase";
 
@@ -40,13 +41,12 @@ export default function ToolkitAccess() {
         </figure>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          <a
-            href={TOOLKIT_PDF_DOWNLOAD_HREF}
-            download={TOOLKIT_PDF_FILE_NAME}
+          <ToolkitPaidDownload
+            file="toolkit"
+            fileName={TOOLKIT_PDF_FILE_NAME}
+            label="Download the toolkit PDF"
             className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-[#18eef1] to-[#8bc6ff] px-6 py-4 text-center font-black text-[#041018]"
-          >
-            Download the toolkit PDF
-          </a>
+          />
           <a
             href={TOOLKIT_NOTION_HREF}
             target="_blank"
